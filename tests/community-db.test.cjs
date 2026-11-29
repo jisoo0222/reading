@@ -15,11 +15,14 @@ async function main(){
  await db.exec(fs.readFileSync(path.join(root,'supabase/community.sql'),'utf8'));
  // 재실행해도 기존 데이터와 권한을 손상하지 않아요.
  await db.exec(fs.readFileSync(path.join(root,'supabase/community.sql'),'utf8'));
+ const socialSql=fs.readFileSync(path.join(root,'supabase/social.sql'),'utf8');
+ await db.exec(socialSql);await db.exec(socialSql);
  const users=['00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000003','00000000-0000-0000-0000-000000000004'];
  for(const u of users)await db.query('insert into auth.users values($1)',[u]);
  const [a,b,mod,minor]=users;
  async function as(u,role=u?'authenticated':null){await db.exec('reset role');await db.query("select set_config('request.jwt.claim.sub',$1,false)",[u||'']);if(role)await db.exec('set role '+role);}
  async function rpc(action,data={}){return (await db.query('select public.ddok_community($1,$2::jsonb) as data',[action,JSON.stringify(data)])).rows[0].data;}
+ async function social(action,data={}){return (await db.query('select public.ddok_social($1,$2::jsonb) as data',[action,JSON.stringify(data)])).rows[0].data;}
  async function deny(fn,why){await assert.rejects(fn);checks++;}
  for(const u of [a,b,mod]){await as(u);await rpc('confirm_age',{age_band:'14plus'});await rpc('accept_terms',{version:'2026-11-24.1'});}
  await as(null,'anon');await deny(()=>rpc('create_post',{kind:'자유',body:'안녕',visibility:0}),'guest write');
@@ -61,8 +64,28 @@ async function main(){
  const poll=(await rpc('create_post',{kind:'밸런스',body:'선택',visibility:0,options:['A','B']})).id;
  await rpc('vote',{post_id:poll,choice:1});assert.deepEqual((await rpc('detail',{id:poll})).post.votes,[0,1]);checks++;
  await as(null,'anon');assert.ok((await rpc('feed')).length>=1);checks++;
- await as(null);await db.query('insert into public.ddok_friendships values($1,$2,true,now())',[a,b]);
- await as(b);assert.ok((await rpc('feed')).some(p=>p.id===friendPost));checks++;
+ await deny(()=>social('search',{query:'독자'}),'guest friend search');
+ await as(null);
+ await db.query('insert into public.profiles(id,nickname,discoverable) values($1,$2,true)',[b,'독자B']);
+ await db.query('update public.profiles set discoverable=false where id=$1',[mod]);
+ await db.query('insert into public.member_settings(id,onboarded) values($1,true),($2,true),($3,true)',[a,b,mod]);
+ await as(minor);await deny(()=>social('list'),'unconfirmed age');
+ await as(a);assert.deepEqual((await social('search',{query:'독자'})).users.map(p=>p.id),[b]);checks++;
+ await deny(()=>social('request',{id:mod}),'hidden profile');
+ assert.equal((await social('request',{id:b})).relation,'sent');checks++;
+ await deny(()=>social('accept',{id:b}),'sender cannot approve');
+ await as(b);assert.deepEqual((await social('list')).incoming.map(p=>p.id),[a]);checks++;
+ assert.equal((await social('request',{id:a})).relation,'received');checks++;
+ await deny(()=>rpc('detail',{id:friendPost}),'pending request is not a friend');
+ assert.equal((await social('accept',{id:a})).relation,'friend');checks++;
+ assert.ok((await rpc('feed')).some(p=>p.id===friendPost));checks++;
+ assert.equal((await social('remove',{id:a})).removed,true);checks++;
+ await deny(()=>rpc('detail',{id:friendPost}),'removed friend');
+ await as(a);await social('request',{id:b});assert.equal((await social('cancel',{id:b})).removed,true);checks++;
+ await social('request',{id:b});await as(b);await social('accept',{id:a});
+ await rpc('block',{user_id:a});await deny(()=>social('request',{id:a}),'blocked friend');
+ await rpc('unblock',{user_id:a});assert.equal((await social('list')).friends.length,0);checks++;
+ await deny(()=>rpc('detail',{id:friendPost}),'unblocking does not restore a friendship');
  await as(mod);const cascadedReport=(await rpc('report',{target_type:'comment',target_id:comment,reason:'other'})).id;
  // 회원 삭제는 서비스 키만 준비할 수 있고, 완료 후에는 이전 JWT도 쓸 수 없어요.
  await deny(()=>db.query('select public.ddok_delete_prepare($1)',[a]),'delete other account');
@@ -75,6 +98,6 @@ async function main(){
  assert.equal((await db.query('select count(*)::int as n from public.ddok_reports where id=$1',[cascadedReport])).rows[0].n,0);checks++;
  await as(a);await deny(()=>rpc('confirm_age',{age_band:'14plus'}),'deleted JWT');
  await as(b);assert.equal((await rpc('feed')).length,0);checks++;
- await db.close();console.log(`PASS ${checks} permission, privacy, moderation and deletion checks`);
+ await db.close();console.log(`PASS ${checks} permission, friendship, privacy, moderation and deletion checks`);
 }
 main().catch(e=>{console.error(e.message,e.cause||'');process.exitCode=1});

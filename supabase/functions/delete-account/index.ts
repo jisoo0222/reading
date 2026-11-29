@@ -1,6 +1,26 @@
 // 외부 SDK 없이 Supabase의 공식 HTTP API를 호출해요.
 // SUPABASE_SERVICE_ROLE_KEY는 서버 환경에서만 읽고 응답/로그에 넣지 않아요.
 const allowed = new Set((Deno.env.get('DDOK_ALLOWED_ORIGINS') || 'https://jisoo0222.github.io,null').split(',').map(x => x.trim()));
+const signInMethods = new Set(['password', 'oauth', 'otp', 'magiclink']);
+const reauthWindow = 15 * 60 * 1000;
+
+function recentSignIn(token: string, userId: string) {
+  // This is only used after Supabase Auth has verified the same access token.
+  try {
+    const encoded = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const claims = JSON.parse(atob(encoded.padEnd(Math.ceil(encoded.length / 4) * 4, '=')));
+    if (claims.sub !== userId || !Array.isArray(claims.amr)) return false;
+    const now = Date.now();
+    return claims.amr.some((entry: { method?: string; timestamp?: number } | null) => {
+      if (!entry?.method || !signInMethods.has(entry.method) || !Number.isFinite(entry.timestamp)) return false;
+      const signedAt = Number(entry.timestamp) * 1000;
+      return signedAt >= now - reauthWindow && signedAt <= now + 60000;
+    });
+  } catch {
+    return false;
+  }
+}
+
 function response(status: number, code: string, origin: string, extra: Record<string, unknown> = {}) {
   return new Response(status === 204 ? null : JSON.stringify({ code, ...extra }), { status, headers: {
     'Content-Type': 'application/json', 'Cache-Control': 'no-store',
@@ -28,9 +48,8 @@ Deno.serve(async (req: Request) => {
     if (!userResponse.ok) return response(401, 'login_required', origin);
     const user = await userResponse.json();
     if (!/^[0-9a-f-]{36}$/i.test(user.id || '')) return response(401, 'login_required', origin);
-    // refresh 시각이 아닌 인증 서버가 반환한 마지막 로그인 시각을 확인해요.
-    const signedAt = Date.parse(user.last_sign_in_at || '');
-    if (!Number.isFinite(signedAt) || Date.now() - signedAt > 15 * 60 * 1000 || signedAt > Date.now() + 60000) return response(403, 'reauth_required', origin);
+    // 다른 기기의 로그인이나 토큰 갱신으로 지금 세션이 새로 인증된 것으로 판단하지 않아요.
+    if (!recentSignIn(authorization.slice(7), user.id)) return response(403, 'reauth_required', origin);
     const adminHeaders = { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' };
     // 삭제 중 새로운 개인 기록/커뮤니티 글이 생기지 않도록 서버 저장을 먼저 잠가요.
     const prepared = await fetch(url + '/rest/v1/rpc/ddok_delete_prepare', { method: 'POST', headers: adminHeaders, body: JSON.stringify({ p_user: user.id }), signal: AbortSignal.timeout(15000) });
