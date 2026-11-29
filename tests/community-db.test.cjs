@@ -9,7 +9,13 @@ async function main(){
  create function auth.uid() returns uuid language sql as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
  grant usage on schema auth to anon,authenticated,service_role;grant execute on function auth.uid() to anon,authenticated,service_role;
  create table public.profiles(id uuid primary key,nickname text,avatar_url text,reading_type text,discoverable boolean);
- create table public.member_settings(id uuid primary key,age integer,daily_goal integer,reading_answers jsonb,onboarded boolean);`);
+ create table public.member_settings(id uuid primary key,age integer,daily_goal integer,reading_answers jsonb,onboarded boolean);
+ create function public.ddokdok_create_member() returns trigger language plpgsql as $$begin
+  insert into public.profiles(id) values(new.id);
+  insert into public.member_settings(id) values(new.id);
+  return new;
+ end $$;
+ create trigger ddokdok_auth_user_created after insert on auth.users for each row execute function public.ddokdok_create_member();`);
  const root=path.join(__dirname,'..');
  await db.exec(fs.readFileSync(path.join(root,'supabase/sync.sql'),'utf8'));
  await db.exec(fs.readFileSync(path.join(root,'supabase/community.sql'),'utf8'));
@@ -19,6 +25,8 @@ async function main(){
  await db.exec(socialSql);await db.exec(socialSql);
  const users=['00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000003','00000000-0000-0000-0000-000000000004'];
  for(const u of users)await db.query('insert into auth.users values($1)',[u]);
+ const pending=(await db.query('select (select count(*) from public.profiles)::int profiles,(select count(*) from public.member_settings)::int settings')).rows[0];
+ assert.deepEqual(pending,{profiles:0,settings:0});checks++;
  const [a,b,mod,minor]=users;
  async function as(u,role=u?'authenticated':null){await db.exec('reset role');await db.query("select set_config('request.jwt.claim.sub',$1,false)",[u||'']);if(role)await db.exec('set role '+role);}
  async function rpc(action,data={}){return (await db.query('select public.ddok_community($1,$2::jsonb) as data',[action,JSON.stringify(data)])).rows[0].data;}
@@ -27,6 +35,7 @@ async function main(){
  for(const u of [a,b,mod]){await as(u);await rpc('confirm_age',{age_band:'14plus'});await rpc('accept_terms',{version:'2026-11-24.1'});}
  await as(null,'anon');await deny(()=>rpc('create_post',{kind:'자유',body:'안녕',visibility:0}),'guest write');
  await as(minor);await deny(()=>rpc('confirm_age',{age_band:'13'}),'age');await deny(()=>rpc('create_post',{kind:'자유',body:'안녕',visibility:0}),'no eligibility');
+ await deny(()=>db.query('insert into public.profiles(id,nickname) values($1,$2)',[minor,'독자']),'profile needs age confirmation');
  await as(a);await db.query('insert into public.profiles(id,nickname,discoverable) values($1,$2,true)',[a,'독자A']);
  await deny(()=>db.query('insert into public.profiles(id,nickname) values($1,$2)',[b,'위조']),'profile owner');
  const first=(await rpc('create_post',{kind:'자유',body:'첫 글',visibility:0})).id;

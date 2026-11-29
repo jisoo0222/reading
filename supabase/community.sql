@@ -257,6 +257,8 @@ revoke all on function public.ddok_community(text,jsonb) from public;
 grant execute on function public.ddok_community(text,jsonb) to anon,authenticated;
 
 -- 이전 JWT가 남아 있어도 삭제됐거나 삭제 중인 계정의 저장을 거절해요.
+-- 이전 운영 설정은 가입 즉시 빈 프로필을 만들었어요. 지금은 나이 확인을 마친 뒤 앱에서 저장해요.
+drop trigger if exists ddokdok_auth_user_created on auth.users;
 create or replace function public.ddok_guard_account_write() returns trigger language plpgsql security definer set search_path='' as $$
 declare u uuid:=coalesce((to_jsonb(new)->>'user_id')::uuid,(to_jsonb(new)->>'id')::uuid);begin
  if not exists(select 1 from auth.users where id=u) or exists(select 1 from public.ddok_account_closures where user_id=u) then raise exception 'account_unavailable' using errcode='42501';end if;
