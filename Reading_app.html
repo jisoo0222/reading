@@ -722,7 +722,7 @@ button.cd{font:inherit;color:var(--ink);background:none;cursor:pointer;padding:0
 .app.rd .pgl ::selection{background:rgba(117,89,163,.3)}
 .app.rd .fol{bottom:30px}#grb{bottom:4px}
 .s.cm{background:none;text-decoration:underline;text-decoration-color:var(--cmc,var(--pri));text-decoration-thickness:1.5px;text-underline-offset:5px}.zen .s.cm{text-decoration:none}
-mark.hl{color:inherit;background:none;padding:0 1px;-webkit-box-decoration-break:clone;box-decoration-break:clone;position:relative;box-shadow:inset 0 calc(var(--ulh,.7em) * -1) 0 var(--ulc,rgba(214,190,120,.55))}.app.rd[style*="--ulo"] mark.hl{opacity:var(--ulo)}
+mark.hl{color:inherit;background:none;padding:0 1px;-webkit-box-decoration-break:clone;box-decoration-break:clone;position:relative;box-shadow:inset 0 calc(var(--ulh,.7em) * -1) 0 var(--ulc,rgba(255,235,95,.58))}.app.rd[style*="--ulo"] mark.hl{opacity:var(--ulo)}
 
 .hpv{font-size:15px!important;color:var(--ink)!important;background:var(--bg);border-radius:12px;padding:14px;margin:4px 0 12px;line-height:1.9}.hcr{display:grid!important;place-items:center;background:var(--bg);width:34px!important;aspect-ratio:auto!important;height:34px;border-radius:8px!important;font-style:normal;font-size:15px;font-weight:700;color:var(--ink)}
 .cdi{background:var(--bg);border-radius:12px;padding:12px 14px;margin:6px 0 14px;font-size:14px;color:var(--sub);line-height:1.55}.cdi p{margin:0 0 6px;color:var(--ink)}.cdi ul{margin:0;padding-left:16px}.cdi li+li{margin-top:2px}
@@ -987,6 +987,10 @@ html.and body{background:var(--bg)}html.and .app{height:100dvh;max-width:none}
 .crn{border:0;padding:0;cursor:pointer;z-index:4;width:16px;height:30px;background:var(--line);transition:background .2s,transform .2s;transform-origin:top center}
 .crb{position:absolute;top:0;right:12px;width:40px;height:46px;border:0;padding:0;background:none;cursor:pointer;z-index:4}.crb .crn{top:0;right:12px}
 .crn.on{background:var(--bmc,var(--pri))}
+#app.rd .crb{display:grid;place-items:center;border:1.5px solid var(--sub);border-radius:10px;background:var(--card);top:4px}
+#app.rd .crb .crn{position:static;width:16px;height:24px;background:var(--sub)}
+#app.rd .crb[aria-pressed="true"]{border-color:var(--pri);background:var(--soft)}
+#app.rd .crb[aria-pressed="true"] .crn{background:var(--bmc,var(--pri))}
 .crn.pop{animation:crnp .32s ease-out}@keyframes crnp{0%{transform:scaleY(.6)}60%{transform:scaleY(1.12)}100%{transform:scaleY(1)}}
 .mm .mtb{top:-54px;gap:4px;padding:4px}.mm .mtb button{width:34px;height:30px;padding:0;display:grid;place-items:center}.mm .mtb .ic{width:17px;height:17px}.mm .mdn{bottom:-50px}
 .mm>i,.mm>p{transform:rotate(var(--mr,0deg))}.mm .rz{cursor:grab;touch-action:none}.mm .rz::after{content:"";position:absolute;inset:3px;border-radius:50%;border:1.5px solid var(--onpri);border-right-color:transparent}
@@ -3655,6 +3659,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.compose-page .compose-form select{background:#FFF;padding:10px 12px;font-size:14px}
 #app.compose-page .compose-editor{padding:24px 0;margin:0;border:0;border-radius:0}
 #app.compose-page .compose-form :is(#ct,#cm-body){height:220px;min-height:176px;padding:12px 0}
+#app.compose-page .compose-form #cm-body{padding-inline:10px;background:#F5F7F4}
 @container(max-height:760px){#app.compose-page .compose-form :is(#ct,#cm-body){height:176px}}
 #app.compose-page .bsr{padding:20px 0 0;margin:0 0 20px;border:0;border-top:1px solid #D7E0D9;border-radius:0}
 #app.compose-page .bsr h3{margin:0 0 12px;font-size:14px;line-height:1.5;font-weight:600;color:#34483B}
@@ -4139,7 +4144,6 @@ dialog.app-loading-screen::backdrop{background:#F5F7F4}
 #app .cm-block-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}
 #app .cm-report-card{margin:16px 0;padding:20px;border-radius:15px}
 #app .cm-report-content{white-space:pre-line;overflow-wrap:anywhere;margin:12px 0}
-#app .cm-inline-link{min-height:48px;padding:8px;border:0;background:transparent;color:var(--pri);font:inherit;text-decoration:underline}
 #app .cm-submit{display:block;width:100%;margin-top:16px;min-height:56px;flex:none}
 #app .cm-compose-form{margin-top:16px}
 #app .cm-audience{display:flex;align-items:flex-start;gap:8px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--tx2);font-size:14px;line-height:1.4;word-break:keep-all}
@@ -4151,10 +4155,30 @@ dialog.app-loading-screen::backdrop{background:#F5F7F4}
 #app .cm-live-post>.cm-audience{margin-top:8px}
 #app .cm-audience.compact{display:inline-flex;align-self:flex-start;padding:2px 8px;border-radius:999px;font-size:13px;gap:4px}
 #app .cm-audience.compact>.ic{width:14px;height:14px}
-.community-rule-list{padding-left:22px;word-break:keep-all}
-.community-rule-list li{margin:12px 0;font-size:14px;line-height:1.7}
-.cm-agree{display:flex;align-items:center;gap:12px;min-height:48px;font-size:14px}
-.cm-agree input{width:24px;min-width:24px;height:24px;accent-color:var(--pri)}
+.community-rules[open]{display:flex;flex-direction:column;max-height:calc(100dvh - 24px);padding:20px;overflow:hidden}
+.community-rules h2{flex:none;margin:0;padding-bottom:12px;border-bottom:1px solid var(--line);font-size:20px;line-height:1.4}
+.cm-rules-body{position:relative;flex:0 1 auto;min-height:0;display:flex;flex-direction:column}
+.cm-rules-scroll{min-height:0;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:thin;scrollbar-color:var(--bd) transparent;padding:0 10px 0 4px}
+.cm-rules-scroll::-webkit-scrollbar{display:block;width:6px}
+.cm-rules-scroll::-webkit-scrollbar-thumb{background:var(--bd);border-radius:6px}
+.cm-rules-scroll:focus-visible{outline:2px solid var(--pri);outline-offset:-2px}
+.cm-rules-content{padding-block:12px;font-size:14px;line-height:1.55}
+.cm-rules-content p{margin:0;overflow-wrap:anywhere}
+.cm-rules-content a{color:var(--pri)}
+.community-rule-list{padding-left:20px;margin:12px 0;word-break:keep-all}
+.community-rule-list li+li{margin-top:10px}
+.cm-rules-hint{position:absolute;inset:auto 10px 0 0;display:flex;justify-content:center;padding-top:24px;background:linear-gradient(transparent,#FFF 58%);pointer-events:none}
+.cm-rules-hint[hidden]{display:none}
+.cm-rules-next{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 12px;border:0;border-radius:8px;background:#FFF;color:var(--pri);font:600 14px/1.4 Pretendard,sans-serif;pointer-events:auto;cursor:pointer}
+.cm-rules-next .ic{width:16px;height:16px}
+.cm-rules-scroll:has(a:focus-visible)+.cm-rules-hint{visibility:hidden}
+.cm-rules-footer{flex:none;padding-top:10px;border-top:1px solid var(--line)}
+.community-rules .cm-status{margin:0}
+.community-rules .cm-status:not(:empty){margin:0 0 8px}
+.cm-agree{display:flex;align-items:center;gap:10px;min-height:48px;margin-bottom:8px;font-size:14px;cursor:pointer}
+.community-rules .cm-rules-actions{margin:0}
+.cm-rules-actions .btn.ghost{background:var(--card);border:1px solid var(--bd);color:var(--pri)}
+.cm-rules-actions .btn:disabled{background:#DCE3DE;color:#4C6152;opacity:1}
 /* 검색창은 입력칸 또는 검색 묶음의 바깥에 테두리를 한 번만 표시해요. */
 :root{--search-stroke:#526A5B}
 #app.rd.night{--search-stroke:#A8E5B7}
@@ -4901,7 +4925,7 @@ function profile(){
  +'<div class="profile-daily"><span>'+ic("book")+'<span>하루 독서 목표</span></span><strong>'+(GOAL||10)+'<small>쪽</small></strong></div>'
  +(function(){var k=RKEY||(ans.indexOf(null)<0?calcType().key:""),t=k&&T[k],colors=t&&DDTI_PROFILE_COLORS[k];return'<button class="profile-type" id="rp"'+(colors?' data-ddti="'+k+'" style="--ddti-profile-bg:'+colors[0]+';--ddti-profile-accent:'+colors[1]+'"':'')+'><span class="profile-type-copy"><small>DDTI</small><strong>'+(t?esc(t[0]):'나의 DDTI 알아보기')+'</strong>'+(t?'<em>'+k+'</em>':'')+'</span><span class="profile-type-arrow" aria-hidden="true">'+ic("next")+'</span></button>'})()
  +'</section>'
- +'<section class="fs profile-archives"><div class="fsh"><h3>아카이빙</h3></div><div class="archive-actions">'+[['plm','찜한 책','heart'],['p-vault','포인트 보관함','basket'],['p-quotes','문장 보관함','quoteMarks'],['mym','내 글 보관함','pen']].map(function(a){return '<button class="archive-action" id="'+a[0]+'"><span aria-hidden="true">'+ic(a[2])+'</span><b>'+a[1]+'</b></button>'}).join('')+'</div></section>'
+ +'<section class="fs profile-archives"><div class="fsh"><h3>아카이빙</h3></div><div class="archive-actions">'+[['plm','찜한 책','heart'],['p-vault','문구 보관함','basket'],['p-quotes','문장 보관함','quoteMarks'],['mym','내 글 보관함','pen']].map(function(a){return '<button class="archive-action" id="'+a[0]+'"><span aria-hidden="true">'+ic(a[2])+'</span><b>'+a[1]+'</b></button>'}).join('')+'</div></section>'
  +'<section class="fs"><div class="fsh"><h3>독서 메이트 '+fc+'</h3><button class="pme" id="pfr">전체 보기'+ic("next")+'</button></div><div class="box pfl">'+(real?REAL_SOCIAL.friends.map(function(m){return '<button class="pfc" data-real-friend="'+m.id+'" data-real-name="'+esc(m.nickname)+'" aria-label="'+esc(m.nickname)+' 친구 보기"><span>'+esc(m.nickname).charAt(0)+'</span><b>'+esc(m.nickname)+'</b></button>'}).join(''):(fc?M.map(function(m,i){return FR[m[0]]?'<button class="pfc" data-i="'+i+'"><span style="background:'+m[2]+'">'+m[0].charAt(0)+'</span><b>'+m[0]+'</b><small>'+m[1]+'%</small></button>':''}).join(""):''))+'<button class="pfc pfa" id="pfa" aria-label="친구를 검색해서 추가하기"><span>'+ic("plus")+'</span><b>추가</b></button></div>'+(real&&REAL_SOCIAL.status==='error'?'<p class="sm">친구 목록을 다시 확인해 주세요.</p>':'')+'</section>'
  +(function(){var L=readList();return'<section class="fs"><div class="fsh"><h3>읽은 책 '+L.length+'권</h3><button class="pme" id="rbm">전체 보기'+ic("next")+'</button></div><div class="rbl" id="rbl">'+L.map(function(b,i){return'<div class="rbk'+(i>2?" xtra":"")+'"><i data-bt="'+esc(b.t)+'" style="background:'+b.c+'"></i><span class="rbt"><b>'+esc(b.t)+'</b><small>'+esc(b.a)+'</small></span><em class="rbs'+(b.done?" dn":"")+'">'+b.s+'</em></div>'}).join("")+(L.length?'':'<p class="pfe">아직 읽은 책이 없어요.</p>')+'</div>'+'</section>'})()
  +'<button class="pset2" id="pset">'+ic("cog")+'<span>설정</span>'+ic("next")+'</button>'
@@ -5115,7 +5139,7 @@ function shop(){
   var own=AUTH_SESSION.signedIn&&!!OWN[id],low=AUTH_SESSION.signedIn&&PT<p;
   sheet.dataset.c=c;sheet.dataset.i=i;
   sheet.innerHTML='<h3 class="dh">'+t[0]+'</h3><div class="gp"><svg class="gpb" aria-hidden="true"><defs><pattern id="gpt" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="currentColor" stroke-width="1" opacity=".3"/></pattern></defs><rect width="100%" height="100%" fill="url(#gpt)"/></svg><div class="gpv">'+pv(c,i,PAL[CS[id]])+'</div></div>'+sw
-   +'<p class="pr3">가격 <b>'+(p?p+"P":"무료")+'</b> · 내 포인트 '+PT+'P</p><button class="btn" id="buy" style="width:100%"'+(own||low?" disabled":"")+'>'+(own?"보유 중":low?"포인트가 부족해요.":"구매")+'</button>'+(own?'<button class="btn" id="go" style="width:100%;margin-top:8px">포인트 보관함에서 적용하기</button>':'')+'<button class="btn ghost cl">닫기</button>';
+   +'<p class="pr3">가격 <b>'+(p?p+"P":"무료")+'</b> · 내 포인트 '+PT+'P</p><button class="btn" id="buy" style="width:100%"'+(own||low?" disabled":"")+'>'+(own?"보유 중":low?"포인트가 부족해요.":"구매")+'</button>'+(own?'<button class="btn" id="go" style="width:100%;margin-top:8px">문구 보관함에서 적용하기</button>':'')+'<button class="btn ghost cl">닫기</button>';
   sheet.classList.add("on");ov.classList.add("on")}
  draw();
  ov.onclick=cl;
@@ -5995,7 +6019,7 @@ function applyItem(c,i){var id=c+i,t=ITM[c][i],k=(id in CS)?CS[id]:i%5;AP[c]=id;
 function vault(t,back){
  app.className="app";t=2;
  var TB=["문구점"],CN={PN:"스티커",HL:"형광펜",BM:"책갈피",TH:"테마"};
- app.innerHTML='<div class="sh2"><button class="ib" id="vb0" aria-label="뒤로">'+ic("back")+'</button><h2>포인트 보관함</h2><span class="sp3"></span></div><div id="vt" hidden></div><div id="vc"></div>';
+ app.innerHTML='<div class="sh2"><button class="ib" id="vb0" aria-label="뒤로">'+ic("back")+'</button><h2>문구 보관함</h2><span class="sp3"></span></div><div id="vt" hidden></div><div id="vc"></div>';
  function rows(a){return a.length?a.map(function(x){return'<div class="cr">'+x+'</div>'}).join(""):'<p class="sm" style="color:var(--sub)">아직 없어요.</p>'}
  function sec(h,b){return'<div class="vs"><h3>'+h+'</h3>'+b+'</div>'}
  function body(){
@@ -7290,8 +7314,46 @@ function cmNote(message){authNotice(cmError(typeof message==='string'?{message:m
 async function cmAgeRequest(action,data){try{return await cmCall(action,data)}catch(e){if(['PGRST202','42P01','PGRST205'].includes(e.code)||e.status===404)return null;throw e}}
 function cmConfirmSignupAge(){return cmAgeRequest('confirm_age',{age_band:'14plus'})}
 function communityRulesMarkup(){return '<p>똑독은 만 14세부터 이용할 수 있어요.</p><ol class="community-rule-list"><li>다른 독자를 존중해 주세요.<br>욕설, 괴롭힘, 협박과 차별·혐오 표현은 올릴 수 없어요.</li><li>안전한 이야기를 나눠 주세요.<br>성적 착취, 음란물, 잔혹한 폭력, 자해·불법 행위를 부추기는 내용은 올릴 수 없어요.</li><li>개인정보와 저작권을 지켜 주세요.<br>다른 사람의 연락처·사진·개인 기록이나 허락받지 않은 저작물을 올릴 수 없어요.</li><li>광고와 도배를 삼가 주세요.<br>사칭, 사기, 반복 게시와 악의적인 신고도 금지해요.</li><li>글쓴이의 생각과 다른 의견도 존중해 주세요.<br>규칙을 어긴 글·댓글·사용자는 메뉴에서 신고하거나 차단할 수 있어요.</li><li>운영자가 신고 내용을 확인해요.<br>위반이 확인되면 내용을 숨기거나 커뮤니티 이용을 제한할 수 있어요.<br>일시 제한은 24시간이며, 심각한 위반은 해제 전까지 이용을 제한할 수 있어요.</li></ol>'}
-function communityRules(accept){return new Promise(function(resolve){var dialog=document.createElement('dialog');dialog.className='consent-popup community-rules';dialog.setAttribute('aria-labelledby','community-rules-title');dialog.innerHTML='<h2 id="community-rules-title">커뮤니티 이용 규칙</h2>'+communityRulesMarkup()+(accept?'<label class="cm-agree"><input type="checkbox" id="community-rules-check">이용 규칙을 읽고 동의해요.</label>':'')+'<p><a href="mailto:team.ddokdok@gmail.com">문의·이의신청: team.ddokdok@gmail.com</a></p><p id="community-rules-error" class="cm-status" role="status"></p><div class="dbt"><button class="btn ghost" id="community-rules-cancel">닫기</button>'+(accept?'<button class="btn" id="community-rules-save" disabled>동의하고 계속하기</button>':'')+'</div>';app.appendChild(dialog);dialog.showModal();var done=false;function close(ok){if(done)return;done=true;dialog.close();dialog.remove();resolve(ok)}dialog.addEventListener('cancel',function(e){e.preventDefault();close(false)});dialog.querySelector('#community-rules-cancel').onclick=function(){close(false)};
- if(accept){var b=dialog.querySelector('#community-rules-save'),check=dialog.querySelector('#community-rules-check');check.onchange=function(){b.disabled=!check.checked};b.onclick=async function(){if(!check.checked)return;b.disabled=true;try{await cmCall('accept_terms',{version:COMMUNITY_VERSION});close(true)}catch(e){dialog.querySelector('#community-rules-error').textContent=cmError(e);b.disabled=false}}}})}
+function communityRules(accept){
+ return new Promise(function(resolve){
+  var dialog=document.createElement('dialog');
+  dialog.className='consent-popup community-rules';
+  dialog.setAttribute('aria-labelledby','community-rules-title');
+  dialog.innerHTML='<h2 id="community-rules-title" tabindex="-1" autofocus>커뮤니티 이용 규칙</h2>'+
+   '<div class="cm-rules-body"><div class="cm-rules-scroll" id="community-rules-body" role="region" aria-label="이용 규칙 본문" tabindex="0"><div class="cm-rules-content">'+communityRulesMarkup()+
+   '<p>문의·이의신청<br><a href="mailto:team.ddokdok@gmail.com">team.ddokdok@gmail.com</a></p></div></div>'+
+   '<div class="cm-rules-hint" hidden><button class="cm-rules-next" type="button" aria-controls="community-rules-body">아래 규칙 더 보기'+ic('caret')+'</button></div></div>'+
+   '<footer class="cm-rules-footer">'+(accept?'<label class="cm-agree"><input type="checkbox" id="community-rules-check">이용 규칙에 동의해요.</label><p id="community-rules-error" class="cm-status" role="alert"></p>':'')+
+   '<div class="dbt cm-rules-actions"><button class="btn'+(accept?' ghost':'')+'" id="community-rules-cancel" type="button">닫기</button>'+
+   (accept?'<button class="btn" id="community-rules-save" type="button" disabled>계속하기</button>':'')+'</div></footer>';
+  var content=dialog.querySelector('.cm-rules-scroll'),hint=dialog.querySelector('.cm-rules-hint'),saving=false,done=false;
+  function updateHint(){hint.hidden=content.scrollHeight-content.clientHeight-content.scrollTop<=1}
+  var resize=new ResizeObserver(updateHint);
+  function close(ok){if(done)return;done=true;resize.disconnect();dialog.close();dialog.remove();resolve(ok)}
+  dialog.addEventListener('cancel',function(e){e.preventDefault();if(!saving)close(false)});
+  dialog.querySelector('#community-rules-cancel').onclick=function(){close(false)};
+  content.addEventListener('scroll',updateHint,{passive:true});
+  hint.querySelector('button').onclick=function(){
+   content.focus({preventScroll:true});
+   content.scrollBy({top:Math.max(24,content.clientHeight-72)});
+  };
+  app.appendChild(dialog);
+  dialog.showModal();
+  resize.observe(content);
+  resize.observe(content.firstElementChild);
+  updateHint();
+  if(!accept)return;
+  var button=dialog.querySelector('#community-rules-save'),check=dialog.querySelector('#community-rules-check'),cancel=dialog.querySelector('#community-rules-cancel'),error=dialog.querySelector('#community-rules-error');
+  check.onchange=function(){button.disabled=!check.checked};
+  button.onclick=async function(){
+   if(!check.checked||saving)return;
+   saving=true;button.disabled=true;check.disabled=true;cancel.disabled=true;
+   button.setAttribute('aria-busy','true');error.textContent='';
+   try{await cmCall('accept_terms',{version:COMMUNITY_VERSION});close(true)}
+   catch(e){error.textContent=cmError(e);saving=false;button.disabled=false;check.disabled=false;cancel.disabled=false;button.removeAttribute('aria-busy');button.focus()}
+  };
+ });
+}
 function cmNeedAccount(reason,next){if(SB_SESSION&&AUTH_SESSION.signedIn&&AUTH_SESSION.provider==='supabase')return true;if(AUTH_SESSION.signedIn){var close=pop('<h3>로그인해 주세요.</h3><p>기록을 서버에 저장하려면 계정을 연결해 주세요.</p><div class="dbt"><button class="btn ghost" id="cm-login-cancel">닫기</button><button class="btn" id="cm-login-go">로그인하기</button></div>');document.getElementById('cm-login-cancel').onclick=close;document.getElementById('cm-login-go').onclick=function(){close();loginPage()}}else requireLogin(reason,next);return false}
 async function cmReady(){if(!cmIsDemo()&&!cmNeedAccount('커뮤니티를 이용하려면',community))return false;var session=CM_LIVE;try{var s=await cmCall('status');if(session!==CM_LIVE)return false;session.status=s;if(!s.age){cmNote({detail:'age_confirmation_required'});return false}if(s.restricted){cmNote({detail:'community_restricted'});return false}return (s.terms||await communityRules(true))&&session===CM_LIVE}catch(e){if(session===CM_LIVE)cmNote(e);return false}}
 function cmDate(value){var d=new Date(value);if(!Number.isFinite(d.getTime()))return '';return new Intl.DateTimeFormat('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(d)}
@@ -7299,7 +7361,7 @@ function cmNav(){return '<nav class="tab nvb concept-nav" data-concept-nav="1" a
 function cmShell(title,body,extra,goBack){app.className='app community'+(extra?' '+extra:'');app.innerHTML='<header class="sh2"><button class="ib" id="cm-back" aria-label="뒤로">'+ic('back')+'</button><h2>'+esc(title)+'</h2><span class="sp3"></span></header>'+body+(goBack?'':cmNav());var back=app.querySelector('#cm-back');back.onclick=goBack||(title==='커뮤니티'?home:community);app.querySelectorAll('[data-cmnav]').forEach(function(b){b.onclick=function(){CU='';CMN=0;[library,shop,home,community,profile][+b.dataset.cmnav]()}})}
 var CM_AUDIENCES=[
  {label:'전체 공개',icon:'globe',note:'다른 사람도 이 글을 볼 수 있어요.'},
- {label:'친구 공개',icon:'users',note:'이 글은 내 친구와 나만 볼 수 있어요.'},
+ {label:'친구 공개',icon:'users',note:'연결된 친구와 나만 이 글을 볼 수 있어요.'},
  {label:'나만 보기',icon:'lock',note:'이 글은 나만 볼 수 있어요.'}
 ];
 function cmAudienceMarkup(visibility,showNote){
@@ -7415,11 +7477,11 @@ function cmPickBook(done){
  list.onclick=function(e){var button=e.target.closest('[data-cm-pick]');if(button){close();done(Number(button.dataset.cmPick))}};
  input.oninput=draw;draw();input.focus({preventScroll:true});
 }
-async function cmCompose(existing,image,back){if(!await cmReady())return;var p=existing&&existing.id?existing:null,book=p&&p.book_id!==null?p.book_id:'',kind=p?p.kind:'자유',visibility=p?p.visibility:0;
- cmShell(p?'글 수정':'글쓰기','<form class="compose-form cm-compose-form" id="cm-compose"><div class="compose-paper">'+composeAuthorMarkup()+'<div class="compose-settings"><label class="cm-field">글 종류<select id="cm-kind"'+(p?' disabled':'')+'>'+['자유','같이','코멘트','밸런스'].map(function(k){return '<option value="'+k+'"'+(k===kind?' selected':'')+'>'+TN[k]+'</option>'}).join('')+'</select></label><label class="cm-field">공개 범위<select id="cm-visibility" aria-describedby="cm-audience-summary">'+CM_AUDIENCES.map(function(audience,i){return '<option value="'+i+'"'+(i===visibility?' selected':'')+(i===1?' disabled':'')+'>'+audience.label+(i===1?' · 실제 친구 연결 준비 중':'')+'</option>'}).join('')+'</select></label></div><section class="compose-editor" aria-labelledby="cm-content-label"><label class="compose-label" id="cm-content-label" for="cm-body">내용</label><textarea id="cm-body" rows="8" maxlength="5000" required placeholder="오늘 나누고 싶은 이야기를 적어 주세요.">'+esc(p?p.body:'')+'</textarea></section><section class="bsr"><h3>함께 이야기할 책</h3><input id="cm-book" type="hidden" value="'+book+'"><button class="compose-book-open" id="cm-book-open" type="button"'+(p?' disabled':'')+'>'+cmBookLabel(book)+'</button></section><fieldset class="compose-poll" id="cm-options" aria-label="선택지" hidden><label for="cm-option-a">선택지 A</label><input id="cm-option-a" maxlength="80" value="'+esc(p&&p.options?p.options[0]:'')+'"><label for="cm-option-b">선택지 B</label><input id="cm-option-b" maxlength="80" value="'+esc(p&&p.options?p.options[1]:'')+'"></fieldset>'+(image?'<img class="pim" src="'+esc(image)+'" alt="공유할 그림">':'')+'<p class="cm-status" id="cm-compose-error" role="status"></p><button class="cm-inline-link" id="cm-compose-rules" type="button">커뮤니티 이용 규칙</button></div></form><footer class="fx compose-footer"><div id="cm-audience-summary" role="status"></div><button class="compose-submit" id="cm-compose-submit" type="submit" form="cm-compose">'+(p?'저장':'등록')+'</button></footer>','compose-page'+(back?' archive-compose':''),back?function(){cmDetail(p.id,back)}:null);var form=app.querySelector('#cm-compose'),type=form.querySelector('#cm-kind'),options=form.querySelector('#cm-options'),audienceField=form.querySelector('#cm-visibility'),audienceSummary=app.querySelector('#cm-audience-summary');
+async function cmCompose(existing,image,back){if(!await cmReady())return;var p=existing&&existing.id?existing:null,book=p&&p.book_id!==null?p.book_id:'',kind=p?p.kind:'자유',visibility=p?p.visibility:2;
+ cmShell(p?'글 수정':'글쓰기','<form class="compose-form cm-compose-form" id="cm-compose"><div class="compose-paper">'+composeAuthorMarkup()+'<div class="compose-settings"><label class="cm-field">글 종류<select id="cm-kind"'+(p?' disabled':'')+'>'+['자유','같이','코멘트','밸런스'].map(function(k){return '<option value="'+k+'"'+(k===kind?' selected':'')+'>'+TN[k]+'</option>'}).join('')+'</select></label><label class="cm-field">공개 범위<select id="cm-visibility" aria-describedby="cm-audience-summary">'+CM_AUDIENCES.map(function(audience,i){if(i===0&&visibility!==0)return '';return '<option value="'+i+'"'+(i===visibility?' selected':'')+'>'+audience.label+'</option>'}).join('')+'</select></label></div><section class="compose-editor" aria-labelledby="cm-content-label"><label class="compose-label" id="cm-content-label" for="cm-body">내용</label><textarea id="cm-body" rows="8" maxlength="5000" required placeholder="오늘 나누고 싶은 이야기를 적어 주세요.">'+esc(p?p.body:'')+'</textarea></section><section class="bsr"><h3>함께 이야기할 책</h3><input id="cm-book" type="hidden" value="'+book+'"><button class="compose-book-open" id="cm-book-open" type="button"'+(p?' disabled':'')+'>'+cmBookLabel(book)+'</button></section><fieldset class="compose-poll" id="cm-options" aria-label="선택지" hidden><label for="cm-option-a">선택지 A</label><input id="cm-option-a" maxlength="80" value="'+esc(p&&p.options?p.options[0]:'')+'"><label for="cm-option-b">선택지 B</label><input id="cm-option-b" maxlength="80" value="'+esc(p&&p.options?p.options[1]:'')+'"></fieldset>'+(image?'<img class="pim" src="'+esc(image)+'" alt="공유할 그림">':'')+'<p class="cm-status" id="cm-compose-error" role="status"></p></div></form><footer class="fx compose-footer"><div id="cm-audience-summary" role="status"></div><button class="compose-submit" id="cm-compose-submit" type="submit" form="cm-compose">'+(p?'저장':'등록')+'</button></footer>','compose-page'+(back?' archive-compose':''),back?function(){cmDetail(p.id,back)}:null);var form=app.querySelector('#cm-compose'),type=form.querySelector('#cm-kind'),options=form.querySelector('#cm-options'),audienceField=form.querySelector('#cm-visibility'),audienceSummary=app.querySelector('#cm-audience-summary');
  function updateAudience(){audienceSummary.innerHTML=cmAudienceMarkup(audienceField.value,true)}
  audienceField.onchange=updateAudience;updateAudience();
- function update(){options.hidden=type.value!=='밸런스'}type.onchange=update;update();form.querySelector('#cm-book-open').onclick=function(){cmPickBook(function(k){form.querySelector('#cm-book').value=k;form.querySelector('#cm-book-open').innerHTML=cmBookLabel(k)})};form.querySelector('#cm-compose-rules').onclick=function(){communityRules(false)};
+ function update(){options.hidden=type.value!=='밸런스'}type.onchange=update;update();form.querySelector('#cm-book-open').onclick=function(){cmPickBook(function(k){form.querySelector('#cm-book').value=k;form.querySelector('#cm-book-open').innerHTML=cmBookLabel(k)})};
  form.onsubmit=async function(e){e.preventDefault();var b=app.querySelector('#cm-compose-submit'),k=form.querySelector('#cm-book').value,body=form.querySelector('#cm-body').value.trim(),opts=[form.querySelector('#cm-option-a').value.trim(),form.querySelector('#cm-option-b').value.trim()];if(b.disabled||!body)return;if(type.value!=='자유'&&k===''){form.querySelector('#cm-compose-error').textContent='책을 골라 주세요.';return}if(type.value==='밸런스'&&opts.some(function(x){return !x})){form.querySelector('#cm-compose-error').textContent='선택지를 두 개 입력해 주세요.';return}b.disabled=true;audienceField.disabled=true;b.setAttribute('aria-busy','true');try{var data={kind:type.value,body:body,visibility:Number(audienceField.value),book_id:k===''?null:Number(k),book_title:k===''?null:LB[Number(k)][0],book_author:k===''?null:LB[Number(k)][1],options:type.value==='밸런스'?opts:null,image:image||null};if(p)data.id=p.id;var result=await cmCall(p?'edit_post':'create_post',data);await cmRefreshHome();if(form.isConnected)cmDetail(result.id,back)}catch(err){form.querySelector('#cm-compose-error').textContent=cmError(err);b.disabled=false;audienceField.disabled=false;b.removeAttribute('aria-busy')}};
 }
 async function cmAdmin(){cmShell('신고 관리','<div id="cm-admin-list"></div>');var host=app.querySelector('#cm-admin-list');try{var rows=await cmCall('moderation_queue');if(!host.isConnected)return;host.innerHTML=rows.length?rows.map(function(r,i){return '<article class="box cm-report-card"><h3>'+esc(r.nickname||'사용자')+' · '+esc({post:'게시글',comment:'댓글',user:'사용자'}[r.target_type]||r.target_type)+'</h3><small>'+cmDate(r.created_at)+' · '+esc(r.status==='pending'?'검토 대기':'검토 완료')+'</small><p class="cm-report-content">'+esc(r.content||'현재 내용을 확인할 수 없어요.')+'</p><p>신고 이유: '+esc({harassment:'괴롭힘·욕설·협박',hate:'차별·혐오',sexual:'성적·착취 콘텐츠',violence:'폭력·자해 조장',privacy:'개인정보 침해',copyright:'저작권 침해',spam:'광고·도배·사기',other:'기타'}[r.reason]||r.reason)+'</p>'+(r.detail?'<p>'+esc(r.detail)+'</p>':'')+'<label class="cm-field" for="cm-mod-note-'+i+'">처리 이유<textarea id="cm-mod-note-'+i+'" rows="3" maxlength="1000" required></textarea></label><label class="cm-field" for="cm-mod-action-'+i+'">조치<select id="cm-mod-action-'+i+'">'+[['dismiss','조치 없이 검토 완료'],['hide','콘텐츠 숨기기'],['restore','콘텐츠 복원'],['restrict','커뮤니티 이용 24시간 제한'],['ban','해제 전까지 커뮤니티 이용 제한'],['release','이용 제한 해제']].filter(function(x){return r.target_type!=='user'||x[0]!=='hide'&&x[0]!=='restore'}).map(function(x){return '<option value="'+x[0]+'">'+x[1]+'</option>'}).join('')+'</select></label><p class="cm-status" id="cm-mod-error-'+i+'" role="status"></p><button class="btn" data-mod-index="'+i+'">적용</button></article>'}).join(''):'<div class="emp">접수된 신고가 없어요.</div>';host.querySelectorAll('[data-mod-index]').forEach(function(b){b.onclick=async function(){var i=Number(b.dataset.modIndex),note=host.querySelector('#cm-mod-note-'+i).value.trim();if(!note){host.querySelector('#cm-mod-error-'+i).textContent='처리 이유를 입력해 주세요.';return}b.disabled=true;try{await cmCall('moderate',{report_id:rows[i].id,action:host.querySelector('#cm-mod-action-'+i).value,note:note});await cmRefreshHome();cmAdmin()}catch(e){host.querySelector('#cm-mod-error-'+i).textContent=cmError(e);b.disabled=false}}})}catch(e){host.textContent=cmError(e)}}
