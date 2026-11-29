@@ -1,17 +1,17 @@
 // 브라우저 검증용 로컬 서버예요. 실제 Supabase와 사용자 계정에 연결하지 않아요.
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
 const {PGlite}=require(process.argv[2]||'@electric-sql/pglite');
-const root=path.join(__dirname,'..'),port=5199;
+const root=path.join(__dirname,'..'),port=Number(process.env.DDOKDOK_FIXTURE_PORT)||5199;
 async function start(){const db=new PGlite();
  await db.exec(`create role anon;create role authenticated;create role service_role bypassrls;create schema auth;create table auth.users(id uuid primary key);
  create function auth.uid() returns uuid language sql as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
  grant usage on schema auth to anon,authenticated,service_role;grant execute on function auth.uid() to anon,authenticated,service_role;
  create table public.profiles(id uuid primary key,nickname text,avatar_url text,reading_type text,discoverable boolean);
  create table public.member_settings(id uuid primary key,age integer,daily_goal integer,reading_answers jsonb,onboarded boolean);`);
- await db.exec(fs.readFileSync(path.join(root,'supabase/sync.sql'),'utf8'));await db.exec(fs.readFileSync(path.join(root,'supabase/community.sql'),'utf8'));
+ for(const script of ['sync.sql','community.sql','social.sql'])await db.exec(fs.readFileSync(path.join(root,'supabase',script),'utf8'));
  const a='00000000-0000-0000-0000-000000000001',b='00000000-0000-0000-0000-000000000002',mod='00000000-0000-0000-0000-000000000003';
  for(const [id,name] of [[a,'검증용 독자A'],[b,'검증용 독자B'],[mod,'검증용 운영자']]){
-  await db.query('insert into auth.users values($1)',[id]);await db.query('insert into public.ddok_eligibility(user_id,version) values($1,$2)',[id,'2026-11-24.1']);await db.query('insert into public.profiles values($1,$2,null,$3,true)',[id,name,'FADI']);}
+  await db.query('insert into auth.users values($1)',[id]);await db.query('insert into public.ddok_eligibility(user_id,version) values($1,$2)',[id,'2026-11-24.1']);await db.query('insert into public.profiles values($1,$2,null,$3,true)',[id,name,'FADI']);await db.query('insert into public.member_settings(id,onboarded) values($1,true)',[id]);}
  await db.query('insert into public.ddok_moderators values($1)',[mod]);
  await db.query('insert into public.ddok_community_terms(user_id,version) values($1,$2),($3,$2)',[b,'2026-11-24.1',mod]);
  await db.query('insert into public.ddok_posts(author_id,kind,body,visibility,book_id,book_title,book_author) values($1,$2,$3,0,6,$4,$5)',[b,'자유','검증용 게시글이에요. 실제 서비스 데이터가 아니에요.','날개','김해경(이상)']);
@@ -26,11 +26,12 @@ async function start(){const db=new PGlite();
   if(req.url==='/__state'){await db.exec('reset role');const r=await db.query("select (select count(*) from public.ddok_reports)::int reports,(select count(*) from public.ddok_blocks)::int blocks,(select count(*) from public.ddok_posts)::int posts");res.setHeader('Content-Type','application/json');res.end(JSON.stringify(r.rows[0]));return;}
   if(req.url==='/auth/v1/user'){res.setHeader('Content-Type','application/json');res.end(JSON.stringify({id:a,last_sign_in_at:new Date().toISOString()}));return;}
   if(req.url==='/functions/v1/delete-account'){res.statusCode=503;res.setHeader('Content-Type','application/json');res.end(JSON.stringify({code:'deletion_not_ready'}));return;}
-  if(req.url==='/rest/v1/rpc/ddok_community'){
+  if(req.url==='/rest/v1/rpc/ddok_community'||req.url==='/rest/v1/rpc/ddok_social'){
    let raw='';for await(const part of req){raw+=part;if(raw.length>2000000)throw Error('large test payload')}
    const input=JSON.parse(raw),token=req.headers.authorization||'',uid=token==='Bearer test-A'?a:token==='Bearer test-B'?b:token==='Bearer test-M'?mod:'';
    await db.exec('reset role');await db.query("select set_config('request.jwt.claim.sub',$1,false)",[uid]);await db.exec('set role '+(uid?'authenticated':'anon'));
-   try{const r=await db.query('select public.ddok_community($1,$2::jsonb) data',[input.p_action,JSON.stringify(input.p_data||{})]);res.setHeader('Content-Type','application/json');res.end(JSON.stringify(r.rows[0].data))}
+   const rpc=req.url.endsWith('/ddok_social')?'ddok_social':'ddok_community';
+   try{const r=await db.query('select public.'+rpc+'($1,$2::jsonb) data',[input.p_action,JSON.stringify(input.p_data||{})]);res.setHeader('Content-Type','application/json');res.end(JSON.stringify(r.rows[0].data))}
    catch(e){res.statusCode=e.code==='42501'?403:400;res.setHeader('Content-Type','application/json');res.end(JSON.stringify({code:e.code,message:e.message}))}return;
   }
   res.statusCode=404;res.end();

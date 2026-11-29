@@ -4146,6 +4146,7 @@ dialog.app-loading-screen::backdrop{background:#F5F7F4}
 #app .cm-report-content{white-space:pre-line;overflow-wrap:anywhere;margin:12px 0}
 #app .cm-submit{display:block;width:100%;margin-top:16px;min-height:56px;flex:none}
 #app .cm-compose-form{margin-top:16px}
+#app .cm-delete-signins{display:grid;gap:8px}
 #app .cm-audience{display:flex;align-items:flex-start;gap:8px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--tx2);font-size:14px;line-height:1.4;word-break:keep-all}
 #app .cm-audience>.ic{width:16px;height:16px;margin-top:2px;flex:none;color:var(--pri)}
 #app .cm-audience b{font-weight:700;color:var(--pri)}
@@ -4964,26 +4965,21 @@ function readPg(srt,flt){flt=flt||0;
  document.getElementById("rp0").onclick=function(){(RPB||profile)()};
  app.querySelectorAll(".ctb button").forEach(function(b){b.onclick=function(){readPg(srt,+b.dataset.f)}});
  app.querySelectorAll(".rso button").forEach(function(b){b.onclick=function(){readPg(+b.dataset.s,flt)}})}
-// 임시 가입 독자·유형 예시예요. 실제 회원 검색 API와 분리해서 화면 흐름을 확인해요.
-var FRIEND_PREVIEW=true,FRIEND_PREVIEW_TYPES={'지민':'SEWI','은우':'FADI','하린':'FEDI','도윤':'SAWI'};
+// 예시 독자는 사용성 테스트 흐름에서만 보여요.
+var FRIEND_PREVIEW_TYPES={'지민':'SEWI','은우':'FADI','하린':'FEDI','도윤':'SAWI'};
 var REAL_SOCIAL={status:'idle',authenticated:false,friends:[],incoming:[],pending:null,at:0};
-function realSocialMode(){return !FRIEND_PREVIEW&&location.protocol!=='file:'&&AUTH_SESSION.signedIn&&AUTH_SESSION.provider==='kakao'}
+function realSocialMode(){return !!SB_SESSION&&AUTH_SESSION.signedIn&&AUTH_SESSION.provider==='supabase'}
 function previewFriendMembers(){
  var hasAnswers=ans.length===Q.length&&ans.every(function(v){return Number.isInteger(v)&&v>=0&&v<4}),key=RKEY||(hasAnswers?calcType().key:'FADI');
  return M.map(function(m,i){var type=FRIEND_PREVIEW_TYPES[m[0]],matches=0;for(var j=0;j<4;j++)if(type[j]===key[j])matches++;return {id:'preview-'+i,nickname:m[0],type:type,similarity:matches*25,relation:FR[m[0]]?'friend':FRIEND_REQ[m[0]]?'sent':'none'}}).filter(function(m){return m.nickname!==ME});
 }
-async function realSocialRequest(url,body){
- var controller=new AbortController(),timeout=setTimeout(function(){controller.abort()},15000);
- try{
-  var response=await fetch(url,{method:body?'POST':'GET',credentials:'same-origin',cache:'no-store',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined,signal:controller.signal});
-  var data=await response.json().catch(function(){return {error:'회원 검색 서버에 연결하지 못했어요.'}});
-  if(!response.ok){var error=new Error(data.error||'잠시 후 다시 시도해 주세요.');error.status=response.status;throw error}return data;
- }finally{clearTimeout(timeout)}
+function realSocialRequest(action,data){
+ return sbRequest('/rest/v1/rpc/ddok_social',{member:true,background:true,body:{p_action:action,p_data:data||{}}})
 }
 function loadRealFriends(force){
  var state=REAL_SOCIAL;if(state.pending)return force?state.pending.then(function(){return loadRealFriends(true)}):state.pending;
  var finishLoading=state.status==='idle'?uiLoadingBegin():null;state.status='loading';
- state.pending=realSocialRequest('/api/friends').then(function(data){if(REAL_SOCIAL!==state)return false;state.friends=data.friends;state.incoming=data.incoming;state.authenticated=true;state.status='ready';state.at=Date.now();return true},function(){if(REAL_SOCIAL===state){state.friends=[];state.incoming=[];state.authenticated=false;state.status='error'}return false}).finally(function(){state.pending=null;if(finishLoading)finishLoading()});return state.pending;
+ state.pending=realSocialRequest('list').then(function(data){if(REAL_SOCIAL!==state)return false;state.friends=data.friends;state.incoming=data.incoming;state.authenticated=true;state.status='ready';state.at=Date.now();return true},function(){if(REAL_SOCIAL===state){state.friends=[];state.incoming=[];state.authenticated=false;state.status='error'}return false}).finally(function(){state.pending=null;if(finishLoading)finishLoading()});return state.pending;
 }
 function friendSearch(back,initial){
  if(!requireLogin('친구를 찾으려면',function(){friendSearch(back,initial)}))return;
@@ -4991,8 +4987,13 @@ function friendSearch(back,initial){
  var x=pop('<div class="friend-search-head"><h3 id="friend-search-title">친구 찾기</h3><button type="button" id="friend-search-close" aria-label="닫기">'+ic('close')+'</button></div><form class="friend-search-form" id="friend-search-form"><label for="friend-search-input">닉네임</label><div class="friend-search-field"><input type="search" id="friend-search-input" maxlength="10" autocomplete="off" placeholder="닉네임으로 찾기"><button type="submit" aria-label="검색">'+ic('search')+'</button></div></form><p class="friend-search-note" id="friend-search-status" role="status" aria-live="polite"></p><div class="friend-search-results" id="friend-search-results"></div>');
  var d=document.getElementById('dlg'),overlay=document.getElementById('ov2'),input=d.querySelector('input'),status=d.querySelector('#friend-search-status'),results=d.querySelector('#friend-search-results');d.classList.add('friend-search');d.setAttribute('aria-labelledby','friend-search-title');input.value=query;
  function close(refresh){clearTimeout(timer);version++;x();if(refresh!==false&&typeof back==='function'){back();var sc=app.querySelector('.sc');if(sc)sc.scrollTop=previousScroll;var add=document.getElementById('pfa');if(add)add.focus({preventScroll:true})}else if(trigger&&trigger.isConnected)trigger.focus()}
- function message(text,login){status.textContent=text;results.innerHTML=login?'<button class="btn" id="friend-search-login" style="width:100%;margin-top:8px">'+(location.protocol==='file:'?'개발 서버에서 열기':'카카오로 로그인하기')+'</button>':'';var b=d.querySelector('#friend-search-login');if(b)b.onclick=function(){close(false);if(location.protocol==='file:')location.href='http://localhost:5174/';else kakaoStart()}}
- function row(user){var rel=user.relation||'received',actions=rel==='friend'?'<button disabled>친구</button>':rel==='sent'?'<button disabled>신청 중</button>':rel==='received'?'<button data-action="accept">수락</button><button class="ghost" data-action="decline">거절</button>':'<button data-action="request"><span>친구 추가</span></button>';return '<div class="friend-search-row" data-user="'+esc(user.id)+'" role="listitem"><span class="friend-search-avatar" aria-hidden="true">'+esc(Array.from(user.nickname)[0]||'')+'</span><div class="friend-search-copy"><b class="friend-search-name">'+esc(user.nickname)+'</b>'+(user.type?'<small>'+esc(user.type)+' · 유형 일치도 '+user.similarity+'%</small>':'')+'</div><div class="friend-search-actions">'+actions+'</div></div>'}
+ function message(text,login){status.textContent=text;results.innerHTML=login?'<button class="btn" id="friend-search-login" style="width:100%;margin-top:8px">로그인하기</button>':'';var b=d.querySelector('#friend-search-login');if(b)b.onclick=function(){close(false);loginPage()}}
+ function row(user){
+  var rel=user.relation,real=realSocialMode(),nickname=user.nickname||'독자';
+  var actions=rel==='friend'?(real?'<button class="ghost" data-action="remove">친구 끊기</button>':'<button disabled>친구</button>'):rel==='sent'?(real?'<button class="ghost" data-action="cancel">신청 취소</button>':'<button disabled>신청 중</button>'):rel==='received'?'<button data-action="accept">수락</button><button class="ghost" data-action="decline">거절</button>':'<button data-action="request">친구 추가</button>';
+  var type=user.type?'<small>'+esc(user.type)+(Number.isFinite(user.similarity)?' · 유형 일치도 '+user.similarity+'%':'')+'</small>':'';
+  return '<div class="friend-search-row" data-user="'+esc(user.id)+'" role="listitem"><span class="friend-search-avatar" aria-hidden="true">'+esc(Array.from(nickname)[0])+'</span><div class="friend-search-copy"><b class="friend-search-name">'+esc(nickname)+'</b>'+type+'</div><div class="friend-search-actions">'+actions+'</div></div>'
+ }
  function previewSearch(){
   var members=previewFriendMembers(),q=query.normalize('NFC').toLocaleLowerCase('ko'),found=q?members.filter(function(m){return m.nickname.normalize('NFC').toLocaleLowerCase('ko').includes(q)}):[];
   var suggested=members.filter(function(m){return m.relation!=='friend'&&!found.some(function(f){return f.id===m.id})}).sort(function(a,b){return b.similarity-a.similarity||a.nickname.localeCompare(b.nickname,'ko')});
@@ -5002,14 +5003,20 @@ function friendSearch(back,initial){
  }
  async function search(background){
   clearTimeout(timer);query=input.value.trim();var request=++version;
-  if(FRIEND_PREVIEW){previewSearch();return}
-  if(location.protocol==='file:'){message('실제 회원을 찾으려면 개발 서버에서 열어 주세요.\n카카오로 로그인한 뒤 닉네임으로 찾을 수 있어요.',true);return}
-  if(AUTH_SESSION.provider!=='kakao'){message('실제 회원을 찾으려면 카카오로 로그인해 주세요.',true);return}
+  if(!realSocialMode()){previewSearch();return}
   var finishLoading=background?null:uiLoadingBegin();
   status.textContent='';results.innerHTML='';results.setAttribute('aria-busy','true');
   try{
-   if(!query){var summary=await realSocialRequest('/api/friends');if(!d.isConnected||request!==version)return;REAL_SOCIAL.friends=summary.friends;REAL_SOCIAL.incoming=summary.incoming;REAL_SOCIAL.authenticated=true;REAL_SOCIAL.status='ready';status.textContent='찾고 싶은 친구의 닉네임을 입력해 주세요.';results.innerHTML=(summary.incoming.length?'<h4>받은 친구 신청 '+summary.incoming.length+'</h4><div role="list">'+summary.incoming.map(row).join('')+'</div>':'')+(summary.friends.length?'<h4>내 친구 '+summary.friends.length+'</h4><div role="list">'+summary.friends.map(function(user){return row({id:user.id,nickname:user.nickname,relation:'friend'})}).join('')+'</div>':'');return}
-   var data=await realSocialRequest('/api/users/search?q='+encodeURIComponent(query));if(!d.isConnected||request!==version)return;
+   if(!query){
+    var summary=await realSocialRequest('list');if(!d.isConnected||request!==version)return;
+    REAL_SOCIAL.friends=summary.friends;REAL_SOCIAL.incoming=summary.incoming;REAL_SOCIAL.authenticated=true;REAL_SOCIAL.status='ready';REAL_SOCIAL.at=Date.now();
+    status.textContent='찾고 싶은 친구의 닉네임을 입력해 주세요.';
+    results.innerHTML=[['받은 친구 신청',summary.incoming],['보낸 친구 신청',summary.outgoing],['내 친구',summary.friends]].map(function(group){
+     return group[1].length?'<h4>'+group[0]+' '+group[1].length+'</h4><div role="list">'+group[1].map(row).join('')+'</div>':''
+    }).join('');
+    return
+   }
+   var data=await realSocialRequest('search',{query:query});if(!d.isConnected||request!==version)return;
    status.textContent=data.users.length?data.users.length+'명의 독자를 찾았어요.':'해당 닉네임의 가입 계정을 찾지 못했어요.';results.innerHTML='<div role="list">'+data.users.map(row).join('')+'</div>';
   }catch(e){if(d.isConnected&&request===version)message(e.status===401?e.message:'검색을 마치지 못했어요.\n잠시 후 다시 검색해 주세요.',e.status===401)}
   finally{if(request===version)results.removeAttribute('aria-busy');if(finishLoading)finishLoading()}
@@ -5018,9 +5025,14 @@ function friendSearch(back,initial){
  function scheduleSearch(){clearTimeout(timer);timer=setTimeout(function(){search(true)},250)}
  d.querySelector('form').onsubmit=function(e){e.preventDefault();if(!composing)search()};input.oncompositionstart=function(){composing=true};input.oncompositionend=function(){composing=false;scheduleSearch()};input.oninput=function(){version++;if(!composing)scheduleSearch()};
  results.onclick=async function(e){var button=e.target.closest('[data-action]');if(!button)return;var card=button.closest('[data-user]'),id=card.dataset.user,action=button.dataset.action;card.querySelectorAll('button').forEach(function(b){b.disabled=true});status.textContent='';
-  if(FRIEND_PREVIEW){var member=previewFriendMembers().find(function(m){return m.id===id});if(!member)return;FRIEND_REQ[member.nickname]=true;previewSearch();status.textContent='친구 신청을 보냈어요.';input.focus();return}
+  if(!realSocialMode()){var member=previewFriendMembers().find(function(m){return m.id===id});if(!member)return;FRIEND_REQ[member.nickname]=true;previewSearch();status.textContent='친구 신청을 보냈어요.';input.focus();return}
   var finishLoading=uiLoadingBegin();
-  try{await realSocialRequest(action==='request'?'/api/friends/request':'/api/friends/respond',action==='request'?{id:id}:{id:id,action:action});await loadRealFriends(true);if(!d.isConnected)return;await search(true);if(!d.isConnected)return;finishLoading();status.textContent=action==='request'?'친구 신청을 보냈어요.':action==='accept'?'친구가 되었어요.':'친구 신청을 거절했어요.';var next=Array.from(results.querySelectorAll('[data-user]')).find(function(r){return r.dataset.user===id});var focus=next&&next.querySelector('button:not(:disabled)');(focus||input).focus();}
+  try{
+   var response=await realSocialRequest(action,{id:id});await loadRealFriends(true);if(!d.isConnected)return;await search(true);if(!d.isConnected)return;
+   var messages={request:'친구 신청을 보냈어요.',accept:'친구가 되었어요.',decline:'친구 신청을 거절했어요.',cancel:'친구 신청을 취소했어요.',remove:'친구 관계를 끊었어요.'};
+   status.textContent=action==='request'&&response.relation==='received'?'이 독자에게서 온 친구 신청을 확인해 주세요.':messages[action];
+   finishLoading();var next=Array.from(results.querySelectorAll('[data-user]')).find(function(r){return r.dataset.user===id});var focus=next&&next.querySelector('button:not(:disabled)');(focus||input).focus();
+  }
   catch(error){if(d.isConnected){if(error.status===401){message(error.message,true);return}card.querySelectorAll('button').forEach(function(b){b.disabled=false});status.textContent='친구 신청을 처리하지 못했어요.\n잠시 후 다시 시도해 주세요.'}}
   finally{finishLoading()}
  };
@@ -7651,9 +7663,73 @@ async function cmCompose(existing,image,back){if(!await cmReady())return;var p=e
 }
 async function cmAdmin(){cmShell('신고 관리','<div id="cm-admin-list"></div>');var host=app.querySelector('#cm-admin-list');try{var rows=await cmCall('moderation_queue');if(!host.isConnected)return;host.innerHTML=rows.length?rows.map(function(r,i){return '<article class="box cm-report-card"><h3>'+esc(r.nickname||'사용자')+' · '+esc({post:'게시글',comment:'댓글',user:'사용자'}[r.target_type]||r.target_type)+'</h3><small>'+cmDate(r.created_at)+' · '+esc(r.status==='pending'?'검토 대기':'검토 완료')+'</small><p class="cm-report-content">'+esc(r.content||'현재 내용을 확인할 수 없어요.')+'</p><p>신고 이유: '+esc({harassment:'괴롭힘·욕설·협박',hate:'차별·혐오',sexual:'성적·착취 콘텐츠',violence:'폭력·자해 조장',privacy:'개인정보 침해',copyright:'저작권 침해',spam:'광고·도배·사기',other:'기타'}[r.reason]||r.reason)+'</p>'+(r.detail?'<p>'+esc(r.detail)+'</p>':'')+'<label class="cm-field" for="cm-mod-note-'+i+'">처리 이유<textarea id="cm-mod-note-'+i+'" rows="3" maxlength="1000" required></textarea></label><label class="cm-field" for="cm-mod-action-'+i+'">조치<select id="cm-mod-action-'+i+'">'+[['dismiss','조치 없이 검토 완료'],['hide','콘텐츠 숨기기'],['restore','콘텐츠 복원'],['restrict','커뮤니티 이용 24시간 제한'],['ban','해제 전까지 커뮤니티 이용 제한'],['release','이용 제한 해제']].filter(function(x){return r.target_type!=='user'||x[0]!=='hide'&&x[0]!=='restore'}).map(function(x){return '<option value="'+x[0]+'">'+x[1]+'</option>'}).join('')+'</select></label><p class="cm-status" id="cm-mod-error-'+i+'" role="status"></p><button class="btn" data-mod-index="'+i+'">적용</button></article>'}).join(''):'<div class="emp">접수된 신고가 없어요.</div>';host.querySelectorAll('[data-mod-index]').forEach(function(b){b.onclick=async function(){var i=Number(b.dataset.modIndex),note=host.querySelector('#cm-mod-note-'+i).value.trim();if(!note){host.querySelector('#cm-mod-error-'+i).textContent='처리 이유를 입력해 주세요.';return}b.disabled=true;try{await cmCall('moderate',{report_id:rows[i].id,action:host.querySelector('#cm-mod-action-'+i).value,note:note});await cmRefreshHome();cmAdmin()}catch(e){host.querySelector('#cm-mod-error-'+i).textContent=cmError(e);b.disabled=false}}})}catch(e){host.textContent=cmError(e)}}
 function cmClearAccount(uid){try{[SB_STORAGE,SB_PKCE,'ddok_preview_auth','ddok_delete_intent'].forEach(function(k){localStorage.removeItem(k);sessionStorage.removeItem(k)});if(uid){['ddok_sync_v1:'+uid,'ddok_sync_v1:'+uid+':conflict-backup','ddok_archive_v1:'+uid].forEach(function(k){localStorage.removeItem(k)})}}catch(e){}SB_SESSION=null;SB_MEMBER=null;AUTH_SESSION={signedIn:false,provider:null};SB_SYNC.capture=false;clearTimeout(SB_SYNC.timer);cmResetFeed()}
-async function accountDelete(){if(!cmNeedAccount('탈퇴하려면',accountDelete))return;var close=pop('<h3>회원 탈퇴</h3><p>계정, 프로필, 독서 기록, 보관함과 작성한 글·댓글을 삭제해요.<br>삭제한 내용은 복구할 수 없어요.</p><p>기기에 직접 내려받거나 다른 앱으로 공유한 파일은 자동으로 지워지지 않아요.</p><label class="cm-field" for="account-delete-confirm">확인하려면 ‘탈퇴’를 입력해 주세요.<input id="account-delete-confirm" autocomplete="off"></label><p class="cm-status" id="account-delete-error" role="status"></p><div class="dbt"><button class="btn ghost" id="account-delete-cancel">취소</button><button class="btn" id="account-delete-go" disabled>탈퇴하기</button></div>');var input=document.getElementById('account-delete-confirm'),button=document.getElementById('account-delete-go');input.oninput=function(){button.disabled=input.value.trim()!=='탈퇴'};document.getElementById('account-delete-cancel').onclick=close;
- button.onclick=async function(){if(input.value.trim()!=='탈퇴'||ACCOUNT_DELETING)return;button.disabled=true;button.setAttribute('aria-busy','true');button.textContent='탈퇴 처리 중';document.getElementById('account-delete-error').textContent='계정과 데이터를 삭제하고 있어요.';document.getElementById('account-delete-cancel').disabled=true;var previous=SB_SYNC.capture;ACCOUNT_DELETING=true;SB_SYNC.capture=false;clearTimeout(SB_SYNC.timer);
-  try{await sbRequest('/auth/v1/user',{member:true});var response=await fetch(SB_CONFIG.url+'/functions/v1/delete-account',{method:'POST',headers:{apikey:SB_CONFIG.key,Authorization:'Bearer '+SB_SESSION.access_token,'Content-Type':'application/json'},body:JSON.stringify({confirmation:'탈퇴'}),credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(60000)}),data=await response.json().catch(function(){return {}});if(!response.ok||!data.deleted){if(data.code==='reauth_required'){try{sessionStorage.setItem('ddok_delete_intent','1')}catch(e){}throw Error('안전한 탈퇴를 위해 카카오로 다시 로그인해 주세요.\n다시 로그인한 뒤 15분 안에 탈퇴할 수 있어요.')}throw Error(data.code==='deletion_not_ready'||response.status===404?'탈퇴 서버가 아직 준비되지 않았어요.\n서버 연결 후 다시 시도해 주세요.':'탈퇴를 완료하지 못했어요.\n계정 저장이 잠겨 있을 수 있으니 이 화면에서 다시 시도해 주세요.')}var uid=SB_SESSION.user.id;cmClearAccount(uid);close();location.reload()}catch(e){var error=document.getElementById('account-delete-error');if(error){error.textContent=e.message;button.disabled=false;document.getElementById('account-delete-cancel').disabled=false;if(/다시 로그인/.test(e.message)){var re=document.createElement('button');re.className='btn ghost';re.textContent='카카오로 다시 로그인';re.onclick=function(){close();kakaoStart()};error.after(re)}}SB_SYNC.capture=previous}finally{ACCOUNT_DELETING=false;if(button.isConnected){button.removeAttribute('aria-busy');button.textContent='탈퇴하기'}}};
+function accountDeleteIntent(){
+ try{
+  var intent=JSON.parse(sessionStorage.getItem('ddok_delete_intent')||'null');
+  if(intent&&typeof intent.uid==='string'&&Number.isFinite(intent.at)&&Date.now()-intent.at>=0&&Date.now()-intent.at<600000)return intent;
+  sessionStorage.removeItem('ddok_delete_intent');
+ }catch(e){}
+ return null
+}
+function accountDeleteSignIns(user,close,error){
+ var metadata=user.app_metadata||{},providers=new Set([metadata.provider].concat(Array.isArray(metadata.providers)?metadata.providers:[],(user.identities||[]).map(function(identity){return identity.provider})));
+ var choices=[['email','이메일'],['kakao','카카오'],['google','구글']].filter(function(choice){return providers.has(choice[0])&&(choice[0]!=='email'||user.email)});
+ var old=error.parentElement.querySelector('.cm-delete-signins');if(old)old.remove();
+ var actions=document.createElement('div');actions.className='cm-delete-signins';
+ if(!choices.length)choices.push(['login','계정']);
+ choices.forEach(function(choice){
+  var button=document.createElement('button');button.type='button';button.className='btn ghost';
+  button.textContent=choice[0]==='login'?'로그인 화면으로 가기':choice[1]+'로 다시 로그인';
+  button.onclick=function(){
+   try{sessionStorage.setItem('ddok_delete_intent',JSON.stringify({uid:user.id,at:Date.now()}))}
+   catch(e){error.textContent='로그인 확인을 시작하지 못했어요.\n브라우저 설정을 확인한 뒤 다시 시도해 주세요.';return}
+   close();loginPage();
+   if(choice[0]==='kakao')kakaoStart();
+   if(choice[0]==='google')googleStart();
+   if(choice[0]==='email'){
+    var email=document.getElementById('login-email');email.value=user.email;document.getElementById('login-password').focus()
+   }
+  };
+  actions.appendChild(button);
+ });
+ error.after(actions);
+}
+async function accountDelete(){
+ if(!cmNeedAccount('탈퇴하려면',accountDelete))return;
+ var close=pop('<h3>회원 탈퇴</h3><p>계정, 프로필, 독서 기록, 보관함과 작성한 글·댓글을 삭제해요.<br>삭제한 내용은 복구할 수 없어요.</p><p>기기에 직접 내려받거나 다른 앱으로 공유한 파일은 자동으로 지워지지 않아요.</p><label class="cm-field" for="account-delete-confirm">확인하려면 ‘탈퇴’를 입력해 주세요.<input id="account-delete-confirm" autocomplete="off"></label><p class="cm-status" id="account-delete-error" role="status"></p><div class="dbt"><button class="btn ghost" id="account-delete-cancel">취소</button><button class="btn" id="account-delete-go" disabled>탈퇴하기</button></div>');
+ var dialog=document.getElementById('dlg'),input=dialog.querySelector('#account-delete-confirm'),button=dialog.querySelector('#account-delete-go'),cancel=dialog.querySelector('#account-delete-cancel'),error=dialog.querySelector('#account-delete-error');
+ function dismiss(){if(!ACCOUNT_DELETING)close()}
+ input.oninput=function(){button.disabled=input.value.trim()!=='탈퇴'};
+ cancel.onclick=document.getElementById('ov2').onclick=dismiss;
+ dialog.onkeydown=function(e){if(e.key==='Escape')dismiss()};
+ button.onclick=async function(){
+  if(input.value.trim()!=='탈퇴'||ACCOUNT_DELETING)return;
+  var previous=SB_SYNC.capture,user,askAgain=false;
+  ACCOUNT_DELETING=true;SB_SYNC.capture=false;clearTimeout(SB_SYNC.timer);
+  button.disabled=cancel.disabled=input.disabled=true;button.setAttribute('aria-busy','true');button.textContent='탈퇴 처리 중';
+  error.textContent='계정과 데이터를 삭제하고 있어요.';
+  try{
+   user=await sbRequest('/auth/v1/user',{member:true});
+   var response=await fetch(SB_CONFIG.url+'/functions/v1/delete-account',{method:'POST',headers:{apikey:SB_CONFIG.key,Authorization:'Bearer '+SB_SESSION.access_token,'Content-Type':'application/json'},body:JSON.stringify({confirmation:'탈퇴'}),credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(60000)});
+   var data=await response.json().catch(function(){return {}});
+   if(!response.ok||!data.deleted){
+    askAgain=data.code==='reauth_required';
+    if(askAgain)throw Error('안전한 탈퇴를 위해 이 계정으로 다시 로그인해 주세요.\n다시 로그인한 뒤 15분 안에 탈퇴할 수 있어요.');
+    throw Error(data.code==='deletion_not_ready'||response.status===404?'탈퇴 서버에 연결하지 못했어요.\n잠시 후 다시 시도해 주세요.':'탈퇴를 완료하지 못했어요.\n계정 저장이 잠겨 있을 수 있으니 이 화면에서 다시 시도해 주세요.');
+   }
+   cmClearAccount(user.id);close();location.reload();
+  }catch(e){
+   error.textContent=e.message;SB_SYNC.capture=previous;
+   if(askAgain)accountDeleteSignIns(user,close,error);
+  }finally{
+   ACCOUNT_DELETING=false;
+   if(button.isConnected){
+    cancel.disabled=input.disabled=false;button.disabled=askAgain||input.value.trim()!=='탈퇴';
+    if(askAgain)input.value='';
+    button.removeAttribute('aria-busy');button.textContent='탈퇴하기'
+   }
+  }
+ };
 }
 function communitySupport(){var close=pop('<h3>문의·이의신청</h3><p>앱 사용 문의나 커뮤니티 이용 제한에 대한 이의신청은 이메일로 보내 주세요.<br>어떤 화면이나 글에 관한 내용인지 알려 주시면 확인할게요.</p><p><a href="mailto:team.ddokdok@gmail.com">team.ddokdok@gmail.com</a></p><p>비밀번호나 인증번호는 보내지 마세요.</p><button class="btn ghost" id="cm-support-close">닫기</button>');document.getElementById('cm-support-close').onclick=close}
 function privacyNotice(){var close=pop('<h3>개인정보 처리 안내</h3><p><b>저장하는 정보</b><br>계정과 프로필을 관리하고 독서 기록을 보관하기 위해 닉네임, 프로필 사진, DDTI 답변, 독서 목표와 기록을 사용해요.<br>커뮤니티를 이용하면 글, 댓글, 신고와 차단 기록도 저장해요.</p><p><b>나이 확인</b><br>가입할 때 입력한 나이는 기기에서 확인하고 만 14세 이상 확인 여부만 저장해요.</p><p><b>계정 데이터 삭제</b><br>설정의 회원 탈퇴에서 계정과 관련 데이터를 삭제할 수 있어요.</p><p><a href="https://jisoo0222.github.io/reading/privacy-policy.html" target="_blank" rel="noreferrer">개인정보처리방침 자세히 보기</a></p><p><a href="mailto:team.ddokdok@gmail.com">team.ddokdok@gmail.com</a></p><button class="btn ghost" id="cm-privacy-close">닫기</button>');document.getElementById('cm-privacy-close').onclick=close}
@@ -7661,7 +7737,17 @@ function privacyNotice(){var close=pop('<h3>개인정보 처리 안내</h3><p><b
 (function(){var original=sbRequest;sbRequest=async function(path,options){var uid=SB_SESSION&&SB_SESSION.user&&SB_SESSION.user.id;try{return await original.apply(this,arguments)}catch(e){if(uid&&path==='/auth/v1/user'&&(e.status===401||['user_not_found','session_not_found','session_expired','bad_jwt'].includes(e.code)))cmClearAccount(uid);throw e}}})();
 /* 실제 서버 응답이 없으면 성공이나 임시 접수를 표시하지 않아요. */
 (function(){
- var previousAdopt=sbAdoptMember;sbAdoptMember=async function(){if(sessionStorage.getItem('ddok_delete_intent')==='1'){var user=await sbRequest('/auth/v1/user',{member:true});SB_SESSION.user=user;sbRemember(SB_SESSION);AUTH_SESSION={signedIn:true,provider:'supabase'};AUTH_NEXT=null;accountDelete();return}return previousAdopt.apply(this,arguments)};
+ var previousAdopt=sbAdoptMember;
+ sbAdoptMember=async function(){
+  var intent=accountDeleteIntent();
+  if(!intent)return previousAdopt.apply(this,arguments);
+  var user=await sbRequest('/auth/v1/user',{member:true});
+  sessionStorage.removeItem('ddok_delete_intent');
+  var sameAccount=user&&user.id===intent.uid;
+  AUTH_NEXT=sameAccount?function(){home();accountDelete()}:null;
+  await previousAdopt.apply(this,arguments);
+  if(!sameAccount)authNotice('다른 계정으로 로그인했어요.\n탈퇴할 계정으로 다시 로그인해 주세요.')
+ };
  var previousCheckpoint=sbCheckpoint;sbCheckpoint=function(){if(!ACCOUNT_DELETING)return previousCheckpoint.apply(this,arguments)};
  var previousHome=home;home=function(){var args=arguments,out=previousHome.apply(this,args);cmRefreshHome().then(function(){if(app.classList.contains('hm')&&!app.querySelector('#dlg,dialog[open]')){var sc=app.querySelector('.sc'),top=sc?sc.scrollTop:0;previousHome.apply(null,args);var next=app.querySelector('.sc');if(next)next.scrollTop=top}});return out};
  community=cmLiveCommunity;PO=[];
@@ -7673,8 +7759,10 @@ function privacyNotice(){var close=pop('<h3>개인정보 처리 안내</h3><p><b
    ['account_delete','code','error','error_code','error_description','ddok_login'].forEach(function(k){url.searchParams.delete(k)});if(url.href!==location.href)history.replaceState(null,'',url.href);
    loginPage();ptToast('로그아웃했어요.','success');return
   }
-  var intent=url.searchParams.get('account_delete');if(intent==='1')sessionStorage.setItem('ddok_delete_intent','1');
-  try{if(sessionStorage.getItem('ddok_delete_intent')==='1')AUTH_NEXT=accountDelete;await previousBootstrap.apply(this,arguments);if(sessionStorage.getItem('ddok_delete_intent')==='1'&&!SB_SESSION)loginPage()}catch(e){authNotice(e.message)}
+  try{
+   if(!url.searchParams.has('code'))sessionStorage.removeItem('ddok_delete_intent');
+   await previousBootstrap.apply(this,arguments);
+  }catch(e){authNotice(e.message)}
  };
 })();
 
