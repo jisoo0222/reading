@@ -85,8 +85,9 @@ h1{font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02em}
 .bk{width:152px}
 .cv{aspect-ratio:3/4;border-radius:10px;position:relative}
 .cv::before{content:"";position:absolute;left:10px;top:0;bottom:0;width:2px;background:rgba(255,255,255,.35)}
-#app .hb{position:absolute;right:0;bottom:0;z-index:3;isolation:isolate;width:48px;height:48px;border-radius:50%;border:0;padding:0;background:transparent;color:var(--pri);display:grid;place-items:center;cursor:pointer}
+#app .hb{position:absolute;right:5px;bottom:0;z-index:3;isolation:isolate;width:48px;height:48px;border-radius:50%;border:0;padding:0;background:transparent;color:var(--pri);display:grid;place-items:center;cursor:pointer}
 #app .hb::before{content:'';position:absolute;inset:12px;z-index:-1;border-radius:50%;background:var(--card)}
+#app .hb::before,#app .hb>.ic{translate:0 3px}
 #app .hb:focus-visible{outline-offset:-4px!important}
 .hb[aria-pressed="true"] .ic{fill:var(--pri)}
 .bk .t{font-size:14px;font-weight:600;margin-top:8px}
@@ -1375,7 +1376,7 @@ nav.tab.nvb button{min-width:0;letter-spacing:-.02em}
 
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--emp:#F6F6F6}}:root[data-theme="dark"]{--emp:#F6F6F6}.app.dk{--emp:#F6F6F6}
 /* 디자인 시스템: 모서리·그림자 */
-:root{--r-cover:10px;--r-btn:20px;--r-card:25px;--r-cell:10px;--sh1:0 4px 4px rgba(137,133,133,.5)}
+:root{--r-cover:5px;--r-btn:20px;--r-card:25px;--r-cell:10px;--sh1:0 4px 4px rgba(137,133,133,.5)}
 
 /* ===== 홈 (피그마 메인화면 1111:2201) ===== */
 .app.hm{background:var(--bg)}
@@ -2311,9 +2312,9 @@ body:has(.app.hso) #pawf{display:none!important}
 #app.exhibit .sc>.sh2:first-child{margin-bottom:31px!important}
 #app .exhibit-row{position:relative;margin:0 0 42px;padding:0 8px 9px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;align-items:end}
 #app .exhibit-row::after{content:'';position:absolute;bottom:0;left:0;right:0;height:15px;background:var(--shelf-bar);pointer-events:none}
-#app .exhibit-book{position:relative;aspect-ratio:109/157;min-width:0;padding:0;border:0;border-radius:10px 10px 0 0;overflow:hidden;cursor:pointer;text-align:center;background:var(--soft)}
+#app .exhibit-book{position:relative;aspect-ratio:109/157;min-width:0;padding:0;border:0;border-radius:var(--r-cover);overflow:hidden;cursor:pointer;text-align:center;background:var(--soft)}
 #app .exhibit-book .cva{position:absolute;inset:0;width:100%;height:100%}
-#app .exhibit-item>.exhibit-title{position:relative;display:grid;place-items:center;min-height:46px;margin:0 0 8px;padding:4px 6px;border:1px solid #B8CABC;border-radius:6px;background:#FFFFFF;color:#17241C;font:600 13px/1.35 Pretendard,sans-serif;text-align:center;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance;box-shadow:0 2px 0 #DAEAE1}
+#app .exhibit-item>.exhibit-title{position:relative;display:grid;place-items:center;min-height:42px;margin:0 0 8px;padding:2px 6px;border:1px solid #B8CABC;border-radius:6px;background:#FFFFFF;color:#17241C;font:600 13px/1.35 Pretendard,sans-serif;text-align:center;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance;box-shadow:0 2px 0 #DAEAE1}
 #app .exhibit-title-text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;max-width:100%;font-size:inherit;line-height:inherit}
 #app .exhibit-display{position:relative;min-width:0}
 #app .exhibit-item{position:relative;min-width:0}
@@ -2629,8 +2630,8 @@ body:has(.app.hso) #pawf{display:none!important}
 
 
 /* 사용자 확정: 반원 표지를 없애고 모든 표지에 기본 모서리10을 사용해요. */
-:root{--r-cover:10px;--r-arch:10px}
-#app :is(.sc,#dlg,#sheet) :is(.cv,.bcv,.hcv,.rck>i,.rbw>i,.rbk>i,.ser>i,.mpi>i,.bc,.bc2,.bkm>.c,.bshv,[data-bt],.exhibit-book){border-radius:var(--r-md)!important;overflow:hidden}
+:root{--r-arch:10px}
+#app :is(.sc,#dlg,#sheet) :is(.cv,.bcv,.hcv,.rck>i,.rbw>i,.rbk>i,.ser>i,.mpi>i,.bc,.bc2,.bkm>.c,.bshv,[data-bt],.exhibit-book){border-radius:var(--r-cover)!important;overflow:hidden}
 
 /* 로고 글꼴: Jua, https://github.com/google/fonts/tree/main/ofl/jua
 Copyright 2018 The Jua Project Authors
@@ -3583,7 +3584,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.hm .cx-readbody:before{display:none!important;content:none!important}
 #app.hm .cx-read-cover.cx-stack{background:transparent!important;overflow:visible;box-shadow:none;transform:none!important;isolation:isolate}
 #app.hm .cx-read-cover.cx-stack:after{display:none}
-#app.hm .cx-stack-layer{position:absolute;inset:0;display:block;border-radius:10px;overflow:hidden;background:transparent;transform:rotate(-11deg) scale(.92);box-shadow:0 8px 12px #174D3720}
+#app.hm .cx-stack-layer{position:absolute;inset:0;display:block;border-radius:var(--r-cover);overflow:hidden;background:transparent;transform:rotate(-11deg) scale(.92);box-shadow:0 8px 12px #174D3720}
 #app.hm .cx-stack-layer:nth-child(2){transform:translate(7px,-5px) rotate(6deg) scale(.92)}
 #app.hm .cx-stack-layer:nth-child(3){transform:translate(12px,-10px) rotate(16deg) scale(.88)}
 #app.hm .cx-stack-layer .cva{display:block;width:100%;height:100%}
@@ -3595,7 +3596,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.hm .cx-picker-close .ic{width:22px;height:22px}
 #app.hm .cx-picker-books{display:grid;grid-template-columns:repeat(var(--book-count),minmax(0,1fr));gap:12px;max-width:320px;margin:0 auto}
 #app.hm .cx-picker-book{min-width:0;display:flex;flex-direction:column;align-items:stretch;padding:0;border:0;background:transparent;color:#17241C;font:inherit;text-align:left;cursor:pointer}
-#app.hm .cx-picker-book>span{position:relative;display:block;aspect-ratio:109/157;width:100%;max-width:120px;align-self:center;border-radius:10px;overflow:hidden;transform-origin:center}
+#app.hm .cx-picker-book>span{position:relative;display:block;aspect-ratio:109/157;width:100%;max-width:120px;align-self:center;border-radius:var(--r-cover);overflow:hidden;transform-origin:center}
 #app.hm .cx-picker-book>span .cva{position:absolute;inset:0;display:block;width:100%;height:100%}
 #app.hm .cx-picker-book[aria-pressed=true]>span{outline:2px solid #174D37;outline-offset:3px}
 #app.hm .cx-picker-book>b{font-size:14px;line-height:1.5;font-weight:700;margin-top:16px;word-break:keep-all;overflow-wrap:anywhere}
@@ -6850,20 +6851,19 @@ function seriesCoverSVG(book,art,w,h,colors){
   return '<text x="'+x+'" y="'+(titleY+i*titleSize*1.14)+'" dominant-baseline="central">'+esc(line)+'</text>';
  }).join('');
  return '<svg class="cva series-cover" viewBox="0 0 '+w+' '+h+'" aria-hidden="true">'+
-  '<rect width="'+w+'" height="'+h+'" rx="10" fill="'+colors[0]+'"/>'+
+  '<rect width="'+w+'" height="'+h+'" rx="5" fill="'+colors[0]+'"/>'+
   '<rect width="'+w*.036+'" height="'+h+'" fill="'+ink+'" opacity=".18"/>'+
-  '<path d="M'+x+' '+h*.058+'h'+inner+'M'+x+' '+h*.275+'h'+inner+'M'+x+' '+h*.883+'h'+inner+'" fill="none" stroke="'+ink+'" stroke-width="'+w*.006+'" opacity=".65"/>'+
+  '<path d="M'+x+' '+h*.058+'h'+inner+'" fill="none" stroke="'+ink+'" stroke-width="'+w*.006+'" opacity=".65"/>'+
   '<g '+family+' fill="'+ink+'" font-size="'+titleSize+'" font-weight="700">'+titleRows+'</g>'+
-  '<image href="data:image/jpeg;base64,'+art+'" x="'+x+'" y="'+h*.301+'" width="'+inner+'" height="'+h*.484+'" preserveAspectRatio="xMidYMid slice"/>'+
-  '<text '+family+' x="'+x+'" y="'+h*.839+'" fill="'+ink+'" font-size="'+authorSize+'" dominant-baseline="central">'+esc(book[1])+'</text>'+
-  '<text x="'+x+'" y="'+h*.932+'" fill="'+ink+'" font-family="Pretendard,sans-serif" font-size="'+w*.07+'" font-weight="700" dominant-baseline="central">똑독 문고</text></svg>';
+  '<image href="data:image/jpeg;base64,'+art+'" x="'+x+'" y="'+h*.275+'" width="'+inner+'" height="'+h*.545+'" preserveAspectRatio="xMidYMid slice"/>'+
+  '<text '+family+' x="'+x+'" y="'+h*.896+'" fill="'+ink+'" font-size="'+authorSize+'" dominant-baseline="central">'+esc(book[1])+'</text></svg>';
 }
 function coverSVG(k,mo,rect,width,height,palette){
  var P=palette||cpal(k),w=width||120,h=height||160;
  if(LB[k]&&SERIES_COVER_ART?.[k])return seriesCoverSVG(LB[k],SERIES_COVER_ART[k],w,h,P);
  var dark=!palette&&cIsDark(P[0]),m=mo||CMOT[k]||'book',p=w/12,ink=dark?P[2]:P[1],accent=dark?P[1]:P[2],variant=(Math.abs(k)+m.length)%3,cx=w*.53,cy=h*.48,size=w*.78;
  var field=variant===0?'<rect x="'+w*.17+'" y="'+h*.19+'" width="'+w*.72+'" height="'+h*.57+'" rx="'+w*.04+'" fill="'+P[2]+'" opacity=".12"/>':variant===1?'<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+w*.34+'" ry="'+h*.29+'" fill="'+P[2]+'" opacity=".16"/>':'<path d="M'+w*.12+' '+h*.29+'L'+w*.9+' '+h*.17+'V'+h*.68+'L'+w*.12+' '+h*.8+'Z" fill="'+P[2]+'" opacity=".16"/>';
- return '<svg class="cva" viewBox="0 0 '+w+' '+h+'" aria-hidden="true"><rect width="'+w+'" height="'+h+'" rx="10" fill="'+P[0]+'"/><rect width="'+w*.065+'" height="'+h+'" fill="'+ink+'" opacity=".16"/><path d="M'+w*.07+' 0V'+h+'" stroke="'+P[2]+'" stroke-opacity=".32" stroke-width="'+w*.012+'"/><rect class="cover-inner-edge" x="'+p+'" y="'+p+'" width="'+Math.max(0,w-2*p)+'" height="'+Math.max(0,h-2*p)+'" rx="'+Math.max(0,10-p)+'" fill="none" stroke="'+ink+'" stroke-opacity=".55" stroke-width="'+w*.008+'"/>'+field+'<path d="M'+w*.39+' '+h*.13+'H'+w*.67+'" stroke="'+ink+'" stroke-opacity=".7" stroke-width="'+w*.012+'"/><g transform="translate('+(cx-size/2)+','+(cy-size/2)+') scale('+(size/120)+')">'+cmotif(m,accent,ink,P[0])+'</g><path d="M'+w*.22+' '+h*.85+'H'+w*.44+'M'+w*.62+' '+h*.85+'H'+w*.84+'" stroke="'+ink+'" stroke-opacity=".65" stroke-width="'+w*.008+'"/><path d="M'+cx+' '+h*.825+'l'+w*.03+' '+h*.025+'-'+w*.03+' '+h*.025+'-'+w*.03+'-'+h*.025+'Z" fill="'+ink+'" opacity=".8"/><path d="M'+w*.39+' '+h*.905+'H'+w*.67+'" stroke="'+ink+'" stroke-opacity=".4" stroke-width="'+w*.008+'"/></svg>'
+ return '<svg class="cva" viewBox="0 0 '+w+' '+h+'" aria-hidden="true"><rect width="'+w+'" height="'+h+'" rx="5" fill="'+P[0]+'"/><rect width="'+w*.065+'" height="'+h+'" fill="'+ink+'" opacity=".16"/><path d="M'+w*.07+' 0V'+h+'" stroke="'+P[2]+'" stroke-opacity=".32" stroke-width="'+w*.012+'"/><rect class="cover-inner-edge" x="'+p+'" y="'+p+'" width="'+Math.max(0,w-2*p)+'" height="'+Math.max(0,h-2*p)+'" rx="'+Math.max(0,5-p)+'" fill="none" stroke="'+ink+'" stroke-opacity=".55" stroke-width="'+w*.008+'"/>'+field+'<path d="M'+w*.39+' '+h*.13+'H'+w*.67+'" stroke="'+ink+'" stroke-opacity=".7" stroke-width="'+w*.012+'"/><g transform="translate('+(cx-size/2)+','+(cy-size/2)+') scale('+(size/120)+')">'+cmotif(m,accent,ink,P[0])+'</g><path d="M'+w*.22+' '+h*.85+'H'+w*.44+'M'+w*.62+' '+h*.85+'H'+w*.84+'" stroke="'+ink+'" stroke-opacity=".65" stroke-width="'+w*.008+'"/><path d="M'+cx+' '+h*.825+'l'+w*.03+' '+h*.025+'-'+w*.03+' '+h*.025+'-'+w*.03+'-'+h*.025+'Z" fill="'+ink+'" opacity=".8"/><path d="M'+w*.39+' '+h*.905+'H'+w*.67+'" stroke="'+ink+'" stroke-opacity=".4" stroke-width="'+w*.008+'"/></svg>'
 }
 function cIsDark(hex){var c=parseInt(hex.slice(1),16),r=c>>16&255,g=c>>8&255,b=c&255;return(0.299*r+0.587*g+0.114*b)<150}
 (function(){var q=0;function run(){q=0;
@@ -7008,11 +7008,11 @@ function shHome(){
 /* 가입 화면: 질문(h1)은 한 줄 — 넘치면 글자를 줄여 맞춤 */
 
 
-/* 모든 책 표지: 화면과 크기에 관계없이 네 모서리 Radius/md 10px. */
+/* 책 표지에는 공통 모서리 크기를 적용해요. */
 var COVER_SELECTOR='.cv,.bcv,.hcv,.rck>i,.rbw>i,.rbk>i,.ser>i,.mpi>i,.bc,.bc2,.bkm>.c,.bshv,[data-bt],.exhibit-book';
 function syncBookCover(e){
  var cs=getComputedStyle(e),w=parseFloat(cs.width)||e.offsetWidth,h=parseFloat(cs.height)||e.offsetHeight;if(!w||!h)return;
- var rect=true,v='var(--r-md)';
+ var rect=true,v='var(--r-cover)';
  e.classList.add('book-cover');if(e.style.getPropertyValue('border-radius')!==v)e.style.setProperty('border-radius',v,'important');
  var svg=Array.from(e.children).find(function(c){return c.matches('svg.cva')});if(!svg)return;
  var key,mo;if(e.hasAttribute('data-bt')){var c=coverKey(e.getAttribute('data-bt'));key=c[0];mo=c[1]}else{var host=e.closest('[data-k]');if(!host)return;key=+host.dataset.k;if(!LB[key])return}
