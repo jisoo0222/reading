@@ -3295,10 +3295,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.signup :is(button,input,[role=button]):focus-visible{outline:3px solid #174D37;outline-offset:3px}
 #app.signup-nickname .fld{display:block;margin-top:32px!important;font-size:14px;font-weight:650;line-height:1.5;color:#17241C}
 #app.signup-nickname .fld input{width:100%;height:56px;margin-top:12px!important;border:1px solid #91A599!important;background:#FFFFFF!important;border-radius:10px!important;font-size:16px;color:#17241C;font-weight:400}
-#app.signup-nickname .signup-age{margin-top:var(--space-card-gap)!important}
-#app.signup-nickname .signup-age-note{margin:10px 0 0;font-size:14px;font-weight:400;line-height:1.5;color:var(--sub)}
-#app.signup-nickname .signup-age-error{display:block;margin:6px 0 0;font-size:14px;font-weight:400;color:var(--state-error)}
-#app.signup-nickname .signup-age-error:empty{margin:0}
+#app.signup-nickname .signup-age{display:flex;align-items:center;gap:12px;min-height:48px;margin-top:var(--space-card-gap);font-size:14px;font-weight:650;line-height:1.5;color:var(--ink);cursor:pointer}
+#app.signup-nickname .signup-age input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--pri);cursor:inherit}
 #app.auth .auth-age-note{flex:none;margin:0;color:var(--sub);font-size:14px;text-align:center}
 
 /* 독서 목표: 같은 높이의 선택 카드와 체크 표시 */
@@ -4317,9 +4315,9 @@ var SIGNUP_AGE_CONFIRMED=false;
 function info(confirmExisting){
  var verifyExisting=typeof confirmExisting==='function';
  app.className="app signup signup-nickname";
- app.innerHTML=signupHeader(true)+(verifyExisting?'<h1>만 나이를 확인해 주세요.</h1>':ost(1)+'<h1>반가워요.<br>나를 알려 주세요.</h1><p class="hint">프로필에 쓸 닉네임을 알려 주세요.</p>')
- +'<form id="signup-info" novalidate><label class="fld">닉네임<input id="inm" maxlength="10" placeholder="10자 이내로 입력해 주세요" autocomplete="off"'+(verifyExisting?' readonly':'')+' required></label>'
- +'<div class="fld signup-age"><label for="signup-age">만 나이</label><input id="signup-age" type="number" inputmode="numeric" min="0" max="120" step="1" placeholder="만 나이를 입력해 주세요" autocomplete="off" aria-describedby="signup-age-note signup-age-error"'+(SIGNUP_AGE_CONFIRMED?'':' required')+'><p class="signup-age-note" id="signup-age-note">'+(SIGNUP_AGE_CONFIRMED?'만 14세 이상임을 확인했어요.<br>':'')+'똑독은 만 14세부터 이용할 수 있어요.</p><p class="signup-age-error" id="signup-age-error" role="status"></p></div></form>'
+ app.innerHTML=signupHeader(true)+(verifyExisting?'<h1>이용 연령을 확인해 주세요.</h1>':ost(1)+'<h1>반가워요.<br>나를 알려 주세요.</h1><p class="hint">프로필에 쓸 닉네임을 알려 주세요.</p>')
+ +'<form id="signup-info"><label class="fld">닉네임<input id="inm" maxlength="10" placeholder="10자 이내로 입력해 주세요" autocomplete="off"'+(verifyExisting?' readonly':'')+' required></label>'
+ +'<label class="signup-age"><input id="signup-age" type="checkbox" required'+(SIGNUP_AGE_CONFIRMED&&!verifyExisting?' checked':'')+'><span>만 14세 이상이에요.</span></label></form>'
  +'<div class="foot"><button class="btn" id="nx1" type="submit" form="signup-info">'+(verifyExisting?'확인':'다음')+'</button></div>';
  var back=document.getElementById("signup-back");
  back.onclick=function(){
@@ -4328,23 +4326,13 @@ function info(confirmExisting){
   if(SB_ONBOARDING_PENDING){SB_SESSION=null;SB_MEMBER=null;SB_ONBOARDING_PENDING=false;localStorage.removeItem(SB_STORAGE)}
   if(verifyExisting)loginPage();else signupAccount()
  };
- var nm=document.getElementById("inm"),age=document.getElementById("signup-age"),nx=document.getElementById("nx1"),error=document.getElementById("signup-age-error");
+ var nm=document.getElementById("inm"),age=document.getElementById("signup-age"),nx=document.getElementById("nx1");
  nm.value=ME;
- function update(){nx.disabled=!nm.value.trim()||(!SIGNUP_AGE_CONFIRMED&&age.value===''&&!age.validity.badInput)}
+ function update(){nx.disabled=!nm.value.trim()||!age.checked}
  nm.oninput=update;
- age.oninput=function(){
-  SIGNUP_AGE_CONFIRMED=false;
-  age.required=true;
-  document.getElementById('signup-age-note').textContent='똑독은 만 14세부터 이용할 수 있어요.';
-  age.removeAttribute('aria-invalid');error.textContent='';update()
- };
+ age.onchange=function(){if(!age.checked)SIGNUP_AGE_CONFIRMED=false;update()};
  document.getElementById('signup-info').onsubmit=async function(e){
-  e.preventDefault();if(nx.disabled)return;
-  if(!SIGNUP_AGE_CONFIRMED){
-   var n=age.valueAsNumber;
-   var message=!Number.isInteger(n)||n<0||n>120?'만 나이를 0부터 120까지의 정수로 입력해 주세요.':n<14?'똑독은 만 14세부터 이용할 수 있어요.':'';
-   if(message){age.setAttribute('aria-invalid','true');error.textContent=message;age.focus();return}
-  }
+  e.preventDefault();if(nx.disabled||!age.checked||!nm.value.trim())return;
   if(verifyExisting){
    nx.disabled=age.disabled=back.disabled=true;
    try{await confirmExisting()}
@@ -7830,7 +7818,7 @@ async function accountDelete(){
  };
 }
 function communitySupport(){var close=pop('<h3>문의·이의신청</h3><p>앱 사용 문의나 커뮤니티 이용 제한에 대한 이의신청은 이메일로 보내 주세요.<br>어떤 화면이나 글에 관한 내용인지 알려 주시면 확인할게요.</p><p><a href="mailto:team.ddokdok@gmail.com">team.ddokdok@gmail.com</a></p><p>비밀번호나 인증번호는 보내지 마세요.</p><button class="btn ghost" id="cm-support-close">닫기</button>');document.getElementById('cm-support-close').onclick=close}
-function privacyNotice(){var close=pop('<h3>개인정보 처리 안내</h3><p><b>저장하는 정보</b><br>계정과 프로필을 관리하고 독서 기록을 보관하기 위해 닉네임, 프로필 사진, DDTI 답변, 독서 목표와 기록을 사용해요.<br>커뮤니티를 이용하면 글, 댓글, 신고와 차단 기록도 저장해요.</p><p><b>나이 확인</b><br>가입할 때 입력한 나이는 기기에서 확인하고 만 14세 이상 확인 여부만 저장해요.</p><p><b>계정 데이터 삭제</b><br>설정의 회원 탈퇴에서 계정과 관련 데이터를 삭제할 수 있어요.</p><p><a href="https://jisoo0222.github.io/reading/privacy-policy.html" target="_blank" rel="noreferrer">개인정보처리방침 자세히 보기</a></p><p><a href="mailto:team.ddokdok@gmail.com">team.ddokdok@gmail.com</a></p><button class="btn ghost" id="cm-privacy-close">닫기</button>');document.getElementById('cm-privacy-close').onclick=close}
+function privacyNotice(){var close=pop('<h3>개인정보 처리 안내</h3><p><b>저장하는 정보</b><br>계정과 프로필을 관리하고 독서 기록을 보관하기 위해 닉네임, 프로필 사진, DDTI 답변, 독서 목표와 기록을 사용해요.<br>커뮤니티를 이용하면 글, 댓글, 신고와 차단 기록도 저장해요.</p><p><b>나이 확인</b><br>가입할 때 만 14세 이상인지 체크해요.<br>확인 여부와 시각, 안내 버전을 저장해요.</p><p><b>계정 데이터 삭제</b><br>설정의 회원 탈퇴에서 계정과 관련 데이터를 삭제할 수 있어요.</p><p><a href="https://jisoo0222.github.io/reading/privacy-policy.html" target="_blank" rel="noreferrer">개인정보처리방침 자세히 보기</a></p><p><a href="mailto:team.ddokdok@gmail.com">team.ddokdok@gmail.com</a></p><button class="btn ghost" id="cm-privacy-close">닫기</button>');document.getElementById('cm-privacy-close').onclick=close}
 /* 다른 기기에서 탈퇴한 계정의 인증 실패를 확인하면 이 기기의 계정별 사본도 정리해요. */
 (function(){var original=sbRequest;sbRequest=async function(path,options){var uid=SB_SESSION&&SB_SESSION.user&&SB_SESSION.user.id;try{return await original.apply(this,arguments)}catch(e){if(uid&&path==='/auth/v1/user'&&(e.status===401||['user_not_found','session_not_found','session_expired','bad_jwt'].includes(e.code)))cmClearAccount(uid);throw e}}})();
 /* 실제 서버 응답이 없으면 성공이나 임시 접수를 표시하지 않아요. */
