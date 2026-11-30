@@ -1,12 +1,16 @@
 const APP_ORIGIN = "https://jisoo0222.github.io";
-const DICTIONARY = "https://kdict.korean.go.kr/standard";
+const DICTIONARY = "https://opendict.korean.go.kr";
 
-type SearchItem = {
+type SearchSense = {
   target_code?: number | string;
-  word?: string;
+  definition?: string;
   pos?: string;
   origin?: string;
-  sense?: { definition?: string } | { definition?: string }[];
+};
+
+type SearchItem = {
+  word?: string;
+  sense?: SearchSense | SearchSense[];
 };
 
 type SearchResponse = {
@@ -62,10 +66,10 @@ export async function handleDictionaryRequest(
       return json({ code: "invalid_query" }, 400);
     }
 
-    const key = env("STDICT_API_KEY")?.trim();
+    const key = env("URIMALSAEM_API_KEY")?.trim();
     if (!key) return json({ code: "dictionary_unavailable" }, 503);
-    const url = new URL(DICTIONARY + "/api/search.do");
-    url.search = new URLSearchParams({ key, q: word, req_type: "json", num: "10" }).toString();
+    const url = new URL(DICTIONARY + "/api/search");
+    url.search = new URLSearchParams({ key, q: word, req_type: "json", part: "word", num: "10" }).toString();
     const upstream = await send(url, {
       headers: { Accept: "application/json" },
       redirect: "error",
@@ -75,14 +79,17 @@ export async function handleDictionaryRequest(
     const data: SearchResponse = await upstream.json();
     if (!data?.channel || data.error) return json({ code: "dictionary_unavailable" }, 502);
 
-    const entries = asArray(data.channel.item).slice(0, 10).flatMap((item) => {
+    const entries = asArray(data.channel.item).flatMap((item) => {
       const word = cleanText(item?.word);
-      const definitions = asArray(item?.sense).map((sense) => cleanText(sense?.definition)).filter(Boolean);
-      if (!word || !definitions.length) return [];
-      const id = String(item.target_code ?? "");
-      const link = /^\d{1,10}$/.test(id) ? DICTIONARY + "/search/searchView.do?wordNo=" + id : "";
-      return [{ word, part: cleanText(item.pos), origin: cleanText(item.origin), definitions, link }];
-    });
+      if (!word) return [];
+      return asArray(item.sense).flatMap((sense) => {
+        const definition = cleanText(sense?.definition);
+        if (!definition) return [];
+        const id = String(sense.target_code ?? "");
+        const link = /^\d{1,10}$/.test(id) ? DICTIONARY + "/dictionary/view?sense_no=" + id : "";
+        return [{ word, part: cleanText(sense.pos), origin: cleanText(sense.origin), definitions: [definition], link }];
+      });
+    }).slice(0, 10);
     return json({ entries });
   } catch {
     return json({ code: "dictionary_unavailable" }, 502);

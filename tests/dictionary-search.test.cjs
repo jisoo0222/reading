@@ -19,14 +19,19 @@ async function main() {
   const env = (name) => ({
     SUPABASE_URL: service,
     SUPABASE_ANON_KEY: 'public-test-key',
-    STDICT_API_KEY: secret,
+    URIMALSAEM_API_KEY: secret,
   })[name];
   const calls = [];
   let authenticated = true;
-  let upstreamResult = { channel: { item: {
-    word: '나무', target_code: 404765, pos: '명사', origin: null,
-    sense: [{ definition: '뜻풀이 하나' }, { definition: '뜻풀이 둘' }],
-  } } };
+  let upstreamResult = { channel: { item: [
+    { word: '나무', sense: {
+      target_code: 368281, pos: '명사', definition: '뜻풀이 하나',
+    } },
+    { word: '관용 표현', sense: [
+      { target_code: 490250, definition: '뜻풀이 둘' },
+      { target_code: 490251 },
+    ] },
+  ] } };
   const send = async (target, options) => {
     const url = new URL(target);
     if (url.origin === service) {
@@ -35,9 +40,10 @@ async function main() {
       return new Response(null, { status: authenticated ? 200 : 401 });
     }
     calls.push(url);
-    assert.equal(url.origin, 'https://kdict.korean.go.kr');
-    assert.equal(url.pathname, '/standard/api/search.do');
+    assert.equal(url.origin, 'https://opendict.korean.go.kr');
+    assert.equal(url.pathname, '/api/search');
     assert.equal(url.searchParams.get('req_type'), 'json');
+    assert.equal(url.searchParams.get('part'), 'word');
     assert.equal(url.searchParams.get('key'), secret);
     assert.equal(new Headers(options.headers).get('Authorization'), null);
     return Response.json(upstreamResult);
@@ -53,7 +59,7 @@ async function main() {
   assert.equal((await handle(makeRequest('나무'))).status, 401);
   authenticated = true;
   assert.equal((await handle(makeRequest('a@example.invalid'))).status, 400);
-  assert.equal((await handle(makeRequest('나무'), name => name === 'STDICT_API_KEY' ? undefined : env(name))).status, 503);
+  assert.equal((await handle(makeRequest('나무'), name => name === 'URIMALSAEM_API_KEY' ? undefined : env(name))).status, 503);
   assert.equal(calls.length, 0);
 
   const response = await handle(makeRequest('  나무  '));
@@ -62,8 +68,11 @@ async function main() {
   const result = await response.text();
   assert.ok(!result.includes(secret));
   assert.deepEqual(JSON.parse(result), { entries: [{
-    word: '나무', part: '명사', origin: '', definitions: ['뜻풀이 하나', '뜻풀이 둘'],
-    link: 'https://kdict.korean.go.kr/standard/search/searchView.do?wordNo=404765',
+    word: '나무', part: '명사', origin: '', definitions: ['뜻풀이 하나'],
+    link: 'https://opendict.korean.go.kr/dictionary/view?sense_no=368281',
+  }, {
+    word: '관용 표현', part: '', origin: '', definitions: ['뜻풀이 둘'],
+    link: 'https://opendict.korean.go.kr/dictionary/view?sense_no=490250',
   }] });
 
   upstreamResult = { channel: { total: 0 } };

@@ -86,4 +86,4 @@ SQL을 실행하기 전에도 회원 로그인은 유지돼요. 기록은 기기
 
 앱·SQL을 함께 유지해요. 본문이나 문구점 가격을 바꾸면 `ddok_books`·`ddok_catalog`의 설치 SQL도 갱신해야 해요. 한 계정의 독서 기록 문서는 최대5MiB이며, 현재 포인트 내역 화면은 최근500건 안에서 오늘 내역을 보여 줘요. 전체 포인트 장부는 서버에 남아요.
 
-독서 화면의 단어 사전은 `dictionary-search` Edge Function을 통해 국립국어원 표준국어대사전을 검색해요. 발급한 인증 키는 Supabase Edge Function Secrets에 `STDICT_API_KEY`로 등록해요. 앱에서 뜻풀이를 불러오지 못하면 같은 검색어를 국립국어원 사이트에서 열 수 있어요.
+독서 화면의 단어 사전은 `dictionary-search` Edge Function을 통해 국립국어원 우리말샘을 검색해요. 발급한 인증 키는 Supabase Edge Function Secrets에 `URIMALSAEM_API_KEY`로 등록해요. 앱에서 뜻풀이를 불러오지 못하면 같은 검색어를 국립국어원 사이트에서 열 수 있어요.
