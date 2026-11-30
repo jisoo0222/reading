@@ -6149,9 +6149,55 @@ var CH=[],AVC=["#666161","#898585","#444141","#1F1E1E","#666161","#898585"],TXC=
 var CM=[{n:"지민",c:"#6A4F6A",t:"저도 이 장면에서 괜히 울컥했어요.",sp:false},{n:"은우",c:"#B2A5D6",t:"이 말이 뒤에서 다시 나오는 게 소름이에요.",sp:true},{n:"지민",c:"#6A4F6A",t:"저도 이런 목록을 써 보고 싶어졌어요.",sp:false},{n:"은우",c:"#B2A5D6",t:"마지막 문장이 이 책 제목으로 이어지는 거예요.",sp:true}];
 var MP=[["지민",34,"#6A4F6A"],["은우",12,"#B2A5D6"]];
 var URIMALSAEM_PUBLIC='https://opendict.korean.go.kr/search/searchResult';
+var URIMALSAEM_ARCHIVE_VERSION='20260602',wordArchiveIndexes=new Map();
+function urimalsaemHash(key){
+ var hash=2166136261;
+ for(var byte of new TextEncoder().encode(key))hash=Math.imul(hash^byte,16777619);
+ return hash>>>0;
+}
+async function readWordArchiveRange(url,start,length){
+ var response=await fetch(url,{
+  headers:{Range:'bytes='+start+'-'+(start+length-1)},
+  credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(8000)
+ });
+ if(response.status!==206){
+  if(response.body)await response.body.cancel();
+  throw Error('Unexpected dictionary archive response.');
+ }
+ var buffer=await response.arrayBuffer();
+ if(buffer.byteLength!==length)throw Error('Incomplete dictionary archive response.');
+ return buffer;
+}
+async function lookupWordArchive(query){
+ var key=query.normalize('NFC').replace(/[\s^-]+/g,'').toLowerCase();
+ if(!key)return {entries:[]};
+ var hash=urimalsaemHash(key),archive=hash&7,slot=(hash>>>3)&255;
+ var url=SB_CONFIG.url+'/storage/v1/object/public/urimalsaem/'+URIMALSAEM_ARCHIVE_VERSION+'-'+archive+'.dat';
+ if(!wordArchiveIndexes.has(url)){
+  var pending=readWordArchiveRange(url,0,2048).catch(function(error){wordArchiveIndexes.delete(url);throw error});
+  wordArchiveIndexes.set(url,pending);
+ }
+ var index=new DataView(await wordArchiveIndexes.get(url)),start=index.getUint32(slot*8,true),length=index.getUint32(slot*8+4,true);
+ if(!length)return {entries:[]};
+ if(start<2048||length>1024*1024)throw Error('Invalid dictionary archive index.');
+ var bytes=await readWordArchiveRange(url,start,length);
+ var stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+ var rows=await new Response(stream).json();
+ var entries=rows.filter(function(row){return row[0]===key}).slice(0,10).map(function(row){
+  return {word:row[1],part:row[2],definitions:[row[3]],link:'https://opendict.korean.go.kr/dictionary/view?sense_no='+row[4]};
+ });
+ return {entries:entries};
+}
 async function lookupWord(query){
- if(!SB_SESSION)return null;
- return sbRequest('/functions/v1/dictionary-search',{member:true,background:true,body:{query:query}})
+ var archive=null;
+ try{archive=await lookupWordArchive(query)}catch{}
+ if((archive&&archive.entries.length)||!SB_SESSION)return archive;
+ try{
+  return await sbRequest('/functions/v1/dictionary-search',{member:true,background:true,body:{query:query}});
+ }catch(error){
+  if(archive)return archive;
+  throw error;
+ }
 }
 function dictionaryLink(url,label){
  return '<a class="dict-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>'

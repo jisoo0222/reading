@@ -86,4 +86,6 @@ SQL을 실행하기 전에도 회원 로그인은 유지돼요. 기록은 기기
 
 앱·SQL을 함께 유지해요. 본문이나 문구점 가격을 바꾸면 `ddok_books`·`ddok_catalog`의 설치 SQL도 갱신해야 해요. 한 계정의 독서 기록 문서는 최대5MiB이며, 현재 포인트 내역 화면은 최근500건 안에서 오늘 내역을 보여 줘요. 전체 포인트 장부는 서버에 남아요.
 
-독서 화면의 단어 사전은 `dictionary-search` Edge Function을 통해 국립국어원 우리말샘을 검색해요. 발급한 인증 키는 Supabase Edge Function Secrets에 `URIMALSAEM_API_KEY`로 등록해요. 앱에서 뜻풀이를 불러오지 못하면 같은 검색어를 국립국어원 사이트에서 열 수 있어요.
+독서 화면의 단어 사전은 Supabase Storage의 공개 우리말샘 자료에서 뜻풀이를 찾아요. 자료에 없는 단어는 회원 세션으로 `dictionary-search` Edge Function에 조회해요. 실시간 조회용 인증키는 Supabase Edge Function Secrets의 `URIMALSAEM_API_KEY`로 등록해요. 같은 검색어를 우리말샘 사이트에서도 열 수 있어요.
+
+처음 배포한 자료는 국립국어원 우리말샘의 2026년 6월 2일 공개 사전 스냅숏이에요. [공개 XML 사본](https://github.com/spellcheck-ko/korean-dict-nikl/tree/42c0d01889f34536e9cf94fe57f62bd2055b1bde/opendict)의 표제어·품사·뜻풀이·항목 번호를 사용하며, 사전 자료는 [CC BY-SA 2.0 KR](https://creativecommons.org/licenses/by-sa/2.0/kr/)로 제공해요. 생성 명령은 `python scripts/build-urimalsaem.py <XML 폴더> <출력 폴더> <YYYYMMDD>`예요. 생성한 파일 여덟 개를 Supabase의 공개 `urimalsaem` 버킷에 올린 뒤 앱의 `URIMALSAEM_ARCHIVE_VERSION`을 갱신해요.
