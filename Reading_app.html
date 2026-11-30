@@ -6345,7 +6345,11 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
  app.onpointerdown=function(e){if(document.getElementById("np")&&!e.target.closest(".nm,#np"))nmx()};
  tx.addEventListener("contextmenu",function(e){e.preventDefault()});
  tx.addEventListener("keydown",function(e){var n=e.target.closest(".nm");if(n&&e.key==="Enter")nm(n);if(e.key==="Escape")nmx()});
- app.onkeydown=function(e){if(!document.getElementById("lf"))return;if(e.key==="ArrowRight")fl(cur+1);if(e.key==="ArrowLeft")fl(cur-1)};
+ app.onkeydown=function(e){
+  if(e.isComposing||e.keyCode===229||e.target.closest('input,textarea,select,[contenteditable]')||!document.getElementById("lf"))return;
+  if(e.key==="ArrowRight")fl(cur+1);
+  if(e.key==="ArrowLeft")fl(cur-1);
+ };
  tx.addEventListener("click",function(e){
   if(sw){sw=false;return}
   if(selRange())return;
@@ -6378,7 +6382,7 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
   else if(b.classList.contains("hrt"))b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true");
   else if(b.id==="sv"){var v=document.getElementById("ta").value.trim();if(v){my[cid]={t:v,sp:csp};CMTS.unshift({b:BT,t:v,d:todayStr(),tm:hm(),ts:Date.now()});rt()}sc()}
  });
- var wordSearchVersion=0;
+ var wordSearchVersion=0,wordSearchComposing=false;
  async function wsr(){
   var input=document.getElementById('wi'),results=document.getElementById('wr');
   var query=input.value.trim(),request=++wordSearchVersion;
@@ -6399,7 +6403,13 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
    if(isCurrent())results.innerHTML='<p class="dmt">'+(error.detail==='invalid_query'?'찾을 단어를 확인해 주세요.':'앱에서 뜻풀이를 불러오지 못했어요.')+'</p>'+fallback;
   }finally{if(isCurrent())results.removeAttribute('aria-busy')}
  }
- sheet.addEventListener('submit',function(e){if(e.target.matches('form.dsr')){e.preventDefault();wsr()}});
+ sheet.addEventListener('compositionstart',function(e){if(e.target.id==='wi')wordSearchComposing=true});
+ sheet.addEventListener('compositionend',function(e){if(e.target.id==='wi')wordSearchComposing=false});
+ sheet.addEventListener('submit',function(e){
+  if(!e.target.matches('form.dsr'))return;
+  e.preventDefault();
+  if(!wordSearchComposing)wsr();
+ });
  ov.onclick=sc;
  document.getElementById("bk2").onclick=function(){var n=(RDY.d===todayStr()?Object.keys(RDY.p).length:0)-(lgd===todayStr()?s0:0);(RLOG[todayStr()]=RLOG[todayStr()]||[]).push({k:"c",tm:hm(),b:BT,n:Math.max(0,n),ts:Date.now()});home()};
  document.getElementById("mt").onclick=function(){matePop(BT);var dl=document.getElementById("dlg");if(dl)new MutationObserver(function(_,ob){if(!document.body.contains(dl)){ob.disconnect();var m=document.getElementById("mt");if(m)m.innerHTML=mtIn()}}).observe(app,{childList:true})};
@@ -6439,7 +6449,12 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
  cp.querySelector(".cpg").onclick=function(e){var b=e.target.closest(".cpt");if(!b)return;var a=b.dataset.a;if(a==="dn"){S.n=S.n===1?0:1;ap();b.innerHTML='<span>'+ic(S.n===1?"moon":"sun")+'</span>'+(S.n===1?"밤 모드":"낮 모드");b.setAttribute("aria-pressed",S.n===1);return}cpClose();
   if(a==="hl")hlPop();else if(a==="cm")tset(3);else if(a==="memo")memo();
   else if(a==="bm"){var i=BM.indexOf(pg);i>-1?BM.splice(i,1):BM.push(pg);rt();pr();toast(i>-1?pg+"쪽 책갈피를 뺐어요.":pg+"쪽에 책갈피를 꽂았어요.")}
-  else if(a==="wd"){so('<h3 class="dh">단어 사전</h3><form class="dsr" role="search"><input id="wi" type="search" placeholder="찾을 단어를 입력해 주세요" aria-label="찾을 단어" autocomplete="off" maxlength="40"><button aria-label="검색">'+ic("search")+'</button></form><div id="wr" aria-live="polite"></div>');wsr();document.getElementById("wi").focus()}
+  else if(a==="wd"){
+   wordSearchComposing=false;
+   so('<h3 class="dh">단어 사전</h3><form class="dsr" role="search"><input id="wi" type="text" inputmode="text" enterkeyhint="search" lang="ko" placeholder="찾을 단어를 입력해 주세요" aria-label="찾을 단어" autocomplete="off" maxlength="40"><button type="submit" aria-label="검색">'+ic("search")+'</button></form><div id="wr" aria-live="polite"></div>');
+   wsr();
+   document.getElementById("wi").focus();
+  }
    else if(a==="ch")dic();else if(a==="comments")commentList();else if(a==="sh"){bookShare(BT,BK>=0?LB[BK][1]:"",BK>=0?LB[BK][2]:"#6A4F6A")}};
  function selRange(){var s=window.getSelection();if(!s||!s.rangeCount||s.isCollapsed)return null;var r=s.getRangeAt(0);return lf.contains(r.commonAncestorContainer)&&String(s).trim()?r:null}
  function selHide(){selb.classList.remove("on")}
@@ -6742,7 +6757,7 @@ document.addEventListener("mouseup",function(){if(!D)return;var d=D;D=null;if(!d
   app.querySelectorAll('.err,.account-error,#ce').forEach(function(e){if(e.matches('input,select,textarea'))return;e.setAttribute('role','status');e.setAttribute('aria-live','polite')});
  }
  document.addEventListener('click',function(e){var b=e.target.closest('button,a,[role=button]');if(b&&!b.closest('#dlg,#sheet'))lastTrigger=b},true);
- document.addEventListener('keydown',function(e){if(document.querySelector('dialog[open]'))return;var d=active();if(!d)return;
+ document.addEventListener('keydown',function(e){if(e.isComposing||e.keyCode===229||document.querySelector('dialog[open]'))return;var d=active();if(!d)return;
   if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();dismiss(d);return}
   if(e.key!=='Tab')return;var a=controls(d),i=a.indexOf(document.activeElement);if(!a.length){e.preventDefault();d.focus();return}if(e.shiftKey&&i<=0){e.preventDefault();a[a.length-1].focus()}else if(!e.shiftKey&&(i<0||i===a.length-1)){e.preventDefault();a[0].focus()}
  },true);
