@@ -5251,9 +5251,14 @@ function rankPg(){
  app.className="app";
  app.innerHTML='<div class="sh2"><button class="ib" id="rk0" aria-label="뒤로">'+ic("back")+'</button><h2>오늘의 인기 책</h2><span class="sp3"></span></div><div class="rkp">'+(function(){var R=popRank();return[1,0,2].map(function(i){var k=R[i];if(k===undefined)return'';var b=LB[k];return'<div class="bk rkt rk'+(i+1)+'" data-k="'+k+'" role="button" tabindex="0" aria-label="'+(i+1)+'위 '+esc(b[0])+'"><span class="rkb"><span>'+(i+1)+'</span></span><div class="rkc"><div class="cv" data-bt="'+esc(b[0])+'" style="background:'+b[2]+'"></div><button class="hb" aria-pressed="'+(!!HB[k])+'" aria-label="찜하기">'+ic("heart")+'</button></div><p class="t">'+b[0]+'</p>'+readerCountMarkup(b[3])+'</div>'}).join("")})()+'</div><div class="rkl">'+popRank().slice(3).map(function(k,j){var i=j+3,b=LB[k];return'<div class="bk rkr" data-k="'+k+'" role="button" tabindex="0"><b class="rkn">'+(i+1)+'</b><div class="cv" data-bt="'+esc(b[0])+'" style="background:'+b[2]+'"></div><div class="rki"><p class="t">'+b[0]+'</p><p class="a">'+b[1]+'</p><div class="rank-stats">'+readerCountMarkup(b[3])+'<small>찜 '+likeN(k)+'</small></div></div><button class="hb" aria-pressed="'+(!!HB[k])+'" aria-label="찜하기">'+ic("heart")+'</button></div>'}).join("")+'</div>';
  document.getElementById("rk0").onclick=library;lbWire(rankPg)}
+function toggleFavorite(book,button){
+ var liked=HB[book]=!HB[book];
+ button.setAttribute("aria-pressed",liked);
+ ptToast(liked?"찜한 책에 담았어요.":"찜한 책에서 뺐어요.",liked?"success":"info");
+}
 function lbWire(back){
  app.querySelectorAll(".bk").forEach(function(c){var k=+c.dataset.k;function go(){warn(function(){bookDt(k,back)})}c.onclick=function(e){if(!e.target.closest(".hb"))go()};c.onkeydown=function(e){if(e.key==="Enter"&&e.target===c)go()}});
- app.querySelectorAll(".hb").forEach(function(h){h.onclick=function(){var k2=+h.closest(".bk").dataset.k;HB[k2]=!HB[k2];h.setAttribute("aria-pressed",!!HB[k2])}})}
+ app.querySelectorAll(".hb").forEach(function(h){h.onclick=function(){toggleFavorite(+h.closest(".bk").dataset.k,h)}})}
 var GENRE_ASSETS=["lib_imgGroup2", "lib_imgMajesticonsScrollTextLine", "lib_imgMajesticonsLightbulbShineLine", "lib_imgGroup6", "lib_imgIconParkOutlineTree", "lib_imgGroup5", "lib_imgGroup3", "lib_imgMajesticonsShootingStarLine"];
 function library(){
  app.className="app lib";
@@ -6833,7 +6838,7 @@ function genrePg(g){app.className="app exhibit";window.scrollTo(0,0);var ids=LB.
  app.innerHTML='<div class="sh2"><button class="ib" id="gn0" aria-label="뒤로">'+ic('back')+'</button><h2>'+GEN[g]+'</h2><span class="sp3"></span></div>'+(ids.length?'<div class="exhibit-shelves">'+rows.map(function(row){return '<div class="exhibit-row">'+row.map(function(k){var b=LB[k],P=cpal(k);return '<div class="exhibit-item" data-k="'+k+'"><span class="exhibit-title" aria-hidden="true" title="'+esc(b[0])+'"><span class="exhibit-title-text">'+exhibitTitleHTML(b[0])+'</span></span><div class="exhibit-display" data-k="'+k+'"><button class="exhibit-book" data-k="'+k+'" style="--cover-bg:'+P[0]+';--cover-ink:'+(cIsDark(P[0])?'#F6F1EC':'#241C26')+'" aria-label="'+esc(b[0])+', '+esc(b[1])+', 책 정보 보기">'+coverSVG(k,null,true)+'</button><button class="hb" aria-pressed="'+(!!HB[k])+'" aria-label="'+esc(b[0])+' 찜하기">'+ic('heart')+'</button></div></div>'}).join('')+'</div>'}).join('')+'</div>':'<div class="emp">아직 이 장르의 책이 없어요.</div>');
  document.getElementById('gn0').onclick=library;
  app.querySelectorAll('.exhibit-book').forEach(function(b){b.onclick=function(){bookDt(+b.dataset.k,function(){genrePg(g)})}})
- app.querySelectorAll('.exhibit-item .hb').forEach(function(b){b.onclick=function(){var k=+b.parentElement.dataset.k;HB[k]=!HB[k];b.setAttribute('aria-pressed',!!HB[k])}})
+ app.querySelectorAll('.exhibit-item .hb').forEach(function(b){b.onclick=function(){toggleFavorite(+b.parentElement.dataset.k,b)}})
 }
 function lsearch(q){app.className="app";window.scrollTo(0,0);
  app.innerHTML='<div class="sh2"><button class="ib" id="ls0" aria-label="뒤로">'+ic("back")+'</button><h2>책 검색</h2><span class="sp3"></span></div><div class="lsi">'+ic("search")+'<input id="lsq" type="search" placeholder="책 제목이나 저자로 찾기" aria-label="책 제목이나 저자로 찾기" autocomplete="off"></div><div id="lsr"></div>';
