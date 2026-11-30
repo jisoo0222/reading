@@ -2876,8 +2876,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.hm .cx-points-value{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:5px;font-size:14px;color:var(--tx3);font-variant-numeric:tabular-nums}
 #app.hm .cx-points-value strong{font-size:24px;font-weight:750;line-height:1.15;color:var(--pri)}
 #app.hm .cx-points-summary>.ic{width:var(--icon-inline);height:var(--icon-inline);flex:none;color:var(--sub)}
-#app.hm .cx-points-track{display:block;height:6px;background:var(--soft);overflow:hidden;border-radius:999px}
-#app.hm .cx-points-track i{display:block;height:100%;border-radius:inherit;background:var(--pri)}
 #app.hm .cx-post{padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
 #app.hm .cx-post p{margin:0 0 16px}
 #app.hm .cx-post footer{margin:0;line-height:1.5}
@@ -4045,16 +4043,10 @@ dialog.app-loading-screen::backdrop{background:#F5F7F4}
 .point-missions-scroll::-webkit-scrollbar-thumb{border-radius:999px;background:var(--bd)}
 .mission-wallet{position:relative;padding:18px 18px 16px;overflow:hidden;border-radius:15px;background:var(--pri);color:var(--onpri)}
 .mission-wallet>span,.mission-wallet-tally{font-size:14px;line-height:1.4;color:#DAEAE1}
-.mission-wallet>strong{display:block;max-width:calc(100% - 62px);margin-top:3px;font-size:38px;line-height:1.12;letter-spacing:-.04em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.mission-wallet>strong{display:block;margin-top:3px;font-size:38px;line-height:1.12;letter-spacing:-.04em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .mission-wallet>strong small{margin-left:3px;font-size:20px;letter-spacing:0}
-.mission-wallet .mission-coins{position:absolute;top:21px;right:20px;width:48px;height:48px;display:grid;place-items:center;border:2px solid #E7C465;border-radius:50%;background:#FFF3A0;color:#3A4F2F;font-size:23px;font-weight:750;rotate:10deg;box-shadow:6px 7px 0 #89B59A}
-.mission-coins::before{content:'';position:absolute;inset:4px;border:1px solid #B79548;border-radius:50%}
-.mission-wallet-tally{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:17px}
+.mission-wallet-tally{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid #FFFFFF33}
 .mission-wallet-tally strong{color:#FFF;font-weight:700;font-variant-numeric:tabular-nums}
-.mission-meter{appearance:none;display:block;width:100%;height:6px;margin:8px 0 0;border:0;border-radius:999px;overflow:hidden;background:#FFFFFF33}
-.mission-meter::-webkit-progress-bar{background:transparent}
-.mission-meter::-webkit-progress-value{border-radius:999px;background:#FFF3A0}
-.mission-meter::-moz-progress-bar{border-radius:999px;background:#FFF3A0}
 .point-missions-list-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:20px 0 2px}
 .point-missions-list-head h4{margin:0;font-size:17px;line-height:1.4;font-weight:750}
 .point-missions-list-head span{font-size:14px;color:var(--tx3)}
@@ -5835,7 +5827,7 @@ window.addEventListener("resize",function(){if(app.classList.contains("hm"))hFit
 
 /* 홈 포인트 카드의 잔액과 미션 */
 function hMis(){
- var day=psDay(),cap=PCFG.DAILY_CAP;msSync();
+ var day=psDay();msSync();
  var completed=MS.filter(function(mission){return mission[3]}).length;
  var missions=MS.map(function(mission,index){return {mission:mission,index:index}}).sort(function(a,b){return a.mission[3]-b.mission[3]}).map(function(row){
   var mission=row.mission,done=mission[3],earned=day.got[MK[row.index]];
@@ -5846,9 +5838,8 @@ function hMis(){
  }).join('');
  var close=pop('<header class="point-missions-head"><h3 id="point-missions-title">오늘의 포인트</h3><button class="point-missions-close" id="hmx" type="button" aria-label="닫기">'+ic('close')+'</button></header>'+
   '<div class="point-missions-scroll" tabindex="0" role="region" aria-label="보유 포인트와 미션"><section class="mission-wallet">'+
-  '<span>보유 포인트</span><strong>'+Number(PT).toLocaleString('ko-KR')+'<small>P</small></strong><span class="mission-coins" aria-hidden="true">P</span>'+
-  '<div class="mission-wallet-tally"><span>오늘 적립</span><strong>'+day.act+' / '+cap+'P</strong></div>'+
-  '<progress class="mission-meter" aria-label="오늘 적립 포인트" value="'+day.act+'" max="'+cap+'"></progress></section>'+
+  '<span>보유 포인트</span><strong>'+Number(PT).toLocaleString('ko-KR')+'<small>P</small></strong>'+
+  '<div class="mission-wallet-tally"><span>오늘 적립</span><strong>'+day.act+'P</strong></div></section>'+
   '<section aria-labelledby="point-missions-list-title"><div class="point-missions-list-head"><h4 id="point-missions-list-title">오늘의 미션</h4><span>'+MS.length+'개 중 '+completed+'개 완료</span></div>'+
   '<ul class="point-missions-list" role="list">'+missions+'</ul></section></div>'+
   '<footer class="point-missions-footer"><button class="btn" id="hms" type="button">디지털 문구점</button></footer>');
@@ -7230,7 +7221,7 @@ home=function(){
  var started=AUTH_SESSION.signedIn&&(!!PICKED||OPN.length>0),key=RKEY||(ans.length===Q.length&&ans.every(function(v){return Number.isInteger(v)&&v>=0&&v<4})?calcType().key:''),state=!AUTH_SESSION.signedIn?'guest':started?'reading':key?'recommend':'assessment',recs=state==='recommend'?recList(key):[];
  var stackBooks=state==='reading'?cxReadingBooks():[];if(stackBooks.length&&stackBooks.indexOf(DEF)<0)DEF=stackBooks[0];if(state==='reading'&&BK!==DEF)useBk(DEF);
  var k=DEF,B=LB[k],q=state==='reading'?bprog(k):{c:0},today=new Date().getDay(),G=GOAL||10,pages=AUTH_SESSION.signedIn&&RDY.d===todayStr()?Object.keys(RDY.p).length:0;
- var points=AUTH_SESSION.signedIn?Number(psDay().act)||0:0,pointFill=Math.max(0,Math.min(100,points/PCFG.DAILY_CAP*100));
+ var points=AUTH_SESSION.signedIn?Number(psDay().act)||0:0;
  var days='일월화수목금토'.split('').map(function(d,i){var n=AUTH_SESSION.signedIn?(i===today?pages:(i<today?WK[i]:null)):null;return '<div class="cx-day'+(n?' is-read':'')+(i===today?' is-today':'')+'"><small>'+d+'</small><span aria-label="'+d+'요일 '+(n?n+'쪽 읽음':'읽은 기록 없음')+'">'+(n?ic('bkck'):(i===today?'<b>오늘</b>':'·'))+'</span></div>'}).join('');
  var posts=PO.filter(function(p){return p.v===0}).sort(function(a,b){return(b.l+b.c.length)-(a.l+a.c.length)}).slice(0,4);
  var nav=[0,1,2,3,4].map(function(i){return '<button data-nav="'+i+'"'+(i===2?' aria-current="page"':'')+'>'+navItemHTML(i)+'</button>'}).join('');
@@ -7238,7 +7229,7 @@ home=function(){
  +''
  +cxHomeCard(state,stackBooks,k,q,pages,G,recs)
  +'<section class="cx-week"><div class="cx-sectionhead"><h2>이번 주 독서</h2><button class="cx-link" id="cx-calendar">전체 보기'+ic('next')+'</button></div><div class="cx-days">'+days+'</div></section>'
- +'<button class="cx-points" id="cx-missions" type="button"><span class="cx-points-summary"><span class="cx-pointmark" aria-hidden="true">P</span><span class="cx-points-copy"><b>오늘의 포인트</b><span class="cx-points-value"><strong>'+points+'P</strong><span> / '+PCFG.DAILY_CAP+'P</span></span></span>'+ic('next')+'</span><span class="cx-points-track" aria-hidden="true"><i style="width:'+pointFill+'%"></i></span></button>'
+ +'<button class="cx-points" id="cx-missions" type="button"><span class="cx-points-summary"><span class="cx-pointmark" aria-hidden="true">P</span><span class="cx-points-copy"><b>오늘의 포인트</b><span class="cx-points-value"><strong>'+points+'P</strong></span></span>'+ic('next')+'</span></button>'
  +'<section class="cx-community"><div class="cx-sectionhead"><h2>커뮤니티 인기글</h2><button class="cx-link" id="cx-community">전체 보기'+ic('next')+'</button></div>'+(posts.length?'<ul class="cx-community-list" id="cx-posts">'+posts.map(function(post){var likes=post.l+(AUTH_SESSION.signedIn&&LKD[post.id]?1:0),author=post.mine?ME:post.u;return '<li><button class="cx-community-row" type="button" data-post="'+post.id+'"><span class="cx-community-copy">'+esc(post.x)+'</span><span class="cx-community-meta"><span class="cx-community-author">'+esc((author?author+' · ':'')+(TN[post.t]||post.t))+'</span><span class="cx-community-counts"><span role="img" aria-label="좋아요 '+likes+'개">'+ic('heart')+likes+'</span><span role="img" aria-label="댓글 '+post.c.length+'개">'+ic('chat')+post.c.length+'</span></span></span></button></li>'}).join('')+'</ul>':'<p class="cx-weeknote">아직 올라온 이야기가 없어요.</p>')+'</section>'
  +popularBooksMarkup('cx-rank')
  +'<nav class="fx concept-nav" aria-label="주요 메뉴">'+nav+'</nav>';
