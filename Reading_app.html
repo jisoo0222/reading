@@ -1339,8 +1339,6 @@ button.cd.on{padding:0!important}
 .obdt{display:flex;gap:8px}
 .obdt button{width:8px;height:8px;border-radius:999px;border:0;padding:0;background:var(--lav2,#D5D5D5);cursor:pointer;transition:width .2s}
 .obdt button[aria-current="true"]{width:22px;background:var(--pri)}
-.obgo{width:100%;max-width:312px}
-.obgo[hidden]{display:block!important;visibility:hidden}
 
 .obi{width:calc(100% + 40px);max-width:400px;margin:auto -20px 0}
 .obp{padding-top:56px}
@@ -1989,7 +1987,6 @@ body:has(.app.hso) #pawf{display:none!important}
 #app .btn.ghost{background:var(--card);border:1px solid var(--pri);color:var(--pri)}
 #app .btn:disabled{opacity:.45}
 #app .obf{padding-left:var(--px)!important;padding-right:var(--px)!important;padding-bottom:var(--s-v)!important}
-#app .obgo{width:100%!important;max-width:none!important;box-sizing:border-box}
 #app .opt{border-radius:var(--r-md)!important;border:1px solid var(--bd)!important;background:var(--card)}
 #app .opt[aria-pressed="true"],#app .opt.on{border-color:var(--pri)!important}
 
@@ -3183,7 +3180,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.onb .obs{min-height:0;align-items:stretch}
 #app.onb .obp{padding:80px 20px 0!important;gap:0;min-height:0}
 #app.onb .obp h1{font-size:24px;line-height:1.35;font-weight:750;letter-spacing:-.04em;color:#17241C;flex:none;text-align:left;width:100%;white-space:normal}
-#app.onb .obskip{position:absolute;top:12px;right:20px;z-index:10;display:flex;align-items:center;gap:6px;min-width:48px;min-height:48px;padding:8px 0 8px 12px;border:0;background:transparent;color:#C1C7C3;font:600 14px/1.5 Pretendard,sans-serif;cursor:pointer}
+#app.onb .obskip{position:absolute;top:12px;right:20px;z-index:10;min-width:48px;min-height:48px;padding:8px 0 8px 12px;border:0;background:transparent;color:#4C6152;font:600 14px/1.5 Pretendard,sans-serif;cursor:pointer}
 #app.onb .obskip:focus-visible{outline:3px solid #174D37;outline-offset:2px;border-radius:5px}
 #app.onb .obp p{font-size:14px;line-height:1.65;color:#34483B;text-align:left;width:100%;margin:8px 0 0;flex:none}
 #app.onb .obi{width:100%;max-width:none;height:330px;max-height:44vh;min-height:210px;flex:1;margin:32px 0 20px;background:#DAEAE1;border-radius:15px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;isolation:isolate}
@@ -3192,7 +3189,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.onb .obdt button{width:48px;height:48px;border:0;background:transparent;position:relative;transition:none}
 #app.onb .obdt button:after{content:'';position:absolute;width:7px;height:7px;border-radius:999px;inset:0;margin:auto;background:#789480}
 #app.onb .obdt button[aria-current=true]:after{width:24px;background:#174D37}
-#app.onb .obgo{width:100%;height:56px;min-height:56px;border-radius:12px;background:#174D37;color:#FFFFFF;font-size:16px;font-weight:700;border:0}
+#app.onb .ob-actions{display:grid;grid-template-columns:minmax(88px,1fr) minmax(0,2fr);gap:12px;width:100%}
+#app.onb .ob-actions .btn{display:flex;align-items:center;justify-content:center;min-width:0;min-height:56px;padding:0 8px;border-radius:12px;font-size:16px;font-weight:700;white-space:nowrap}
+#app.onb .ob-actions .ic{width:18px;height:18px;flex:none}
+#app.onb .obgo.is-start .ic{display:none}
 #app.onb .entry-books{width:250px;height:235px;position:relative}
 #app.onb .entry-cover{position:absolute;filter:drop-shadow(0 10px 8px #174D3715)}
 #app.onb .entry-cover svg{display:block;width:100%;height:auto}
@@ -3665,7 +3665,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 @container(max-width:340px){#app.compose-page .compose-paper{padding:16px}#app.compose-page .compose-settings{grid-template-columns:1fr}}
 
 #app.onb .obp>.obi{width:100%;max-width:none;max-height:none;height:auto;min-height:210px;flex:1;margin:32px 0}
-#app.app.onb:not(.hm):not(.rd) .btn.obgo:disabled{opacity:1!important;background:#DCE3DE!important;color:#4C6152!important;border-color:#DCE3DE!important;cursor:default;box-shadow:none}
+#app.onb .ob-actions .btn.ghost:disabled{opacity:1!important;background:#E9ECEA!important;color:#58665D!important;border-color:#CFD9D2!important;cursor:default;box-shadow:none}
 @container(max-height:760px){#app.onb .obp>.obi{margin:24px 0;min-height:180px}}
 /* 홈에서는 카드 크기를 줄이지 않고 책과 글을 차례로 둘러봐요. */
 #app.hm .sc.hm{padding:18px 20px 108px!important}
@@ -7090,12 +7090,20 @@ function obScene(n){
 function onb(){
  app.className="app onb";
  var T=[["내 취향에 맞는 책을 만나요.","DDTI에 맞는 책을 찾아봐요."],["하루 몇 쪽부터 시작해요.","내가 정한 목표만큼 가볍게 읽어요."],["읽은 문장을 함께 나눠요.","좋아하는 문장과 생각을 주고받아요."]];
- app.innerHTML='<div class="obw" role="region" aria-label="똑독 소개"><button class="obskip" id="obskip" type="button">건너뛰기<span aria-hidden="true">&gt;</span></button><div class="obs" id="obs">'+T.map(function(t,i){return'<section class="obp" aria-label="'+(i+1)+' / 3"><h1>'+t[0]+'</h1><p>'+t[1]+'</p><div class="obi">'+entryScene(i)+'</div></section>'}).join("")+'</div>'
-  +'<div class="obf"><div class="obdt" id="obdt">'+[0,1,2].map(function(i){return'<button aria-label="'+(i+1)+'번째 소개 보기" aria-current="'+(i===0)+'"></button>'}).join("")+'</div><button class="btn obgo" id="obgo" disabled>똑독 시작하기</button></div></div>';
- var sc=document.getElementById("obs"),dt=document.querySelectorAll("#obdt button"),go=document.getElementById("obgo"),cur=0,drag=null,ignoreClickUntil=0,settling=false,settleTimer=null;
+ app.innerHTML='<div class="obw" role="region" aria-label="똑독 소개"><button class="obskip" id="obskip" type="button">건너뛰기</button><div class="obs" id="obs">'+T.map(function(t,i){return'<section class="obp" aria-label="'+(i+1)+' / '+T.length+'"><h1>'+t[0]+'</h1><p>'+t[1]+'</p><div class="obi">'+entryScene(i)+'</div></section>'}).join("")+'</div>'
+  +'<div class="obf"><div class="obdt" id="obdt">'+T.map(function(_,i){return'<button type="button" aria-label="'+(i+1)+'번째 소개 보기" aria-current="'+(i===0)+'"></button>'}).join("")+'</div>'
+  +'<div class="ob-actions"><button class="btn ghost" id="obprev" type="button" disabled>'+ic('back')+'이전</button><button class="btn obgo" id="obgo" type="button"><span>다음</span>'+ic('next')+'</button></div></div></div>';
+ var sc=document.getElementById("obs"),dt=document.querySelectorAll("#obdt button"),prev=document.getElementById("obprev"),go=document.getElementById("obgo"),goLabel=go.firstElementChild,skip=document.getElementById("obskip"),cur=0,drag=null,ignoreClickUntil=0,settling=false,settleTimer=null;
  sc.tabIndex=0;sc.setAttribute("aria-label","똑독 소개.\n왼쪽과 오른쪽 방향키로 넘길 수 있어요.");
  function clamp(i){return Math.max(0,Math.min(dt.length-1,i))}
- function sync(n){dt.forEach(function(d,k){d.setAttribute("aria-current",String(k===n))});go.disabled=n<dt.length-1}
+ function sync(n){
+  dt.forEach(function(d,k){d.setAttribute("aria-current",String(k===n))});
+  var last=n===dt.length-1,label=last?"똑독 시작하기":"다음";
+  if(goLabel.textContent!==label)goLabel.textContent=label;
+  go.classList.toggle("is-start",last);
+  if((n===0&&document.activeElement===prev)||(last&&document.activeElement===skip))go.focus();
+  prev.disabled=n===0;skip.hidden=last;
+ }
  function to(i,instant){cur=clamp(i);settling=!instant;clearTimeout(settleTimer);sync(cur);sc.scrollTo({left:cur*sc.clientWidth,behavior:instant||matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});if(settling)settleTimer=setTimeout(function(){settling=false;cur=clamp(Math.round(sc.scrollLeft/sc.clientWidth));sync(cur)},450)}
  function upd(){if(!drag&&!settling){cur=clamp(Math.round(sc.scrollLeft/sc.clientWidth));sync(cur)}else if(drag&&drag.moved)sync(clamp(Math.round(sc.scrollLeft/sc.clientWidth)))}
  sc.addEventListener("scroll",upd);
@@ -7111,7 +7119,10 @@ function onb(){
  var resize=new ResizeObserver(function(){if(!sc.isConnected){resize.disconnect();return}to(cur,true)});resize.observe(sc);
  sync(0);
  function finish(animated){if(!app.classList.contains('onb'))return;clearTimeout(settleTimer);resize.disconnect();if(animated)splash(home);else home()}
- go.onclick=function(){finish(true)};document.getElementById('obskip').onclick=function(){finish(false)}}
+ prev.onclick=function(){to(cur-1)};
+ go.onclick=function(){if(cur===dt.length-1)finish(true);else to(cur+1)};
+ skip.onclick=function(){finish(false)};
+}
 
 /* 하단 메뉴는 같은 윤곽에 선택 상태의 채움을 적용해요. */
 var NVI=[
