@@ -7322,7 +7322,7 @@ async function ddokGoogleSignInResult(result){
  }
 }
 function authNotice(message){var close=pop('<h3 style="white-space:pre-line">'+esc(message)+'</h3><button class="btn" id="auth-notice-close" style="width:100%;margin-top:16px">확인</button>');document.getElementById('auth-notice-close').onclick=close}
-function sbPreviewNotice(){authNotice('이메일 회원가입은 아직 준비 중이에요.\n카카오나 구글로 가입해 주세요.')}
+function sbPreviewNotice(){authNotice('카카오나 구글로 가입해 주세요.')}
 function startTestAccount(){
  cmClearAccount();
  TEST_ACCOUNT_PENDING=true;SB_ONBOARDING_PENDING=false;AUTH_NEXT=null;NEW_ACCOUNT=true;LOGIN_STATE=null;
@@ -7714,8 +7714,8 @@ async function accountDelete(){
    var data=await response.json().catch(function(){return {}});
    if(!response.ok||!data.deleted){
     askAgain=data.code==='reauth_required';
-    if(askAgain)throw Error('안전한 탈퇴를 위해 이 계정으로 다시 로그인해 주세요.\n다시 로그인한 뒤 15분 안에 탈퇴할 수 있어요.');
-    throw Error(data.code==='deletion_not_ready'||response.status===404?'탈퇴 서버에 연결하지 못했어요.\n잠시 후 다시 시도해 주세요.':'탈퇴를 완료하지 못했어요.\n계정 저장이 잠겨 있을 수 있으니 이 화면에서 다시 시도해 주세요.');
+    if(askAgain)throw Error('이 계정으로 다시 로그인해 주세요.\n다시 로그인한 뒤 15분 안에 탈퇴할 수 있어요.');
+    throw Error(data.code==='deletion_not_ready'||response.status===404?'탈퇴 서버에 연결하지 못했어요.\n잠시 후 다시 시도해 주세요.':'탈퇴를 완료하지 못했어요.\n이 화면에서 다시 시도해 주세요.');
    }
    cmClearAccount(user.id);close();location.reload();
   }catch(e){
