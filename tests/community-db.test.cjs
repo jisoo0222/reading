@@ -78,6 +78,30 @@ async function main(){
  await db.query('insert into public.profiles(id,nickname,discoverable) values($1,$2,true)',[b,'독자B']);
  await db.query('update public.profiles set discoverable=false where id=$1',[mod]);
  await db.query('insert into public.member_settings(id,onboarded) values($1,true),($2,true),($3,true)',[a,b,mod]);
+ await db.query('update public.member_settings set daily_goal=1 where id=$1',[a]);
+ await db.query('insert into public.ddok_wallets values($1,40)',[a]);
+ const releaseDay=(await db.query("select to_char(now() at time zone 'Asia/Seoul','YYYY.MM.DD') as point_day")).rows[0].point_day;
+ async function claim(mission,book=null){return (await db.query('select public.ddok_claim_point($1,$2,$3) as data',[mission,releaseDay,book])).rows[0].data;}
+ await as(a);
+ await deny(()=>claim('att'),'opening the app earns no points');
+ await deny(()=>claim('talk'),'posting comments earns no points');
+ await deny(()=>claim('first'),'first page requires a saved page');
+ await deny(()=>claim('jeong'),'reading goal requires saved pages');
+ const reading={RDY:{d:releaseDay,p:{'65-1':1}},ST:{65:{pg:1}}};
+ await db.query('select public.ddok_save_state($1,0)',[{version:1,reading}]);
+ assert.equal((await claim('first')).balance,60);checks++;
+ assert.equal((await claim('first')).granted,0);checks++;
+ assert.equal((await claim('jeong')).granted,50);checks++;
+ await deny(()=>claim('streak'),'streak requires three days');
+ await deny(()=>claim('done',65),'completion requires final page');
+ await as(null);
+ await db.query("insert into public.ddok_read_days values($1,(now() at time zone 'Asia/Seoul')::date - 1),($1,(now() at time zone 'Asia/Seoul')::date - 2)",[a]);
+ await as(a);
+ assert.equal((await claim('streak')).granted,60);checks++;
+ reading.ST[65].pg=6;
+ await db.query('select public.ddok_save_state($1,1)',[{version:1,reading}]);
+ assert.equal((await claim('done',65)).balance,270);checks++;
+ assert.equal((await claim('done',65)).granted,0);checks++;
  await as(minor);await deny(()=>social('list'),'unconfirmed age');
  await as(a);assert.deepEqual((await social('search',{query:'독자'})).users.map(p=>p.id),[b]);checks++;
  await deny(()=>social('request',{id:mod}),'hidden profile');
@@ -107,6 +131,6 @@ async function main(){
  assert.equal((await db.query('select count(*)::int as n from public.ddok_reports where id=$1',[cascadedReport])).rows[0].n,0);checks++;
  await as(a);await deny(()=>rpc('confirm_age',{age_band:'14plus'}),'deleted JWT');
  await as(b);assert.equal((await rpc('feed')).length,0);checks++;
- await db.close();console.log(`PASS ${checks} permission, friendship, privacy, moderation and deletion checks`);
+ await db.close();console.log(`PASS ${checks} permission, friendship, rewards, privacy, moderation and deletion checks`);
 }
 main().catch(e=>{console.error(e.message,e.cause||'');process.exitCode=1});

@@ -4628,9 +4628,10 @@ async function sbSyncFlush(){
    }
    while(SB_SYNC.cache.rewards.length){
     var claim=SB_SYNC.cache.rewards[0];
+    if(!PCFG.ACT[claim.mission]){SB_SYNC.cache.rewards.shift();sbSyncPersist();continue}
     if(claim.day!==todayStr()){SB_SYNC.cache.rewards.shift();sbSyncPersist();ptToast('지난 날짜의 미션은 적립하지 못했어요.\n독서 기록은 그대로 보관했어요.');continue}
      try{var wallet=await sbWalletRequest('/rest/v1/rpc/ddok_claim_point',{p_mission:claim.mission,p_day:claim.day,p_book:claim.book},true);SB_SYNC.cache.rewards.shift();sbSyncPersist();if(wallet.granted&&!claim.quiet)ptToast('미션 달성 · +'+wallet.granted+'P','success')}
-    catch(error){if(error.code==='22023'){SB_SYNC.cache.rewards.shift();sbSyncPersist();if(error.detail==='reward_expired')ptToast('지난 날짜의 미션은 적립하지 못했어요.');else ptToast('아직 미션 조건을 채우지 못했어요.');continue}throw error}
+    catch(error){if(error.code==='22023'){SB_SYNC.cache.rewards.shift();sbSyncPersist();if(error.detail==='reward_expired')ptToast('지난 날짜의 미션은 적립하지 못했어요.');else if(!(claim.mission==='streak'&&error.detail==='mission_not_ready'))ptToast('아직 미션 조건을 채우지 못했어요.');continue}throw error}
    }
    SB_SYNC.notice=false;SB_SYNC.nextTry=0;sbSyncStatus();if(app.classList.contains('hm')&&typeof hpRef==='function')hpRef();
   }catch(error){
@@ -4712,7 +4713,7 @@ function quoteShare(q,bt,au,theme,font){
  document.getElementById("qff").onclick=function(e){var b=e.target.closest("button");if(b){sf=+b.dataset.f;r()}};
  var fn="문장카드_"+bt+".png";
  document.getElementById("qsv").onclick=function(){var exportTh=th,exportSf=sf;cardPNG(svg(),function(b){if(!b){ptToast("이미지를 만들지 못했어요.\n다시 시도해 주세요.","error");return}var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=fn;document.body.appendChild(a);a.click();a.remove();archiveQuote(q,bt,au,exportTh,exportSf);setTimeout(function(){URL.revokeObjectURL(a.href)},1000)},1)};
- document.getElementById("qsh").onclick=function(){var exportTh=th,exportSf=sf;function done(){archiveQuote(q,bt,au,exportTh,exportSf);award("share")}cardPNG(svg(),function(b){if(!b){ptToast("이미지를 만들지 못했어요.\n다시 시도해 주세요.","error");return}var f=new File([b],fn,{type:"image/png"}),t="“"+q+"” — 『"+bt+"』";
+ document.getElementById("qsh").onclick=function(){var exportTh=th,exportSf=sf;function done(){archiveQuote(q,bt,au,exportTh,exportSf)}cardPNG(svg(),function(b){if(!b){ptToast("이미지를 만들지 못했어요.\n다시 시도해 주세요.","error");return}var f=new File([b],fn,{type:"image/png"}),t="“"+q+"” — 『"+bt+"』";
   if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:bt,text:t}).then(done,shareFailed);
   else if(navigator.share)navigator.share({title:bt,text:t}).then(done,shareFailed);
   else copySharedText(t).then(done,shareFailed)},1)};
@@ -4728,8 +4729,8 @@ function bookShare(bt,au,col){
  var x=pop('<h3>책 공유하기</h3><div class="bshc"><span class="bshv" style="background:'+col+'"><b>'+esc(bt)+'</b></span><span class="bsht"><small>똑독에서 함께 읽어요.</small><b>'+esc(bt)+'</b><em>'+esc(au)+'</em><i>지금 '+cnt+'명이 같이 읽는 중</i></span></div>'
   +'<div class="bsho"><button id="bsl">'+ic("link")+'<span>링크 복사</span></button><button id="bsa">'+ic("bksh")+'<span>다른 앱으로 공유</span></button></div><p class="bshm" id="bsm" role="status"></p><button class="btn ghost" id="bsx" style="width:100%;margin-top:6px">닫기</button>');
  var m=document.getElementById("bsm"),t="『"+bt+"』 "+au+" — 똑독에서 같이 읽어요\n"+url;
- document.getElementById("bsl").onclick=function(){copySharedText(url).then(function(){m.textContent="책 링크를 복사했어요.";award("share")},function(){m.textContent="링크를 복사하지 못했어요.\n다시 시도해 주세요."})};
- document.getElementById("bsa").onclick=function(){if(navigator.share)navigator.share({title:bt,text:t,url:url}).then(function(){award("share")},shareFailed);else copySharedText(t).then(function(){m.textContent="책 링크를 복사했어요.";award("share")},function(){m.textContent="링크를 복사하지 못했어요.\n다시 시도해 주세요."})};
+ document.getElementById("bsl").onclick=function(){copySharedText(url).then(function(){m.textContent="책 링크를 복사했어요."},function(){m.textContent="링크를 복사하지 못했어요.\n다시 시도해 주세요."})};
+ document.getElementById("bsa").onclick=function(){if(navigator.share)navigator.share({title:bt,text:t,url:url}).catch(shareFailed);else copySharedText(t).then(function(){m.textContent="책 링크를 복사했어요."},function(){m.textContent="링크를 복사하지 못했어요.\n다시 시도해 주세요."})};
  document.getElementById("bsx").onclick=x}
 function mIdx(n){for(var i=0;i<M.length;i++)if(M[i][0]===n)return i;return -1}
 function matePop(bt){
@@ -4758,12 +4759,12 @@ function invitePop(bt){
 function doneBk(k){var b=LB[k];if(!b)return;bonusDone(k);if(!RDB.some(function(r){return r[0]===b[0]}))RDB.push([b[0],b[1],BD[k]?BD[k].length:0,ymd()]);
  var x=pop('<div class="dnb"><span class="dnc" style="background:'+b[2]+'"><b>'+esc(b[0])+'</b></span><h3>『'+esc(b[0])+'』'+((b[0].charCodeAt(b[0].length-1)-44032)%28?'을':'를')+' 다 읽었어요.</h3><dl class="dnd"><div><dt>처음 읽기 시작한 날</dt><dd>'+(SDT[k]||ymd())+'</dd></div><div><dt>완독한 날</dt><dd>'+ymd()+'</dd></div></dl><p class="dnm">읽은 느낌을 커뮤니티에 가볍게 남겨 볼까요.</p></div><div class="dbt"><button class="btn ghost" id="dnh">홈으로 가기</button><button class="btn" id="dnc">커뮤니티</button></div>');
  document.getElementById("dnh").onclick=function(){x();home()};document.getElementById("dnc").onclick=function(){x();community()}}
-/* ===== 포인트 규칙 설정 (여기 숫자만 바꾸면 조건·보상이 바뀌어요) ===== */
+/* 포인트 보상은 supabase/sync.sql과 함께 갱신해요. */
 var PCFG={
  DAILY_CAP:300,
- ACT:{da:{p:50,books:2,minPages:2},talk:{p:50},jeong:{p:100,minGoal:10},gift:{p:50},cmt:{p:20},share:{p:20},att:{p:10},done:{p:200},streak:{p:100,days:3}}
+ ACT:{first:{p:20},jeong:{p:50},streak:{p:60,days:3},done:{p:100}}
 };
-var MK=["da","talk","streak","share","done","jeong","att","cmt"];
+var MK=["first","jeong","streak","done"];
 var PS=null,DONEPAID={},STRK={paidEnd:""},RDAYS={};
 function dstr(d){var z=function(n){return(n<10?"0":"")+n};return d.getFullYear()+"."+z(d.getMonth()+1)+"."+z(d.getDate())}
 function dparse(t){var a=t.split(".");return new Date(+a[0],+a[1]-1,+a[2])}
@@ -4791,17 +4792,16 @@ function pointHistory(){
 function award(k,quiet){if(!AUTH_SESSION.signedIn)return 0;var s=psDay(),c=PCFG.ACT[k];if(!c||(k in s.got))return 0;
  if(SB_SESSION&&AUTH_SESSION.provider==='supabase')return sbQueuePoint(k,quiet);
  var give=Math.max(0,Math.min(c.p,PCFG.DAILY_CAP-s.act));s.got[k]=give;s.act+=give;PT+=give;msSync();
- var mi=MK.indexOf(k),nm=mi>=0?MS[mi][0]:"포인트";recordPoints(give,nm+" 미션");
+ var nm=MS[MK.indexOf(k)][0];recordPoints(give,nm);
  if(quiet){}else if(give<c.p)ptToast("오늘 받을 수 있는 포인트를 다 채워서 "+give+"P만 받았어요.","warning");else ptToast(nm+" 미션 달성 · +"+give+"P","success");
  if(typeof hpRef==="function")hpRef();return give}
 function bonusDone(bk){if(!AUTH_SESSION.signedIn)return 0;if(bk==null||DONEPAID[bk]||("done" in psDay().got))return 0;if(SB_SESSION&&AUTH_SESSION.provider==='supabase')return award('done');DONEPAID[bk]=1;return award("done")}
-function readToday(){if(!AUTH_SESSION.signedIn)return;var s=psDay(),t=s.d;RDAYS[t]=1;
+function readToday(firstPage){if(!AUTH_SESSION.signedIn)return;var t=psDay().d;RDAYS[t]=1;
+ award("first");
+ if(SB_SESSION&&AUTH_SESSION.provider==='supabase'){if(firstPage)award("streak");return}
  var n=0,d=t;while(RDAYS[d]){n++;d=dshift(d,-1)}
  var N=PCFG.ACT.streak.days,start=dshift(t,-(N-1));
- if(n>=N&&(!STRK.paidEnd||STRK.paidEnd<start)){STRK.paidEnd=t;award("streak")}
- var books={};Object.keys(RDY.p||{}).forEach(function(x){var b=x.split("-")[0];books[b]=(books[b]||0)+1});
- if(Object.keys(books).filter(function(b){return books[b]>=PCFG.ACT.da.minPages}).length>=PCFG.ACT.da.books)award("da")}
-(function(){var t=todayStr();RDAYS[dshift(t,-1)]=1;RDAYS[dshift(t,-2)]=1})();
+ if(n>=N&&(!STRK.paidEnd||STRK.paidEnd<start)){STRK.paidEnd=t;award("streak")}}
 function hpHead(){var s=psDay(),c=PCFG.DAILY_CAP,pc=Math.round(s.act*100/c);msSync();
  return'<div class="hph"><span class="hpt">보유 <b class="hpp">'+PT+'P</b></span><span class="hpd">오늘 <b>'+s.act+'P</b> / '+c+'P</span></div><div class="hpg2" role="progressbar" aria-label="오늘의 활동 포인트" aria-valuenow="'+s.act+'" aria-valuemin="0" aria-valuemax="'+c+'"><i style="width:'+pc+'%"></i></div>'
  +'<ul class="hpr"><li><span>일일 활동 포인트</span><b>'+s.act+'P / '+c+'P</b></li></ul>'}
@@ -5097,7 +5097,7 @@ BS=["clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)","clip-path:polygon(
 I.clock="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2";I.stack="M4 8l8-4 8 4-8 4zM4 12l8 4 8-4M4 16l8 4 8-4";I.notes="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4";I.cal="M5 6h14v14H5zM5 10h14M9 4v4M15 4v4M9 15l2 2 4-4";I.gift="M4 11h16v9H4zM3 8h18v3H3zM12 8v12M12 8c-3 0-4-3-2-3.5 2-.5 2 3.5 2 3.5zM12 8c3 0 4-3 2-3.5-2-.5-2 3.5-2 3.5z";
 I.talk="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-4 3.5V16H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01";
 I.grid="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z";I.memo="M5 4h14v11l-5 5H5zM14 20v-5h5";I.theme="M5 5h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z";I.eraser="M4 16l9-9 6 6-6 6H8zM9 11l6 6M12 19h8";I.trash="M5 7h14M10 4h4M7 7l1 13h8l1-13";
-var MSD=["하루에 책 2권을 각각 2쪽 이상 읽으면 달성돼요.\n책을 펼치기만 해서는 달성되지 않아요.","커뮤니티 글에 댓글을 남기면 달성돼요.\n하루 한 번만 지급돼요.","3일 연속으로 책을 읽으면 달성돼요.\n하루 한 번만 지급돼요.","문장 카드나 책을 공유하면 달성돼요.\n하루 한 번만 지급돼요.","책 한 권을 끝까지 읽으면 달성돼요.\n같은 책은 한 번만, 하루 한 번만 지급돼요.","오늘 설정한 목표 쪽수에 도달하면 달성돼요.\n목표가 10쪽보다 적으면 10쪽을 읽어야 해요.","오늘 앱에 들어오면 달성돼요.","책 속 문장에 코멘트를 남기면 달성돼요.\n하루 한 번만 지급돼요."],MS=[["다독","book",50,0],["토론 참여","chat",50,0],["지속 독서","clock",100,0],["공유","talk",20,0],["완독","stack",200,0],["정독","notes",100,0],["출석","cal",10,0],["코멘트","cmt",20,0]];
+var MSD=["오늘 첫 쪽을 읽으면 받아요.","설정한 하루 독서 목표를 채우면 받아요.","3일 연속 책을 읽으면 받아요.\n다음 보상은 새로 3일을 채우면 받을 수 있어요.","한 권을 끝까지 읽으면 받아요.\n책마다 한 번, 하루 한 권까지 받을 수 있어요."],MS=[["첫 쪽 읽기","book",20,0],["오늘의 독서 목표","notes",50,0],["3일 연속 읽기","clock",60,0],["완독","stack",100,0]];
 function pc(c,i){var t=ITM[c][i];return c==="TH"?t[4]:t[2]}
 function pv(c,i,col){var t=ITM[c][i];
  if(c==="PN")return'<div class="pvn ps'+t[1]+'" style="background:'+col+'"></div>';
@@ -5880,7 +5880,7 @@ function home(){
   window.addEventListener("pointerup",function(){if(!dn)return;dn=false;if(hs.isConnected){var i=Math.round(hs.scrollLeft/hsw());hs.style.scrollSnapType="";hs.scrollTo({left:i*hsw(),behavior:"smooth"})}setTimeout(function(){HSM=false},0)})}
  document.getElementById("hpx").onclick=hMis;document.getElementById("hpx").onkeydown=function(e){if(e.key==="Enter")hMis()};
  var hpo=document.getElementById("hpo");hpo.onclick=function(){OPENP=0;community()};app.querySelectorAll(".hcc").forEach(function(c){c.onclick=function(){OPENP=+c.dataset.id;community()}});
- window.hpRef=function(){var h=document.getElementById("hpx");if(!h||!h.isConnected)return;var sy=document.querySelector(".sc")?document.querySelector(".sc").scrollTop:0;home();var sc2=document.querySelector(".sc");if(sc2)sc2.scrollTop=sy};if(!NEW_ACCOUNT||todayStr()!==SIGNUP_DAY)award("att",1);
+ window.hpRef=function(){var h=document.getElementById("hpx");if(!h||!h.isConnected)return;var sy=document.querySelector(".sc")?document.querySelector(".sc").scrollTop:0;home();var sc2=document.querySelector(".sc");if(sc2)sc2.scrollTop=sy};
  var tip=document.createElement("div");tip.className="mtp";tip.setAttribute("role","tooltip");app.appendChild(tip);
  function tshow(el){var i=+el.dataset.i,a=app.getBoundingClientRect(),r=el.getBoundingClientRect();tip.innerHTML='<b>'+MS[i][0]+' 포인트 · +'+MS[i][2]+'P</b>'+MSD[i];tip.classList.add("on");tip.dataset.i=i;
   var w=tip.offsetWidth,cx=r.left-a.left+r.width/2,l=Math.min(Math.max(8,cx-w/2),a.width-w-8);tip.style.left=l+"px";tip.style.top=(r.top-a.top-tip.offsetHeight-10)+"px";tip.style.setProperty("--ax",(cx-l)+"px")}
@@ -5971,7 +5971,7 @@ function community(){
   function rd(){dp.innerHTML=post(p,true)+'<h3 class="cmh">댓글 '+cmCommentCount(p)+'</h3>'+(cmCommentCount(p)?p.c.map(function(c,ci){var n=c[3]?ME:c[0];return'<div class="cmr">'+(c[3]?'<span class="pav2 s" style="'+avBg(n)+'">'+avTx(n)+'</span>':'<button class="pav2 s" data-u="'+esc(n)+'" aria-label="'+esc(n)+' 프로필 보기" style="background:'+colOf(n)+'">'+esc(n).charAt(0)+'</button>')+'<div><div class="cmn"><b>'+esc(n)+(c[4]?'<em class="edt"> · 수정됨</em>':'')+'</b>'+(AUTH_SESSION.signedIn&&c[3]?'<span class="cmx"><button data-ce="'+ci+'">수정</button><button data-cd="'+ci+'">삭제</button></span>':'')+'</div><p>'+esc(c[1])+'</p></div></div>'}).join(""):'<div class="emp">첫 댓글을 남겨 보세요.</div>')}
   ref=rd;CUR=p;rd();
   dp.onclick=pclk;
-  function submitComment(e){if(e)e.preventDefault();var v=ci.value.trim();if(!v)return;if(!requireLogin('댓글을 남기려면'))return;p.c.push([ME,v,0,1]);ci.value="";rd();award("talk");document.querySelector(".sc").scrollTop=1e6}
+  function submitComment(e){if(e)e.preventDefault();var v=ci.value.trim();if(!v)return;if(!requireLogin('댓글을 남기려면'))return;p.c.push([ME,v,0,1]);ci.value="";rd();document.querySelector(".sc").scrollTop=1e6}
   document.getElementById("cy").onclick=submitComment;bar.onsubmit=submitComment;ci.onkeydown=function(e){if(e.key==="Enter"&&!e.isComposing)submitComment(e)};
   document.getElementById("d0").onclick=community;
   var dm=document.getElementById("dmn");if(dm)dm.onclick=function(){menu(id,true)};
@@ -6183,7 +6183,7 @@ function pH(pi){return PAGES[pi].map(function(p,pj){return'<p class="pp'+(isHd(p
  function hSub(a,s,e){var o=[];a.forEach(function(r){if(r[1]<=s||r[0]>=e)o.push(r);else{if(r[0]<s)o.push([r[0],s]);if(r[1]>e)o.push([e,r[1]])}});return o}
  function hOff(el,node,off){var q=document.createRange();q.setStart(el,0);q.setEnd(node,off);return q.toString().length}
  function rt(){nmx();lf.innerHTML=pH(cur);gck();sbCheckpoint()}
- function gck(){if(BK>=0&&!BD[BK])return;var t=todayStr();if(RDY.d!==t)RDY={d:t,p:{},ok:0};RDY.p[BK+"-"+pg]=1;readToday();if(Object.keys(RDY.p).length>=Math.max(GOAL||0,PCFG.ACT.jeong.minGoal))award("jeong");if(GOAL&&!RDY.ok&&Object.keys(RDY.p).length>=GOAL){RDY.ok=1;ptToast("오늘의 목표 "+GOAL+"쪽을 달성했어요.","success",3200)}}
+ function gck(){if(BK>=0&&!BD[BK])return;var t=todayStr();if(RDY.d!==t)RDY={d:t,p:{},ok:0};var firstPage=!Object.keys(RDY.p).length;RDY.p[BK+"-"+pg]=1;readToday(firstPage);if(Object.keys(RDY.p).length>=(GOAL||10))award("jeong");if(GOAL&&!RDY.ok&&Object.keys(RDY.p).length>=GOAL){RDY.ok=1;ptToast("오늘의 목표 "+GOAL+"쪽을 달성했어요.","success",3200)}}
  function pr(){var pc=function(v){return v*100/TOT};document.getElementById("pg").innerHTML='<div class="pr"><span>'+pg+'p</span><div class="tk"><i style="width:'+pc(pg)+'%"></i><b class="th" style="left:'+pc(pg)+'%" role="slider" aria-label="진행도" aria-valuemin="1" aria-valuemax="'+TOT+'" aria-valuenow="'+pg+'"></b>'+BM.map(function(b){return'<button class="rb" data-p="'+b+'" style="left:'+pc(b)+'%" aria-label="'+b+'쪽 책갈피"></button>'}).join("")+MP.map(function(m){return'<em class="md" style="left:'+pc(mpg(m))+'%;background:'+m[2]+'" aria-label="'+m[0]+' '+mpg(m)+'쪽">'+m[0].charAt(0)+'</em>'}).join("")+'</div><span>'+TOT+'p</span></div><p class="pc">'+Math.round(pc(pg))+'% · '+MP.map(function(m){return m[0]+" "+mpg(m)+"p"}).join(" · ")+'</p>'}
   function fl(n,after){if(!busy&&n===PGN.length&&cur===PGN.length-1&&BK>=0&&BD[BK]){doneBk(BK);return}if(busy||n<0||n>=PGN.length||n===cur)return;busy=true;eid=null;var d=n>cur?1:-1;pg=PGN[n];
    function fin(){cur=n;lf.style.transition="none";lf.style.transform="none";lf.classList.remove("flip");rt();un.innerHTML="";busy=false;pr();if(after)after()}
@@ -6324,7 +6324,7 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
    else if(b.id==='reader-spoiler'){S.s=S.s===0?1:0;b.setAttribute('aria-checked',S.s===0);rt()}
    else if(b.dataset.k){S[b.dataset.k]=+b.dataset.i;ap();rt();b.parentElement.querySelectorAll('button').forEach(function(option){option.setAttribute('aria-pressed',option===b)})}
   else if(b.classList.contains("hrt"))b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true");
-  else if(b.id==="sv"){var v=document.getElementById("ta").value.trim();if(v){award("cmt");my[cid]={t:v,sp:csp};CMTS.unshift({b:BT,t:v,d:todayStr(),tm:hm(),ts:Date.now()});rt()}sc()}
+  else if(b.id==="sv"){var v=document.getElementById("ta").value.trim();if(v){my[cid]={t:v,sp:csp};CMTS.unshift({b:BT,t:v,d:todayStr(),tm:hm(),ts:Date.now()});rt()}sc()}
  });
  function wsr(){var w=document.getElementById("wi");if(!w)return;var v=w.value.trim(),r=document.getElementById("wr");
   if(!v){r.innerHTML='<p class="dmt">모르는 단어를 검색해 보세요.</p>';return}
@@ -6528,7 +6528,7 @@ function snsConsent(provider,onContinue){
  next.onclick=function(){update();if(next.disabled)return;dialog.close();dialog.remove();(onContinue||home)()};
 }
 
-var NEW_ACCOUNT=false,SIGNUP_DAY="",LOGIN_STATE=null,TEST_ACCOUNT_PENDING=false;
+var NEW_ACCOUNT=false,LOGIN_STATE=null,TEST_ACCOUNT_PENDING=false;
 /* 실제 메일·SNS 연결 없이 가입 순서를 확인하는 시제품이에요. 입력한 계정 정보는 저장하지 않아요. */
 function signupAccount(){
  restoreLoginState();app.onclick=null;app.className='app signup-account';window.scrollTo(0,0);
@@ -6564,7 +6564,7 @@ function signupAccount(){
 }
 function beginSignup(showInfo){
  if(!NEW_ACCOUNT)LOGIN_STATE=JSON.stringify({ME,MEP,AGE,GOAL,ans,step,SKT,RKEY,PICKED,FR,FRIEND_REQ,REQ,INV,ARCH,PT,PS,DONEPAID,STRK,RDAYS,WK,RDY,RLOG,RDB,SHB,OWN,CS,OP,MY,SLOT,HB,AP,THI,MYT,MYX,OPN,DEF,BK,ST,SDT,DNB,BMT,MP,und,my,BM,MMO,cur,pg,PAGES,PGN,TOT,BT,S,CMTS,CH,NTF,LKD,VT,PO,BGO,SHR:typeof SHR==="undefined"?null:SHR});
- ARCH={quotes:[],points:[]};NEW_ACCOUNT=true;SIGNUP_DAY=todayStr();SIGNUP_AGE_CONFIRMED=false;ME="";MEP="";AGE=null;GOAL=null;ans=[null,null,null,null];step=0;SKT=0;RKEY="";PICKED=0;
+ ARCH={quotes:[],points:[]};NEW_ACCOUNT=true;SIGNUP_AGE_CONFIRMED=false;ME="";MEP="";AGE=null;GOAL=null;ans=[null,null,null,null];step=0;SKT=0;RKEY="";PICKED=0;
  FR={};FRIEND_REQ={};REQ=[];INV={};BMT={};MP=[];NTF=[];
  PT=0;PS={d:todayStr(),act:0,got:{}};DONEPAID={};STRK={paidEnd:""};RDAYS={};WK=[0,0,0,0,0,0,0];RDY={d:todayStr(),p:{}};RLOG={};
  RDB=[];SHB=[];window.SHR=[[],[],[]];OPN=[];ST={};SDT={};DNB={};BGO={};HB={};
@@ -7623,7 +7623,7 @@ async function cmDetail(id,back){
  async function draw(){try{var data=await cmCall('detail',{id:id});if(!host.isConnected)return;var p=data.post;
  host.innerHTML=cmPost(p,true)+'<h3 class="cmh">댓글 '+data.comments.length+'</h3><div class="cm-live-comments">'+data.comments.map(function(c){return '<article class="cmr"><div><div class="cmn"><b>'+esc(c.nickname)+'</b><small>'+cmDate(c.created_at)+'</small></div><p>'+esc(c.body)+'</p><div class="cm-comment-actions">'+(c.mine?'<button data-comment-delete="'+c.id+'">삭제</button>':'<button data-comment-report="'+c.id+'">신고</button><button data-comment-block="'+c.author_id+'">사용자 차단</button>')+'</div></div></article>'}).join('')+'</div><form class="cm-new-comment"><label for="cm-comment-body">댓글</label><textarea id="cm-comment-body" maxlength="1000" rows="3" placeholder="생각을 나눠 주세요."></textarea><p class="cm-status" id="cm-comment-error" role="status"></p><button class="btn" type="submit">등록</button></form>';
  cmBind(host,draw,[p],back);host.querySelectorAll('[data-comment-delete]').forEach(function(b){b.onclick=function(e){e.stopPropagation();cmDelete('comment',b.dataset.commentDelete,draw)}});host.querySelectorAll('[data-comment-report]').forEach(function(b){b.onclick=function(e){e.stopPropagation();cmReport('comment',b.dataset.commentReport)}});host.querySelectorAll('[data-comment-block]').forEach(function(b){b.onclick=function(e){e.stopPropagation();cmBlock(b.dataset.commentBlock,community)}});
- host.querySelector('form').onsubmit=async function(e){e.preventDefault();var text=host.querySelector('textarea').value.trim(),button=this.querySelector('button');if(!text)return;button.disabled=true;if(!await cmReady()){if(button.isConnected)button.disabled=false;return}try{await cmCall('create_comment',{post_id:id,body:text});award('talk');await draw()}catch(err){var error=host.querySelector('#cm-comment-error');if(error)error.textContent=cmError(err)}finally{if(button.isConnected)button.disabled=false}};
+ host.querySelector('form').onsubmit=async function(e){e.preventDefault();var text=host.querySelector('textarea').value.trim(),button=this.querySelector('button');if(!text)return;button.disabled=true;if(!await cmReady()){if(button.isConnected)button.disabled=false;return}try{await cmCall('create_comment',{post_id:id,body:text});await draw()}catch(err){var error=host.querySelector('#cm-comment-error');if(error)error.textContent=cmError(err)}finally{if(button.isConnected)button.disabled=false}};
  }catch(e){if(host.isConnected)host.innerHTML='<p class="cm-status" role="alert">'+esc(cmError(e))+'</p>'}}
  await draw();
 }

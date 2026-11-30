@@ -145,13 +145,13 @@ end $$;
 create or replace function public.ddok_claim_point(p_mission text,p_day text,p_book integer default null)
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare u uuid:=auth.uid(); d date:=(now() at time zone 'Asia/Seoul')::date;
- reward integer; earned integer; granted integer; title text; event text; goal integer; snapshot jsonb;
+ reward integer; earned integer; granted integer; title text; event text; goal integer; pages_read integer; snapshot jsonb;
 begin
  if u is null then raise exception 'login_required' using errcode='42501'; end if;
  if p_day is distinct from to_char(d,'YYYY.MM.DD') then raise exception 'reward_expired' using errcode='22023'; end if;
  select x.p,x.n into reward,title from (values
-  ('da',50,'다독'),('talk',50,'토론 참여'),('jeong',100,'정독'),
-  ('cmt',20,'코멘트'),('share',20,'공유'),('att',10,'출석'),('done',200,'완독'),('streak',100,'지속 독서')
+  ('first',20,'첫 쪽 읽기'),('jeong',50,'오늘의 독서 목표'),
+  ('streak',60,'3일 연속 읽기'),('done',100,'완독')
  ) x(k,p,n) where x.k=p_mission;
  if reward is null then raise exception 'invalid_mission' using errcode='22023'; end if;
  insert into public.ddok_wallets(user_id) values(u) on conflict do nothing;
@@ -160,16 +160,19 @@ begin
  if exists(select 1 from public.ddok_point_events where user_id=u and event_key=event) then
   return public.ddok_private_wallet(u)||jsonb_build_object('granted',0,'duplicate',true);
  end if;
- select state into snapshot from public.ddok_states where user_id=u;
- select daily_goal into goal from public.member_settings where id=u;
- if p_mission='jeong' and (select count(*) from public.ddok_private_pages(u))<greatest(coalesce(goal,10),10) then
-  raise exception 'mission_not_ready' using errcode='22023';
- elsif p_mission='da' and (select count(*) from (select book_id from public.ddok_private_pages(u) group by book_id having count(*)>=2) b)<2 then
-  raise exception 'mission_not_ready' using errcode='22023';
+ if p_mission in ('first','jeong') then
+  select count(distinct (book_id,page_no)) into pages_read from public.ddok_private_pages(u);
+  goal:=1;
+  if p_mission='jeong' then
+   select daily_goal into goal from public.member_settings where id=u;
+   goal:=greatest(coalesce(goal,10),1);
+  end if;
+  if pages_read<goal then raise exception 'mission_not_ready' using errcode='22023';end if;
  elsif p_mission='streak' and ((select count(*) from public.ddok_read_days where user_id=u and day between d-2 and d)<3
   or exists(select 1 from public.ddok_point_events where user_id=u and mission='streak' and day>d-3)) then
   raise exception 'mission_not_ready' using errcode='22023';
  elsif p_mission='done' then
+  select state into snapshot from public.ddok_states where user_id=u;
   if p_book is null or not exists(select 1 from public.ddok_books b where b.id=p_book
    and case when snapshot#>>array['reading','ST',p_book::text,'pg'] ~ '^[0-9]{1,5}$' then (snapshot#>>array['reading','ST',p_book::text,'pg'])::integer else 0 end>=b.pages) then
    raise exception 'mission_not_ready' using errcode='22023';
@@ -178,11 +181,11 @@ begin
    return public.ddok_private_wallet(u)||jsonb_build_object('granted',0,'duplicate',true);
   end if;
  end if;
- -- 공유·토론·코멘트는 현재 앱의 활동 신호를 받아요. 공개 커뮤니티 서버 연결 뒤 원본 기록 검증을 추가해요.
+ -- 전환일에는 이전 규칙으로 적립된 내역도 하루 한도에 포함해요.
  select coalesce(sum(greatest(amount,0)),0) into earned from public.ddok_point_events where user_id=u and day=d;
  granted:=greatest(0,least(reward,300-earned));
  insert into public.ddok_point_events(user_id,event_key,amount,label,day,mission,book_id)
- values(u,event,granted,title||' 미션',d,p_mission,case when p_mission='done' then p_book end);
+ values(u,event,granted,title,d,p_mission,case when p_mission='done' then p_book end);
  update public.ddok_wallets set balance=balance+granted where user_id=u;
  return public.ddok_private_wallet(u)||jsonb_build_object('granted',granted,'duplicate',false);
 end $$;
