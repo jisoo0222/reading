@@ -4035,15 +4035,12 @@ dialog.app-loading-screen::backdrop{background:#F5F7F4}
 /* Service copy preserves the explicit boundary between complete sentences. */
 #app :is(.type-analysis p,.ax p,.account-status,.account-help,.consent-detail p,.ntx b,.mtp),#app #dlg>h3,#app #dlg .sm,#hn,#ptt{white-space:pre-line}
 #app:has(>#dlg.point-missions)>#ov2{z-index:60}
-#app>#dlg.point-missions{z-index:61;width:min(calc(100% - 28px),400px);max-height:min(88%,680px);display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:0;border:0;overflow:hidden;box-shadow:0 18px 48px #17241C26}
+#app>#dlg.point-missions{z-index:61;width:min(calc(100% - 28px),400px);max-height:calc(100% - 24px);padding:0;border:0;overflow-y:auto;overscroll-behavior-y:contain;box-shadow:0 18px 48px #17241C26}
 .point-missions-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px 2px 20px}
 .point-missions-head h3{margin:0;font-size:20px;font-weight:750;line-height:1.4}
 .point-missions-close{display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:10px;background:transparent;color:var(--sub);cursor:pointer}
 .point-missions-close .ic{width:20px;height:20px}
-.point-missions-scroll{min-height:0;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:thin;scrollbar-color:var(--bd) transparent;padding:4px 20px 10px}
-#app.app .point-missions-scroll:focus-visible{outline-offset:-3px}
-.point-missions-scroll::-webkit-scrollbar{display:block;width:5px}
-.point-missions-scroll::-webkit-scrollbar-thumb{border-radius:999px;background:var(--bd)}
+.point-missions-body{padding:4px 20px 10px}
 .mission-wallet{position:relative;padding:18px 18px 16px;overflow:hidden;border-radius:15px;background:var(--pri);color:var(--onpri)}
 .mission-wallet>span,.mission-wallet-tally{font-size:14px;line-height:1.4;color:#DAEAE1}
 .mission-wallet>strong{display:block;margin-top:3px;font-size:38px;line-height:1.12;letter-spacing:-.04em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
@@ -5840,7 +5837,7 @@ function hMis(){
    '<p class="point-mission-copy">'+esc(MSD[row.index])+'</p></div></li>';
  }).join('');
  var close=pop('<header class="point-missions-head"><h3 id="point-missions-title">오늘의 포인트</h3><button class="point-missions-close" id="hmx" type="button" aria-label="닫기">'+ic('close')+'</button></header>'+
-  '<div class="point-missions-scroll" tabindex="0" role="region" aria-label="보유 포인트와 미션"><section class="mission-wallet">'+
+  '<div class="point-missions-body"><section class="mission-wallet">'+
   '<span>보유 포인트</span><strong>'+Number(PT).toLocaleString('ko-KR')+'<small>P</small></strong>'+
   '<div class="mission-wallet-tally"><span>오늘 적립</span><strong>'+day.act+'P</strong></div></section>'+
   '<section aria-labelledby="point-missions-list-title"><div class="point-missions-list-head"><h4 id="point-missions-list-title">오늘의 미션</h4><span>'+MS.length+'개 중 '+completed+'개 완료</span></div>'+
