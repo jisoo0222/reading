@@ -3471,6 +3471,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.app.rd #sheet button:focus-visible{outline-color:var(--reader-accent)!important}
 #app.rd #sheet .cl{min-height:56px;background:var(--reader-surface)!important;color:var(--reader-accent)!important;border:1px solid var(--reader-accent)!important;border-radius:12px!important;font-size:16px}
 #app.rd #sheet :is(input,textarea){border:1px solid var(--reader-line);border-radius:10px;background:var(--reader-canvas);color:var(--reader-ink)}
+/* 밤 모드의 공통 팝업에도 독서 화면 색을 적용해요. */
+#app.rd.night :is(#dlg,#sheet){
+ --bg:var(--reader-canvas);--card:var(--reader-surface);--ink:var(--reader-ink);
+ --sub:var(--reader-muted);--tx2:var(--sub);--tx3:var(--sub);
+ --pri:var(--reader-accent);--strong:var(--pri);--sec:var(--pri);--onpri:var(--bg);
+ --soft:var(--reader-soft);--lav:var(--soft);--line:var(--reader-line);--bd:var(--line);
+ color-scheme:dark;
+}
+#app.rd.night #dlg{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+#app.rd.night #dlg h3{color:var(--ink)}
+#app.rd.night #dlg>h3{border-color:var(--line)}
+#app.rd.night :is(#dlg,#sheet) :is(button,a,input,select,textarea,[tabindex]):focus-visible{outline-color:var(--reader-accent)}
 #app.rd #selb{width:max-content;max-width:calc(100% - 16px);flex-wrap:wrap;justify-content:center;background:#174D37;border:1px solid #174D37;border-radius:12px;padding:4px;gap:0}
 #app.rd #selb button{min-height:48px;gap:6px;padding:10px 12px;color:#FFFFFF;font-size:14px;border-radius:8px}
 #app.rd #selb .ic{width:18px;height:18px}
