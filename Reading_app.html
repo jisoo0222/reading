@@ -3145,8 +3145,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #dlg .profile-settings-identity{margin:0 0 16px;gap:12px}
 #dlg .profile-settings-identity .av3{display:grid;place-items:center;flex:none;width:56px;height:56px;background:var(--soft);color:var(--pri);font-size:20px}
 #dlg .profile-settings-identity .av3 .ic{width:24px;height:24px}
-#dlg .profile-settings-identity label{flex:1;min-width:0;color:var(--ink);font-weight:600}
-#dlg .profile-settings-identity #mnm{min-height:48px;margin-top:4px;background:var(--card)}
+#dlg .profile-settings-identity #mnm{flex:1;min-width:0;min-height:48px;margin:0;background:var(--card)}
 .profile-settings-options{padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
 .profile-settings-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:56px;padding:8px 0;word-break:keep-all}
 .profile-settings-row+.profile-settings-row{border-top:1px solid var(--line)}
@@ -5122,7 +5121,7 @@ function meEdit(){
    d.classList.add('profile-settings-dialog');
    d.innerHTML='<header class="profile-settings-head"><h3 id="dt">프로필 설정</h3><button class="profile-settings-close" id="mcx" type="button" aria-label="닫기">'+ic('close')+'</button></header>'
    +'<div class="profile-settings-body"><div class="mep profile-settings-identity"><button type="button" class="av3" id="mav" aria-label="프로필 사진 바꾸기">'+(v.p?'':v.n?esc(v.n.charAt(0)):ic('person'))+'</button><input type="file" id="mfi" hidden accept="image/*,.heic,.heif,.jpg,.jpeg,.png,.gif,.webp">'
-   +'<label class="mel">닉네임<input id="mnm" maxlength="10" autocomplete="off" placeholder="'+DEFAULT_PROFILE_NAME+'"></label></div>'
+   +'<input id="mnm" aria-label="닉네임" maxlength="10" autocomplete="off" placeholder="'+DEFAULT_PROFILE_NAME+'"></div>'
    +'<div class="profile-settings-options"><div class="profile-settings-row profile-settings-goal"><label for="mgr">하루 독서 목표</label><div class="profile-goal-input"><input type="number" id="mgr" inputmode="numeric" min="1" max="300" step="1" value="'+(v.go||10)+'" aria-describedby="mgr-error" required><span>쪽</span></div><small class="profile-goal-error" id="mgr-error" role="status"></small></div>'
    +'<div class="profile-settings-row"><b>'+profileVisibility+'</b>'+switchControl('mpr',profileVisibility,v.discoverable)+'</div></div>'
    +(AUTH_SESSION.signedIn?'<section class="profile-account-actions" aria-labelledby="profile-account-title"><h4 id="profile-account-title">계정</h4><button id="profile-logout" type="button">로그아웃</button><button id="account-delete-open" type="button">회원 탈퇴</button></section>':'')
