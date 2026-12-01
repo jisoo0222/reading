@@ -3437,12 +3437,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.rd .reader-comment-popover{position:absolute;z-index:12;width:min(264px,calc(100% - 24px));border:1px solid var(--reader-line);border-radius:14px;background:var(--reader-surface);color:var(--reader-ink);box-shadow:0 6px 22px #17241C38}
 #app.rd .reader-comment-popover::before{content:"";position:absolute;top:-5px;left:var(--comment-arrow);width:9px;height:9px;border:solid var(--reader-line);border-width:1px 0 0 1px;background:var(--reader-surface);transform:translateX(-50%) rotate(45deg)}
 #app.rd .reader-comment-popover[data-side=above]::before{top:auto;bottom:-5px;transform:translateX(-50%) rotate(225deg)}
-#app.rd .reader-comment-popover-content{position:relative;max-height:var(--comment-max-height);overflow-y:auto;overscroll-behavior:contain;border-radius:inherit;padding:0 14px 10px}
-#app.rd .reader-comment-popover-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-right:-10px;font-size:14px;color:var(--reader-accent)}
+#app.rd .reader-comment-popover-content{position:relative;max-height:var(--comment-max-height);overflow-y:auto;overscroll-behavior:contain;border-radius:inherit;padding:14px 14px 8px}
 #app.rd .reader-comment-popover button{display:inline-grid;place-items:center;padding:0;border:0;background:transparent;color:var(--reader-accent);cursor:pointer}
+#app.rd .reader-comment-popover:focus-visible{outline-color:var(--reader-accent)}
 #app.rd .reader-comment-popover button:focus-visible{outline-color:var(--reader-accent);outline-offset:-3px}
 #app.rd .reader-comment-popover .ic{width:18px;height:18px}
-#app.rd .reader-comment-popover p{margin:0;font-size:14px;line-height:1.55;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+#app.rd .reader-comment-popover p{margin:0;font-size:14px;line-height:1.55;text-align:center;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
 #app.rd .reader-comment-popover .hrt{display:grid;width:var(--target-min);margin-inline:auto -10px}
 #app.rd .reader-comment-popover .hrt[aria-pressed=true] .ic{fill:var(--reader-accent)}
 #app.rd .fol{bottom:76px;color:var(--reader-muted);font:500 14px/1.5 Pretendard,sans-serif}
@@ -6232,8 +6232,8 @@ function reader(k){
  var tx=document.getElementById("tx"),lf=document.getElementById("lf"),un=document.getElementById("un"),sheet=document.getElementById("sheet"),ov=document.getElementById("ov"),hn=document.getElementById("hn"),np=document.getElementById("np");
  var scrollFirst=0,scrollEnd=0,scrollFrame=0;
  var commentPopover=document.createElement("div"),commentTrigger=null;
- commentPopover.id="reader-comment-popover";commentPopover.className="reader-comment-popover";commentPopover.hidden=true;
- commentPopover.setAttribute("role","dialog");commentPopover.setAttribute("aria-labelledby","reader-comment-title");
+ commentPopover.id="reader-comment-popover";commentPopover.className="reader-comment-popover";commentPopover.hidden=true;commentPopover.tabIndex=-1;
+ commentPopover.setAttribute("role","dialog");commentPopover.setAttribute("aria-label","친구 코멘트");commentPopover.setAttribute("aria-describedby","reader-comment-text");
  function so(h){closeFriendComment();sheet.innerHTML=h+'<button class="btn ghost cl">닫기</button>';sheet.classList.add("on");ov.classList.add("on")}
  function sc(){sheet.classList.remove("on");ov.classList.remove("on")}
  function ap(){app.classList.toggle("night",S.n===1);app.classList.toggle("sans",S.ff===1);app.style.setProperty("--fs",[14,16,19][S.f]+"px");app.classList.toggle("ulbg",!!UL.bg);
@@ -6379,15 +6379,14 @@ function pH(pi){return PAGES[pi].map(function(p,pj){return'<p class="pp'+(isHd(p
   if(commentTrigger===trigger){closeFriendComment(true);return}
   closeFriendComment();nmx();selHide();
   var hidden=S.s===0&&comment.sp;
-  commentPopover.innerHTML='<div class="reader-comment-popover-content"><div class="reader-comment-popover-head"><strong id="reader-comment-title">'+esc(comment.n)+'님</strong><button type="button" data-comment-dismiss aria-label="닫기">'+ic("close")+'</button></div><p>'+(hidden?'스포 방지 중이라 숨겨져 있어요.<br>설정에서 끌 수 있어요.':esc(comment.t))+'</p>'+(hidden?'':'<button class="hrt" type="button" aria-pressed="false" aria-label="공감">'+ic("heart")+'</button>')+'</div>';
+  commentPopover.innerHTML='<div class="reader-comment-popover-content"><p id="reader-comment-text">'+(hidden?'스포 방지 중이라 숨겨져 있어요.<br>설정에서 끌 수 있어요.':esc(comment.t))+'</p>'+(hidden?'':'<button class="hrt" type="button" aria-pressed="false" aria-label="공감">'+ic("heart")+'</button>')+'</div>';
   commentTrigger=trigger;trigger.setAttribute("aria-expanded","true");commentPopover.hidden=false;
   positionFriendComment();
-  if(!commentPopover.hidden)commentPopover.querySelector("[data-comment-dismiss]").focus({preventScroll:true});
+  if(!commentPopover.hidden)commentPopover.focus({preventScroll:true});
  }
  commentPopover.onclick=function(e){
-  var button=e.target.closest("button");if(!button)return;
-  if(button.hasAttribute("data-comment-dismiss"))closeFriendComment(true);
-  else button.setAttribute("aria-pressed",button.getAttribute("aria-pressed")!=="true");
+  var button=e.target.closest(".hrt");
+  if(button)button.setAttribute("aria-pressed",button.getAttribute("aria-pressed")!=="true");
  };
  function nmr(t){if(!CH.length)return t;var nms=CH.map(function(c){return c[0]}),re=new RegExp(nms.slice().sort(function(a,b){return b.length-a.length}).map(function(n){return n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}).join("|"),"g");return t.replace(re,function(m){var k=nms.indexOf(m);return'<span class="nm" tabindex="0" data-k="'+k+'" style="color:'+TXC[k%4]+'">'+m+'</span>'})}
  function dic(){so('<h3 class="dh">인물 사전</h3><div class="cdi"><p><b>나만 보는 인물 사전이에요.</b> 메이트와 공유되지 않아요.</p><ul><li>등장인물을 추가하면 본문에서 그 이름이 색으로 표시돼요.</li><li>이름에 손가락이나 마우스를 올리면 적어 둔 설명이 말풍선으로 떠요.</li><li>읽으면서 알게 된 관계나 특징을 언제든 고쳐 쓸 수 있어요.</li></ul></div>'+(CH.length?CH.map(function(c,k){return'<div class="who"><i style="background:'+AVC[k%4]+'">'+esc(c[0]).charAt(0)+'</i><span style="flex:1">'+esc(c[0])+'</span><button class="dl" data-ed="'+k+'" aria-label="'+esc(c[0])+' 수정">수정</button><button class="dl" data-del="'+k+'" aria-label="'+esc(c[0])+' 삭제">삭제</button></div><p class="sm">'+esc(c[1])+'</p>'}).join(""):'<p class="sm" style="color:var(--sub)">아직 추가한 인물이 없어요.</p>')+'<button class="btn" id="ca" style="width:100%;margin-top:10px">인물 추가</button>')}
