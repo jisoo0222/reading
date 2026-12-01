@@ -785,7 +785,6 @@ mark.hl{color:inherit;background:none;padding:0 1px;-webkit-box-decoration-break
 .ptc2{display:flex;align-items:center;gap:8px;width:100%;margin-top:12px;padding:10px 12px;background:var(--bg);border:0;border-radius:12px;font:inherit;color:var(--ink);text-align:left;cursor:pointer}.ptc2>small{font-size:14px;color:var(--sub);flex:none}.ptl{flex:1;min-width:0;display:flex;align-items:center;gap:8px}.ptl b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ptc2 .ptk{font-style:normal;padding:3px 7px;font-size:14px;border-radius:7px}.ptc2>.ic{width:16px;height:16px;color:var(--sub);flex:none}
 .pfb .fs{margin-top:16px}.pfl{padding:10px 14px}.pfc span{width:44px;height:44px;font-size:16px}.pfb #pst .box{padding:10px 12px}
 .ptl{flex-direction:column;align-items:flex-start;gap:4px}.ptl>small{font-size:14px;color:var(--sub)}.ptr{display:flex;align-items:center;gap:8px;max-width:100%}.ptr b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tsk{background:none;border:0;font:inherit;font-size:14px;color:var(--sub);text-decoration:underline;cursor:pointer;margin-top:10px;padding:4px}
 .tre{display:block;width:100%;margin-top:10px}
 .opt>span:first-child{padding-right:12px}
 .tis span{display:block;white-space:nowrap}
@@ -851,7 +850,6 @@ mark.hl{color:inherit;background:none;padding:0 1px;-webkit-box-decoration-break
 .rbk{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1.5px solid var(--line)}.rbk:first-child{border-top:0}.rbk i{flex:none;width:26px;height:36px;border-radius:3px}
 .rbt{flex:1;min-width:0;display:flex;flex-direction:column}.rbt b{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rbt small{font-size:14px;color:var(--sub)}
 .rbs{flex:none;font-style:normal;font-size:14px;font-weight:600;padding:4px 10px;border-radius:999px;border:1.5px solid var(--pri);color:var(--pri)}.rbs.dn{background:var(--sec);border-color:var(--sec);color:var(--onpri)}
-.tsk{display:block;margin:20px auto 0;background:none;border:0;font:inherit;font-size:14px;color:var(--sub);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 10px}
 .hsk h2{margin-bottom:16px}
 .hd .nick:first-child{margin-left:-4px}
 .s.me{text-decoration:underline dashed;text-decoration-color:var(--pri);text-decoration-thickness:1.5px;text-underline-offset:5px}.s.cm.me{text-decoration-style:double;text-decoration-color:var(--cmc,var(--pri))}.zen .s.me{text-decoration:none}
@@ -3323,7 +3321,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .ddti-pages i::before{content:'';position:absolute;inset:29% 18% 20%;background:repeating-linear-gradient(to bottom,#9BBCAC 0 1px,transparent 1px 5px)}
 #app.signup-intro .tin h1{font-size:24px;font-weight:750;line-height:1.4;letter-spacing:-.035em;color:#17241C}
 #app.signup-intro .tin .hint{margin-top:12px;color:#34483B;font-size:14px;line-height:1.65}
-#app.signup-intro .tsk{min-height:48px;font-size:14px;color:var(--tx3);margin-top:2px;text-decoration:underline;text-underline-offset:4px}
+#app.signup-intro .tin>.btn{flex:none;width:100%;max-width:240px;min-height:56px;margin-top:20px}
+#app.signup-intro .foot{align-items:center;justify-content:space-between;padding-top:16px}
+#app.signup-intro .tsk{min-height:48px;padding:6px 10px;border:0;background:none;color:var(--tx3);font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 
 /* 성향 질문: 진행 막대와 선택 상태를 분명하게 표시해요. */
 #app.signup-quiz .ost{margin-bottom:24px}
@@ -4365,8 +4365,8 @@ function tiIntro(){
  app.className="app signup signup-intro";
  var art='<div class="ddti-art" aria-hidden="true"><span class="ddti-cover ddti-cover-back"></span><span class="ddti-cover ddti-cover-front"></span><span class="ddti-magnifier"><span class="ddti-handle"></span><span class="ddti-lens"><span class="ddti-pages"><i></i><i></i></span></span></span></div>';
  app.innerHTML=signupHeader()+ost(3)+'<div class="tin">'+art
- +'<h1>나의 DDTI 알아보기</h1><p class="hint tis"><span>네 가지 질문에 답하면</span><span>취향에 맞는 책을 추천해요.</span></p><button class="tsk" id="tsk" type="button">검사 건너뛰기</button></div>'
- +'<div class="foot"><button class="btn ghost" id="tib">이전</button><button class="btn" id="tig">시작하기</button></div>';
+ +'<h1>나의 DDTI 알아보기</h1><p class="hint tis"><span>네 가지 질문에 답하면</span><span>취향에 맞는 책을 추천해요.</span></p><button class="btn" id="tig" type="button">시작하기</button></div>'
+ +'<div class="foot"><button class="btn ghost" id="tib" type="button">이전</button><button class="tsk" id="tsk" type="button">검사 건너뛰기</button></div>';
  document.getElementById("tib").onclick=goal;document.getElementById("tig").onclick=function(){SKT=0;step=0;ask()};
  document.getElementById("tsk").onclick=function(){var x=pop('<h3>정말 건너뛸까요?</h3><p style="word-break:keep-all">지금 건너뛰어도 괜찮아요.<br>홈에서 언제든 검사할 수 있어요.</p><div class="dbt"><button class="btn ghost" id="skn">취소</button><button class="btn" id="sky">건너뛰기</button></div>');document.getElementById("skn").onclick=x;document.getElementById("sky").onclick=function(){x();SKT=1;completeSignupHome()}}}
 var SKT=0,RK={4:"FEDJ",5:"SEWJ",6:"FADJ",7:"FADI",8:"FADI",9:"FEDJ",10:"SAWJ"},RKEY="",PICKED=0;
