@@ -2426,11 +2426,11 @@ body:has(.app.hso) #pawf{display:none!important}
 #app.pf .pfc>span{width:50px;height:50px}
 #app.pf .pfc>b{font-size:14px!important;font-weight:500}
 #app.pf .pfc>small{display:none}
-#app.pf #rbl{gap:14px!important;margin-top:24px!important}
-#app.pf #rbl .rbk{min-height:50px!important;gap:6px!important}
+#app.pf #rbl{--r-cover:0px;gap:14px!important;margin-top:24px!important;max-height:none;overflow:visible}
+#app.pf #rbl .rbk{min-height:72px!important;gap:6px!important}
 #app.pf #rbl .rbk.xtra{display:none!important}
-#app.pf #rbl .rbk>i{width:35px!important;height:50px!important;flex:none}
-#app.pf #rbl .rbt b{font-size:14px!important;font-weight:600!important;line-height:20px!important}
+#app.pf #rbl .rbk>i{width:50px!important;height:72px!important;flex:none}
+#app.pf #rbl .rbt b{font-size:16px!important;font-weight:700!important;line-height:22px!important;overflow-wrap:anywhere}
 #app.pf #rbl .rbt small{font-size:14px!important;line-height:18px;color:var(--tx3)!important;margin-top:3px!important}
 #app.pf #rbl .rbs{font-size:14px!important;height:27px!important;padding:0 10px!important;max-width:140px;white-space:nowrap}
 #app.pf #rbl .rbs.dn{background:var(--pri)!important;color:var(--onpri)!important}
@@ -3844,7 +3844,7 @@ body{font-size:var(--font-body)}
 #app :is(.btn,.fadd){height:auto!important;min-height:48px}
 #app.pf .archive-action>b{line-height:1.5;max-width:100%}
 #app.pf .profile-daily{flex-wrap:wrap}
-#app.pf #rbl .rbk{flex-wrap:wrap}
+#app.pf #rbl .rbk{display:grid;grid-template-columns:auto minmax(0,1fr) auto}
 #app.pf :is(#rbl,#rbl .rbk,#rbl .rbk>i,#rbl .rbk>i>svg){border-radius:0!important}
 #app.pf #rbl .rbk>i .cva rect:first-of-type{rx:0;ry:0}
 #app.pf #rbl .rbs{display:inline-flex;align-items:center;justify-content:center;height:auto!important;min-height:27px;max-width:100%;white-space:normal;text-align:center;line-height:1.5}
@@ -3867,7 +3867,7 @@ body{font-size:var(--font-body)}
 #app.shp .mpl3{min-width:0;max-width:100%}
 #app.shp .shop-points-hint{flex:0 0 100%;margin:0}
 #app.shp .vl3{max-width:100%;height:auto;white-space:normal;overflow-wrap:anywhere;line-height:1.5;padding:10px 12px}
-#app.pf #rbl .rbt{flex:1 1 6em;min-width:min(6em,100%)}
+#app.pf #rbl .rbt{min-width:0}
 
 /* Equal-level content cards use one edge-to-edge spacing token. */
 :root{--space-card-gap:16px}
