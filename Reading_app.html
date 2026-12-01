@@ -3157,7 +3157,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #dlg .profile-settings-goal .profile-goal-error{flex-basis:100%;margin:0;color:var(--state-error)}
 #dlg .profile-account-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:18px}
 #dlg .profile-account-actions h4{grid-column:1/-1;margin:0;color:var(--ink);font-size:14px;font-weight:700}
-#dlg .profile-account-actions button{display:grid;place-items:center;min-width:0;min-height:48px;padding:8px 10px;border:0;border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;font-weight:650;text-align:center;word-break:keep-all;cursor:pointer}
+#dlg .profile-account-actions button{display:grid;place-items:center;min-width:0;min-height:48px;padding:8px 10px;border:1px solid color-mix(in srgb,var(--line) 60%,var(--card));border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:650;text-align:center;word-break:keep-all;cursor:pointer}
 #dlg .profile-account-actions #account-delete-open{color:var(--state-error)}
 .profile-settings-foot{flex:none;padding:12px 20px 16px;background:var(--card)}
 .profile-settings-foot .btn{width:100%}
@@ -5115,23 +5115,19 @@ function frList(addOnly,back){
  document.getElementById("flx").onclick=function(){x();if(typeof back==="function")back()};
  document.querySelectorAll("#dlg .frw").forEach(function(b){b.onclick=function(){x();friend(+b.dataset.i,addOnly?function(){frList(true,back)}:1)}})}
 function meEdit(){
- var nickname=profileNickname(),v={n:nickname,p:MEP,s:SHB.slice(),ag:AGE,go:GOAL,rv:RECV,pr:PRIV},o=document.createElement("div"),d=document.createElement("div");o.id="ov2";d.id="dlg";d._a11yReturn=document.activeElement;d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-labelledby","dt");
+ var nickname=profileNickname(),v={n:nickname,p:MEP,s:SHB.slice(),ag:AGE,go:GOAL,discoverable:!!RECV&&!PRIV},o=document.createElement("div"),d=document.createElement("div");o.id="ov2";d.id="dlg";d._a11yReturn=document.activeElement;d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-labelledby","dt");
  function x(){o.remove();d.remove()}
  function main(){
-   var profileVisibility='다른 독자에게 프로필 보이기',recommendationVisibility='친구 추천에 내 프로필 표시';
+   var profileVisibility='친구 찾기·추천에 프로필 보이기';
    d.classList.add('profile-settings-dialog');
    d.innerHTML='<header class="profile-settings-head"><h3 id="dt">프로필 설정</h3><button class="profile-settings-close" id="mcx" type="button" aria-label="닫기">'+ic('close')+'</button></header>'
    +'<div class="profile-settings-body"><div class="mep profile-settings-identity"><button type="button" class="av3" id="mav" aria-label="프로필 사진 바꾸기">'+(v.p?'':v.n?esc(v.n.charAt(0)):ic('person'))+'</button><input type="file" id="mfi" hidden accept="image/*,.heic,.heif,.jpg,.jpeg,.png,.gif,.webp">'
    +'<label class="mel">닉네임<input id="mnm" maxlength="10" autocomplete="off" placeholder="'+DEFAULT_PROFILE_NAME+'"></label></div>'
    +'<div class="profile-settings-options"><div class="profile-settings-row profile-settings-goal"><label for="mgr">하루 독서 목표</label><div class="profile-goal-input"><input type="number" id="mgr" inputmode="numeric" min="1" max="300" step="1" value="'+(v.go||10)+'" aria-describedby="mgr-error" required><span>쪽</span></div><small class="profile-goal-error" id="mgr-error" role="status"></small></div>'
-   +'<div class="profile-settings-row"><b>'+profileVisibility+'</b>'+switchControl('mpr',profileVisibility,!v.pr)+'</div>'
-   +'<div class="profile-settings-row"><b>'+recommendationVisibility+'</b>'+switchControl('mrv',recommendationVisibility,v.rv&&!v.pr)+'</div></div>'
+   +'<div class="profile-settings-row"><b>'+profileVisibility+'</b>'+switchControl('mpr',profileVisibility,v.discoverable)+'</div></div>'
    +(AUTH_SESSION.signedIn?'<section class="profile-account-actions" aria-labelledby="profile-account-title"><h4 id="profile-account-title">계정</h4><button id="profile-logout" type="button">로그아웃</button><button id="account-delete-open" type="button">회원 탈퇴</button></section>':'')
    +'</div><footer class="profile-settings-foot"><p id="mer" role="status"></p><button class="btn" id="msv" type="button">저장</button></footer>';
-   var recommend=document.getElementById("mrv");
-   function showRecommend(){recommend.disabled=!!v.pr;recommend.setAttribute("aria-checked",!!v.rv&&!v.pr)}
-   document.getElementById("mpr").onclick=function(){v.pr=v.pr?0:1;this.setAttribute("aria-checked",!v.pr);showRecommend()};
-   recommend.onclick=function(){v.rv=v.rv?0:1;showRecommend()};showRecommend();
+   document.getElementById("mpr").onclick=function(){v.discoverable=!v.discoverable;this.setAttribute("aria-checked",v.discoverable)};
   var nm=document.getElementById("mnm"),fi=document.getElementById("mfi"),photo=document.getElementById("mav"),daily=document.getElementById("mgr"),save=document.getElementById("msv");
   function showAccountAction(action,trigger){
    if(save.hasAttribute('aria-busy'))return;
@@ -5158,7 +5154,18 @@ function meEdit(){
    im.onerror=function(){(window.URL||window.webkitURL).revokeObjectURL(url);er.textContent="이 사진 형식은 열 수 없어요. JPG나 PNG 사진으로 다시 골라 주세요."};
    im.src=url;fi.value=""};
   document.getElementById("mcx").onclick=x;
-  document.getElementById("msv").onclick=async function(){var n=v.n.trim();if(!n){document.getElementById("mer").textContent="닉네임을 입력해 주세요.";return}var button=document.getElementById("msv");button.disabled=true;button.setAttribute('aria-busy','true');try{if(SB_SESSION)await sbSaveMember({nickname:n,avatar_url:v.p||null,age:v.ag,daily_goal:v.go,discoverable:!!v.rv&&!v.pr})}catch(e){document.getElementById("mer").style.whiteSpace='pre-line';document.getElementById("mer").textContent=e.message;button.disabled=false;button.removeAttribute('aria-busy');return}var changed=PRIV!==v.pr;ME=n;MEP=v.p;AGE=v.ag;GOAL=v.go;RECV=v.rv;PRIV=v.pr;x();profile();if(changed)ptToast(PRIV?"프로필을 비공개로 바꿨어요.":"프로필을 공개로 바꿨어요.","success")}}
+   save.onclick=async function(){
+    var n=v.n.trim(),error=d.querySelector('#mer');
+    if(!n){error.textContent='닉네임을 입력해 주세요.';return}
+    save.disabled=true;save.setAttribute('aria-busy','true');
+    try{if(SB_SESSION)await sbSaveMember({nickname:n,avatar_url:v.p||null,age:v.ag,daily_goal:v.go,discoverable:v.discoverable})}
+    catch(e){error.textContent=e.message;save.disabled=false;save.removeAttribute('aria-busy');return}
+    var changed=(!!RECV&&!PRIV)!==v.discoverable;
+    ME=n;MEP=v.p;AGE=v.ag;GOAL=v.go;RECV=v.discoverable?1:0;PRIV=v.discoverable?0:1;
+    x();profile();
+    if(changed)ptToast(v.discoverable?'친구 찾기와 추천에 프로필을 보여 줘요.':'친구 찾기와 추천에서 프로필을 숨겼어요.','success');
+   };
+ }
  function pick(){
   d.classList.remove('profile-settings-dialog');
   d.innerHTML='<h3 id="dt">책장에 보여줄 책</h3><p class="sm" style="font-size:14px">홈 책장에 꽂을 책을 골라 주세요.<br>최대 '+SHMAX+'권까지 고를 수 있어요.</p><div class="mpl">'+RDB.map(function(b,k){var on=v.s.indexOf(k)>-1;return'<button class="mpi" data-k="'+k+'" aria-pressed="'+on+'"><i data-bt="'+esc(b[0])+'" style="background:'+BC[k%3]+'"></i><span><b>'+b[0]+'</b><small>'+b[1]+'</small></span><em aria-hidden="true">'+(on?ic("check"):"")+'</em></button>'}).join("")+'</div><p id="mer" style="color:var(--sub);font-size:14px;margin:8px 0 0;min-height:18px"></p><button class="btn" id="mdn" style="width:100%;margin-top:6px">완료</button>';
