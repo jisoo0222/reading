@@ -3434,7 +3434,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.rd :is(.reader-comment-name,.reader-comment-popover){font-family:Pretendard,"Pretendard Variable","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
 #app.rd .pgl .reader-comment-name{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:64px;min-height:28px;padding:2px 11px;border:1px solid var(--reader-accent);border-radius:999px;background:var(--reader-surface);color:var(--reader-accent);font-size:13px;line-height:1.4}
 #app.rd .pgl .reader-comment-name .ctv{flex:none;margin:0}
-#app.rd .reader-comment-popover{position:absolute;z-index:12;width:min(264px,calc(100% - 24px));border:1px solid var(--reader-line);border-radius:14px;background:var(--reader-surface);color:var(--reader-ink);box-shadow:0 6px 22px #17241C38}
+#app.rd .reader-comment-popover{position:absolute;z-index:12;width:max-content;max-width:min(264px,var(--comment-viewport-width,calc(100% - 20px)));border:1px solid var(--reader-line);border-radius:14px;background:var(--reader-surface);color:var(--reader-ink);box-shadow:0 6px 22px #17241C38}
 #app.rd .reader-comment-popover::before{content:"";position:absolute;top:-5px;left:var(--comment-arrow);width:9px;height:9px;border:solid var(--reader-line);border-width:1px 0 0 1px;background:var(--reader-surface);transform:translateX(-50%) rotate(45deg)}
 #app.rd .reader-comment-popover[data-side=above]::before{top:auto;bottom:-5px;transform:translateX(-50%) rotate(225deg)}
 #app.rd .reader-comment-popover-content{position:relative;max-height:var(--comment-max-height);overflow-y:auto;overscroll-behavior:contain;border-radius:inherit;padding:14px 14px 8px}
@@ -3442,7 +3442,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.rd .reader-comment-popover:focus-visible{outline-color:var(--reader-accent)}
 #app.rd .reader-comment-popover button:focus-visible{outline-color:var(--reader-accent);outline-offset:-3px}
 #app.rd .reader-comment-popover .ic{width:18px;height:18px}
-#app.rd .reader-comment-popover p{margin:0;font-size:14px;line-height:1.55;text-align:center;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+#app.rd .reader-comment-popover p{margin:0;font-size:14px;line-height:1.55;text-align:center;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
 #app.rd .reader-comment-popover .hrt{display:grid;width:var(--target-min);margin-inline:auto -10px}
 #app.rd .reader-comment-popover .hrt[aria-pressed=true] .ic{fill:var(--reader-accent)}
 #app.rd .fol{bottom:76px;color:var(--reader-muted);font:500 14px/1.5 Pretendard,sans-serif}
@@ -6364,7 +6364,7 @@ function pH(pi){return PAGES[pi].map(function(p,pj){return'<p class="pp'+(isHd(p
   var top=Math.max(page.top,view?view.offsetTop:0)+gap,bottom=Math.min(page.bottom,view?view.offsetTop+view.height:innerHeight)-gap;
   if(right<=left||bottom<=top||anchor.bottom<top||anchor.top>bottom){closeFriendComment();return}
   var above=anchor.top-top-gap,below=bottom-anchor.bottom-gap;
-  commentPopover.style.maxWidth=(right-left)/sx+"px";
+  commentPopover.style.setProperty("--comment-viewport-width",(right-left)/sx+"px");
   commentPopover.style.setProperty("--comment-max-height",Math.max(48,Math.max(above,below)/sy-2)+"px");
   var box=commentPopover.getBoundingClientRect(),center=anchor.left+anchor.width/2;
   var x=Math.max(left,Math.min(right-box.width,center-box.width/2)),placeAbove=box.height>below&&above>below;
