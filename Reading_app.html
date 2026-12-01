@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>/* 안드로이드 앱과 휴대폰 브라우저에서는 360px 설계 화면을 기기 폭에 맞춰 통째로 확대 */if(window.AndroidBridge||Math.min(screen.width,screen.height)<=600){document.querySelector('meta[name="viewport"]').setAttribute("content","width=360, user-scalable=no, viewport-fit=cover");document.documentElement.classList.add("and")}</script>
+<script>/* 안드로이드 앱과 휴대폰 브라우저는 실제 기기 폭을 사용해요. */if(window.AndroidBridge||Math.min(screen.width,screen.height)<=600)document.documentElement.classList.add("and")</script>
 <title>똑독</title>
 <link id="app-favicon" rel="icon" type="image/svg+xml">
 <style>
@@ -5258,7 +5258,7 @@ function mpFor(k){var L=BMT[k];if(!L)return NEW_ACCOUNT?[]:[["지민",34,"#4CAE8
 function cmOK(n){var L=BMT[BK];return (!NEW_ACCOUNT&&!L)||(!!L&&L.indexOf(n)>-1)}
 function bkStart(k,go){go=go||function(){reader(k)};if(OPN.indexOf(k)>-1&&BMT[k]){go();return}mateSel(k,go)}
 function mateSel(k,go,selected){var F=M.filter(function(m){return FR[m[0]]}),sel=(selected||[]).filter(function(n){return FR[n]});
- var addRow='<button type="button" class="mtr2 mate-add-row" id="msf">'+ic("plus")+'<b>친구 추가</b>'+ic("next")+'</button>';
+ var addRow='<button type="button" class="mtr2 mate-add-row" id="msf">'+ic("plus")+'<b>친구 추가</b></button>';
  var x=pop('<h3>함께 읽을 메이트를 골라 볼까요?</h3><p class="sm" style="font-size:14px;margin:-2px 0 10px">『'+esc(LB[k][0])+'』를 함께 읽을 메이트를 골라 주세요.<br>고른 메이트의 코멘트만 책에 보여요.</p>'
   +(F.length?'<div class="mate-choice-box" role="group" aria-label="독서 메이트"><div class="mtl mate-choice-list">'+F.map(function(m){return'<button type="button" class="mtr2" data-n="'+esc(m[0])+'" aria-pressed="'+sel.includes(m[0])+'"><span class="mav" aria-hidden="true" style="background:'+m[2]+'">'+esc(m[0]).charAt(0)+'</span><span class="mtt"><b>'+esc(m[0])+'</b><small>취향 일치도 '+m[1]+'%</small></span><span class="mate-choice-mark" aria-hidden="true">'+ic("check")+'</span></button>'}).join("")+'</div>'+addRow+'</div>'
    :'<div class="msn"><p>아직 친구가 없어요.</p><small>친구를 추가하면 함께 읽고<br>서로의 코멘트를 볼 수 있어요.</small><button type="button" class="btn ghost" id="msf">친구 추가</button></div>')
