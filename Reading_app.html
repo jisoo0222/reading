@@ -3141,7 +3141,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #dlg .profile-settings-head h3{margin:0;color:var(--ink);font-size:18px}
 .profile-settings-close{display:grid;place-items:center;flex:none;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:var(--bg);color:var(--ink);cursor:pointer}
 .profile-settings-close .ic{width:20px;height:20px}
-.profile-settings-body{min-height:0;overflow-y:auto;overscroll-behavior-y:contain;padding:16px 20px 10px}
+.profile-settings-body{min-height:0;overflow-y:auto;overscroll-behavior-y:contain;padding:16px 20px 4px}
 #dlg .profile-settings-identity{margin:0 0 16px;gap:12px}
 #dlg .profile-settings-identity .av3{display:grid;place-items:center;flex:none;width:56px;height:56px;background:var(--soft);color:var(--pri);font-size:20px}
 #dlg .profile-settings-identity .av3 .ic{width:24px;height:24px}
@@ -3156,13 +3156,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #dlg .profile-settings-goal .profile-goal-input{margin:0}
 #dlg .profile-settings-goal #mgr{width:64px;background:var(--card)}
 #dlg .profile-settings-goal .profile-goal-error{flex-basis:100%;margin:0;color:var(--state-error)}
-#dlg .profile-account-actions{margin-top:16px}
-#dlg .profile-account-actions h4{margin:0 0 2px;color:var(--sub);font-size:14px;font-weight:700}
-#dlg .profile-account-actions button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;padding:8px 0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer}
-#dlg .profile-account-actions button+button{border-top:1px solid var(--line)}
-#dlg .profile-account-actions button .ic{flex:none;width:16px;height:16px;color:var(--sub)}
+#dlg .profile-account-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:18px}
+#dlg .profile-account-actions h4{grid-column:1/-1;margin:0;color:var(--ink);font-size:14px;font-weight:700}
+#dlg .profile-account-actions button{display:grid;place-items:center;min-width:0;min-height:48px;padding:8px 10px;border:0;border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;font-weight:650;text-align:center;word-break:keep-all;cursor:pointer}
 #dlg .profile-account-actions #account-delete-open{color:var(--state-error)}
-.profile-settings-foot{flex:none;padding:12px 20px;border-top:1px solid var(--line);background:var(--card)}
+.profile-settings-foot{flex:none;padding:12px 20px 16px;background:var(--card)}
 .profile-settings-foot .btn{width:100%}
 #dlg .profile-settings-foot #mer{margin:0 0 8px;color:var(--state-error);font-size:14px;white-space:pre-line}
 #dlg .profile-settings-foot #mer:empty{display:none}
@@ -5128,7 +5126,7 @@ function meEdit(){
    +'<div class="profile-settings-options"><div class="profile-settings-row profile-settings-goal"><label for="mgr">하루 독서 목표</label><div class="profile-goal-input"><input type="number" id="mgr" inputmode="numeric" min="1" max="300" step="1" value="'+(v.go||10)+'" aria-describedby="mgr-error" required><span>쪽</span></div><small class="profile-goal-error" id="mgr-error" role="status"></small></div>'
    +'<div class="profile-settings-row"><div><b>프로필 비공개</b><small id="mpr-state" aria-live="polite">'+(v.pr?'프로필이 비공개예요.':'프로필이 공개예요.')+'</small></div>'+switchControl('mpr','프로필 비공개',v.pr,'mpr-state')+'</div>'
    +'<div class="profile-settings-row"><div><b>추천 친구로 보이기</b><small id="mrv-help"></small></div>'+switchControl('mrv','추천 친구로 보이기',v.rv&&!v.pr,'mrv-help')+'</div></div>'
-   +(AUTH_SESSION.signedIn?'<section class="profile-account-actions" aria-labelledby="profile-account-title"><h4 id="profile-account-title">계정</h4><button id="profile-logout" type="button">로그아웃'+ic('next')+'</button><button id="account-delete-open" type="button">회원 탈퇴'+ic('next')+'</button></section>':'')
+   +(AUTH_SESSION.signedIn?'<section class="profile-account-actions" aria-labelledby="profile-account-title"><h4 id="profile-account-title">계정</h4><button id="profile-logout" type="button">로그아웃</button><button id="account-delete-open" type="button">회원 탈퇴</button></section>':'')
    +'</div><footer class="profile-settings-foot"><p id="mer" role="status"></p><button class="btn" id="msv" type="button">저장</button></footer>';
    var recommend=document.getElementById("mrv"),recommendHelp=document.getElementById("mrv-help");
    function showRecommend(){recommend.disabled=!!v.pr;recommend.setAttribute("aria-checked",!!v.rv&&!v.pr);recommendHelp.textContent=v.pr?"프로필을 공개하면 추천 친구로 보일 수 있어요.":"켜 두면 다른 독자에게 나를 추천 친구·추천 메이트로 보여 줘요."}
