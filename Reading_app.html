@@ -3143,6 +3143,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.pf .profile-name small{display:block;margin-top:4px;font-size:14px;color:#34483B}
 #app.pf .profile-edit{flex:none;display:grid;place-items:center;width:48px;height:48px;padding:0;border:1px solid #D0DAD3;border-radius:15px;background:transparent;color:#174D37;cursor:pointer}
 #app.pf .profile-edit .ic{width:20px;height:20px}
+#app #dlg .profile-account-actions{margin-top:20px;padding-top:14px;border-top:1px solid var(--line)}
+#app #dlg .profile-account-actions h4{margin:0 0 2px;color:var(--sub);font-size:14px;font-weight:700}
+#app #dlg .profile-account-actions button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;padding:8px 0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer}
+#app #dlg .profile-account-actions button+button{border-top:1px solid var(--line)}
+#app #dlg .profile-account-actions button .ic{flex:none;width:16px;height:16px;color:var(--sub)}
+#app #dlg .profile-account-actions #account-delete-open{color:#A02B3C}
 #app.pf .profile-daily{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px;padding:16px 0;border-top:1px solid #D0DAD3}
 #app.pf .profile-daily>span{display:flex;align-items:center;gap:9px;font-size:14px;color:#34483B}
 #app.pf .profile-daily .ic{width:18px;height:18px;color:#174D37}
@@ -4971,7 +4977,7 @@ function profile(){
  var hm=[["stamp","독서우표"],["chat","커뮤니티"],["basket","문구점"]];
  var hh=hm.map(function(h,i){return'<button class="hc" data-k="'+i+'"><span>'+ic(h[0])+'</span>'+h[1]+'</button>'}).join("");
  var tabs=[["book","도서관"],["basket","디지털 문구점"],["home","홈"],["chat","커뮤니티"],["person","마이페이지"]].map(function(t){return'<button'+(t[0]==="person"?' aria-current="page"':'')+'>'+ic(t[0])+t[1]+'</button>'}).join("");
- app.innerHTML='<div class="pfb"><section class="box pbx2 profile-card" aria-label="내 프로필"><div class="profile-identity"><div class="av3" style="'+avS()+'" role="img" aria-label="프로필 사진">'+(MEP?'':nickname?esc(nickname).charAt(0):ic('person'))+'</div><div class="profile-name"><h2>'+esc(nickname||DEFAULT_PROFILE_NAME)+'</h2>'+(ageOk(AGE)?'<small>'+ageTxt(AGE)+'</small>':'')+'</div><button class="profile-edit" id="pme" aria-label="프로필 편집">'+ic("pen")+'</button></div>'
+ app.innerHTML='<div class="pfb"><section class="box pbx2 profile-card" aria-label="내 프로필"><div class="profile-identity"><div class="av3" style="'+avS()+'" role="img" aria-label="프로필 사진">'+(MEP?'':nickname?esc(nickname).charAt(0):ic('person'))+'</div><div class="profile-name"><h2>'+esc(nickname||DEFAULT_PROFILE_NAME)+'</h2>'+(ageOk(AGE)?'<small>'+ageTxt(AGE)+'</small>':'')+'</div><button class="profile-edit" id="pme" aria-label="프로필 설정">'+ic("pen")+'</button></div>'
  +'<div class="profile-daily"><span>'+ic("book")+'<span>하루 독서 목표</span></span><strong>'+(GOAL||10)+'<small>쪽</small></strong></div>'
  +(function(){var k=RKEY||(ans.indexOf(null)<0?calcType().key:""),t=k&&T[k],colors=t&&DDTI_PROFILE_COLORS[k];return'<button class="profile-type" id="rp"'+(colors?' data-ddti="'+k+'" style="--ddti-profile-bg:'+colors[0]+';--ddti-profile-accent:'+colors[1]+'"':'')+'><span class="profile-type-copy"><small>DDTI</small><strong>'+(t?esc(t[0]):'나의 DDTI 알아보기')+'</strong>'+(t?'<em>'+k+'</em>':'')+'</span><span class="profile-type-arrow" aria-hidden="true">'+ic("next")+'</span></button>'})()
  +'</section>'
@@ -5098,17 +5104,26 @@ function meEdit(){
  var nickname=profileNickname(),v={n:nickname,p:MEP,s:SHB.slice(),ag:AGE,go:GOAL,rv:RECV,pr:PRIV},o=document.createElement("div"),d=document.createElement("div");o.id="ov2";d.id="dlg";d._a11yReturn=document.activeElement;d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-labelledby","dt");
  function x(){o.remove();d.remove()}
  function main(){
-  d.innerHTML='<h3 id="dt">내 프로필</h3><div class="mep"><button type="button" class="av3" id="mav" aria-label="프로필 사진 바꾸기">'+(v.p?'':esc((v.n||nickname).charAt(0)))+'</button><input type="file" id="mfi" hidden accept="image/*,.heic,.heif,.jpg,.jpeg,.png,.gif,.webp"></div>'
+   d.innerHTML='<h3 id="dt">프로필 설정</h3><div class="mep"><button type="button" class="av3" id="mav" aria-label="프로필 사진 바꾸기">'+(v.p?'':esc((v.n||nickname).charAt(0)))+'</button><input type="file" id="mfi" hidden accept="image/*,.heic,.heif,.jpg,.jpeg,.png,.gif,.webp"></div>'
    +'<label class="mel">닉네임<input id="mnm" maxlength="10" autocomplete="off" placeholder="'+DEFAULT_PROFILE_NAME+'"></label>'
    +'<div class="mel"><label for="mgr">하루 목표</label><div class="profile-goal-input"><input type="number" id="mgr" inputmode="numeric" min="1" max="300" step="1" value="'+(v.go||10)+'" aria-describedby="mgr-error" required><span>쪽</span></div><small class="profile-goal-error" id="mgr-error" role="status"></small></div>'
    +'<div class="mel mrc"><div><b>프로필 공개 설정</b><small id="mpr-state" aria-live="polite">'+(v.pr?'프로필이 비공개예요.':'프로필이 공개예요.')+'</small></div><button type="button" class="mp-lock" id="mpr" aria-pressed="'+!!v.pr+'" aria-label="'+(v.pr?'프로필 공개로 바꾸기':'프로필 비공개로 바꾸기')+'">'+lk(v.pr?0:2)+'</button></div>'
     +'<div class="mel mrc"><div><b>추천 친구로 보이기</b><small id="mrv-help"></small></div>'+switchControl('mrv','추천 친구로 보이기',v.rv&&!v.pr,'mrv-help')+'</div>'
-   +'<p id="mer" style="color:var(--sub);font-size:14px;margin:8px 0 0;min-height:18px"></p><div class="dbt"><button class="btn ghost" id="mcx">취소</button><button class="btn" id="msv">저장</button></div>';
+   +'<p id="mer" style="color:var(--sub);font-size:14px;margin:8px 0 0;min-height:18px"></p><div class="dbt"><button class="btn ghost" id="mcx">취소</button><button class="btn" id="msv">저장</button></div>'
+   +(AUTH_SESSION.signedIn?'<section class="profile-account-actions" aria-labelledby="profile-account-title"><h4 id="profile-account-title">계정</h4><button id="profile-logout" type="button">로그아웃'+ic('next')+'</button><button id="account-delete-open" type="button">회원 탈퇴'+ic('next')+'</button></section>':'');
    var recommend=document.getElementById("mrv"),recommendHelp=document.getElementById("mrv-help");
    function showRecommend(){recommend.disabled=!!v.pr;recommend.setAttribute("aria-checked",!!v.rv&&!v.pr);recommendHelp.textContent=v.pr?"프로필을 공개하면 추천 친구로 보일 수 있어요.":"켜 두면 다른 독자에게 나를 추천 친구·추천 메이트로 보여 줘요."}
    document.getElementById("mpr").onclick=function(){v.pr=v.pr?0:1;this.setAttribute("aria-pressed",!!v.pr);this.setAttribute("aria-label",v.pr?"프로필 공개로 바꾸기":"프로필 비공개로 바꾸기");this.innerHTML=lk(v.pr?0:2);document.getElementById("mpr-state").textContent=v.pr?"프로필이 비공개예요.":"프로필이 공개예요.";showRecommend()};
    recommend.onclick=function(){v.rv=v.rv?0:1;showRecommend()};showRecommend();
   var nm=document.getElementById("mnm"),fi=document.getElementById("mfi"),photo=document.getElementById("mav"),daily=document.getElementById("mgr"),save=document.getElementById("msv");
+  function showAccountAction(action,trigger){
+   if(save.hasAttribute('aria-busy'))return;
+   var position=d.scrollTop;x();
+   action(function(){app.append(o,d);d.scrollTop=position;trigger.focus({preventScroll:true})});
+  }
+  var signOut=d.querySelector('#profile-logout'),deleteAccount=d.querySelector('#account-delete-open');
+  if(signOut)signOut.onclick=function(){showAccountAction(confirmSignOut,signOut)};
+  if(deleteAccount)deleteAccount.onclick=function(){showAccountAction(accountDelete,deleteAccount)};
   nm.value=v.n;nm.oninput=function(){v.n=nm.value;if(!v.p)photo.textContent=(v.n.trim()||nickname).charAt(0)};
   function showPhoto(){if(v.p){photo.textContent="";photo.style.background="var(--pri) center/cover no-repeat url("+v.p+")"}}
   showPhoto();photo.onclick=function(){fi.click()};
@@ -5214,7 +5229,7 @@ function shop(){
  document.getElementById("vlt").onclick=pointHistory;
  var tb=app.querySelectorAll(".tab button");tb[0].onclick=tabStamp;tb[2].onclick=home;tb[3].onclick=community;tb[4].onclick=profile;
 }
-function pop(h){var o=document.createElement("div"),d=document.createElement("div");o.id="ov2";d.id="dlg";d._a11yReturn=document.activeElement;d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.innerHTML=h;if(/<h3>[^<]*(할까요|하시겠어요|않을까요)\?/.test(h)){d.classList.add("wrn");var wi=document.createElement("span");wi.className="wri";wi.setAttribute("aria-hidden","true");wi.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.3v.2"/></svg>';d.insertBefore(wi,d.firstChild)}function x(){o.remove();d.remove()}o.onclick=x;app.appendChild(o);app.appendChild(d);d.onkeydown=function(e){if(e.key==="Escape")x()};return x}
+function pop(h,onDismiss){var o=document.createElement("div"),d=document.createElement("div");o.id="ov2";d.id="dlg";d._a11yReturn=document.activeElement;d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.innerHTML=h;if(/<h3>[^<]*(할까요|하시겠어요|않을까요)\?/.test(h)){d.classList.add("wrn");var wi=document.createElement("span");wi.className="wri";wi.setAttribute("aria-hidden","true");wi.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.3v.2"/></svg>';d.insertBefore(wi,d.firstChild)}function x(){o.remove();d.remove()}function dismiss(){x();if(typeof onDismiss==='function')onDismiss()}o.onclick=dismiss;app.appendChild(o);app.appendChild(d);d.onkeydown=function(e){if(e.key==="Escape")dismiss()};return x}
 function craft(){
  app.className="app craft-page";
  var cl=["#4F3A4F"].concat(COL.slice(0,4)),col=cl[0],er=false;
@@ -5792,11 +5807,11 @@ var DM=1;try{localStorage.removeItem("rd_dm")}catch(e){}
 function applyDM(){DM=1;document.documentElement.setAttribute("data-theme","light")}
 applyDM();
 function infoPop(t,h){var x=pop('<h3>'+t+'</h3>'+h+'<button class="btn" id="iok" style="width:100%;margin-top:14px">확인</button>');document.getElementById("iok").onclick=x;return x}
-function settingsSignOut(){
+function confirmSignOut(onDismiss){
  if(!AUTH_SESSION.signedIn)return;
  var copy=cmIsDemo()?'테스트 글과 기록이 지워져요.':'이 기기에서 로그아웃해요.<br>다시 로그인하면 저장한 기록을 볼 수 있어요.';
- var close=pop('<h3>로그아웃할까요?</h3><p class="sm">'+copy+'</p><div class="dbt"><button class="btn ghost" id="signout-cancel" type="button">취소</button><button class="btn" id="signout-confirm" type="button">로그아웃</button></div>');
- document.getElementById('signout-cancel').onclick=close;
+ var close=pop('<h3>로그아웃할까요?</h3><p class="sm">'+copy+'</p><div class="dbt"><button class="btn ghost" id="signout-cancel" type="button">취소</button><button class="btn" id="signout-confirm" type="button">로그아웃</button></div>',onDismiss);
+ document.getElementById('signout-cancel').onclick=document.getElementById('ov2').onclick;
  document.getElementById('signout-confirm').onclick=function(){
   if(this.disabled)return;this.disabled=true;sbCheckpoint();
   var session=SB_SESSION;
@@ -5809,10 +5824,6 @@ function settingsSignOut(){
 function setPg(){
  app.className="app";
  var groups=[
-  ['계정',[
-   ['settings-logout','로그아웃',settingsSignOut],
-   ['account-delete-open','회원 탈퇴',accountDelete]
-  ]],
   ['커뮤니티',[
    ['settings-community-rules','커뮤니티 이용 규칙',function(){communityRules(false)}],
    ['settings-block-list','차단 목록',cmBlocks]
@@ -5827,7 +5838,6 @@ function setPg(){
    ['settings-support','문의·이의신청',communitySupport]
   ]]
  ];
- if(!AUTH_SESSION.signedIn)groups.shift();
  app.innerHTML='<div class="sh2"><button class="ib" id="dcl" aria-label="뒤로">'+ic("back")+'</button><h2>설정</h2><span class="sp3"></span></div><div class="drw stpg">'+groups.map(function(group,index){
   var title='settings-section-'+index;
   return '<section class="settings-group" aria-labelledby="'+title+'"><h4 id="'+title+'">'+group[0]+'</h4>'+group[1].map(function(item){
@@ -7836,7 +7846,7 @@ function communityRules(accept){
   };
  });
 }
-function cmNeedAccount(reason,next){if(SB_SESSION&&AUTH_SESSION.signedIn&&AUTH_SESSION.provider==='supabase')return true;if(AUTH_SESSION.signedIn){var close=pop('<h3>로그인해 주세요.</h3><p>기록을 서버에 저장하려면 계정을 연결해 주세요.</p><div class="dbt"><button class="btn ghost" id="cm-login-cancel">닫기</button><button class="btn" id="cm-login-go">로그인하기</button></div>');document.getElementById('cm-login-cancel').onclick=close;document.getElementById('cm-login-go').onclick=function(){close();loginPage()}}else requireLogin(reason,next);return false}
+function cmNeedAccount(reason,next,onDismiss){if(SB_SESSION&&AUTH_SESSION.signedIn&&AUTH_SESSION.provider==='supabase')return true;if(AUTH_SESSION.signedIn){var close=pop('<h3>로그인해 주세요.</h3><p>기록을 서버에 저장하려면 계정을 연결해 주세요.</p><div class="dbt"><button class="btn ghost" id="cm-login-cancel">닫기</button><button class="btn" id="cm-login-go">로그인하기</button></div>',onDismiss);document.getElementById('cm-login-cancel').onclick=document.getElementById('ov2').onclick;document.getElementById('cm-login-go').onclick=function(){close();loginPage()}}else requireLogin(reason,next);return false}
 async function cmReady(){if(!cmIsDemo()&&!cmNeedAccount('커뮤니티를 이용하려면',community))return false;var session=CM_LIVE;try{var s=await cmCall('status');if(session!==CM_LIVE)return false;session.status=s;if(!s.age){cmNote({detail:'age_confirmation_required'});return false}if(s.restricted){cmNote({detail:'community_restricted'});return false}return (s.terms||await communityRules(true))&&session===CM_LIVE}catch(e){if(session===CM_LIVE)cmNote(e);return false}}
 function cmDate(value){var d=new Date(value);if(!Number.isFinite(d.getTime()))return '';return new Intl.DateTimeFormat('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(d)}
 function cmNav(){return '<nav class="tab nvb concept-nav" data-concept-nav="1" aria-label="주요 메뉴">'+['도서관','문구점','홈','커뮤니티','마이페이지'].map(function(n,i){return '<button data-cmnav="'+i+'"'+(i===3?' aria-current="page"':'')+'>'+navItemHTML(i)+'</button>'}).join('')+'</nav>'}
@@ -8007,13 +8017,14 @@ function accountDeleteSignIns(user,close,error){
  });
  error.after(actions);
 }
-async function accountDelete(){
- if(!cmNeedAccount('탈퇴하려면',accountDelete))return;
- var close=pop('<h3>회원 탈퇴</h3><p>계정, 프로필, 독서 기록, 보관함과 작성한 글·댓글을 삭제해요.<br>삭제한 내용은 복구할 수 없어요.</p><p>기기에 직접 내려받거나 다른 앱으로 공유한 파일은 자동으로 지워지지 않아요.</p><label class="cm-field" for="account-delete-confirm">확인하려면 ‘탈퇴’를 입력해 주세요.<input id="account-delete-confirm" autocomplete="off"></label><p class="cm-status" id="account-delete-error" role="status"></p><div class="dbt"><button class="btn ghost" id="account-delete-cancel">취소</button><button class="btn" id="account-delete-go" disabled>탈퇴하기</button></div>');
+async function accountDelete(onDismiss){
+ if(!cmNeedAccount('탈퇴하려면',accountDelete,onDismiss))return;
+ var close=pop('<h3>회원 탈퇴</h3><p>계정, 프로필, 독서 기록, 보관함과 작성한 글·댓글을 삭제해요.<br>삭제한 내용은 복구할 수 없어요.</p><p>기기에 직접 내려받거나 다른 앱으로 공유한 파일은 자동으로 지워지지 않아요.</p><label class="cm-field" for="account-delete-confirm">확인하려면 ‘탈퇴’를 입력해 주세요.<input id="account-delete-confirm" autocomplete="off"></label><p class="cm-status" id="account-delete-error" role="status"></p><div class="dbt"><button class="btn ghost" id="account-delete-cancel">취소</button><button class="btn" id="account-delete-go" disabled>탈퇴하기</button></div>',onDismiss);
  var dialog=document.getElementById('dlg'),input=dialog.querySelector('#account-delete-confirm'),button=dialog.querySelector('#account-delete-go'),cancel=dialog.querySelector('#account-delete-cancel'),error=dialog.querySelector('#account-delete-error');
- function dismiss(){if(!ACCOUNT_DELETING)close()}
+ var overlay=document.getElementById('ov2'),cancelPopup=overlay.onclick;
+ function dismiss(){if(!ACCOUNT_DELETING)cancelPopup()}
  input.oninput=function(){button.disabled=input.value.trim()!=='탈퇴'};
- cancel.onclick=document.getElementById('ov2').onclick=dismiss;
+ cancel.onclick=overlay.onclick=dismiss;
  dialog.onkeydown=function(e){if(e.key==='Escape')dismiss()};
  button.onclick=async function(){
   if(input.value.trim()!=='탈퇴'||ACCOUNT_DELETING)return;
@@ -8045,7 +8056,7 @@ async function accountDelete(){
  };
 }
 function communitySupport(){var close=pop('<h3>문의·이의신청</h3><p>앱 사용 문의나 커뮤니티 이용 제한에 대한 이의신청은 이메일로 보내 주세요.<br>어떤 화면이나 글에 관한 내용인지 알려 주시면 확인할게요.</p><p><a href="mailto:team.ddokdok@gmail.com">team.ddokdok@gmail.com</a></p><p>비밀번호나 인증번호는 보내지 마세요.</p><button class="btn ghost" id="cm-support-close">닫기</button>');document.getElementById('cm-support-close').onclick=close}
-function privacyNotice(){var close=pop('<h3>개인정보 처리 안내</h3><p><b>저장하는 정보</b><br>계정과 프로필을 관리하고 독서 기록을 보관하기 위해 닉네임, 프로필 사진, DDTI 답변, 독서 목표와 기록을 사용해요.<br>커뮤니티를 이용하면 글, 댓글, 신고와 차단 기록도 저장해요.</p><p><b>나이 확인</b><br>가입할 때 만 14세 이상인지 체크해요.<br>확인 여부와 시각, 안내 버전을 저장해요.</p><p><b>계정 데이터 삭제</b><br>설정의 회원 탈퇴에서 계정과 관련 데이터를 삭제할 수 있어요.</p><p><a href="https://jisoo0222.github.io/reading/privacy-policy.html" target="_blank" rel="noreferrer">개인정보처리방침 자세히 보기</a></p><p><a href="mailto:team.ddokdok@gmail.com">team.ddokdok@gmail.com</a></p><button class="btn ghost" id="cm-privacy-close">닫기</button>');document.getElementById('cm-privacy-close').onclick=close}
+function privacyNotice(){var close=pop('<h3>개인정보 처리 안내</h3><p><b>저장하는 정보</b><br>계정과 프로필을 관리하고 독서 기록을 보관하기 위해 닉네임, 프로필 사진, DDTI 답변, 독서 목표와 기록을 사용해요.<br>커뮤니티를 이용하면 글, 댓글, 신고와 차단 기록도 저장해요.</p><p><b>나이 확인</b><br>가입할 때 만 14세 이상인지 체크해요.<br>확인 여부와 시각, 안내 버전을 저장해요.</p><p><b>계정 데이터 삭제</b><br>마이페이지의 프로필 설정에서 회원 탈퇴를 누르면 계정과 관련 데이터를 삭제할 수 있어요.</p><p><a href="https://jisoo0222.github.io/reading/privacy-policy.html" target="_blank" rel="noreferrer">개인정보처리방침 자세히 보기</a></p><p><a href="mailto:team.ddokdok@gmail.com">team.ddokdok@gmail.com</a></p><button class="btn ghost" id="cm-privacy-close">닫기</button>');document.getElementById('cm-privacy-close').onclick=close}
 /* 다른 기기에서 탈퇴한 계정의 인증 실패를 확인하면 이 기기의 계정별 사본도 정리해요. */
 (function(){var original=sbRequest;sbRequest=async function(path,options){var uid=SB_SESSION&&SB_SESSION.user&&SB_SESSION.user.id;try{return await original.apply(this,arguments)}catch(e){if(uid&&path==='/auth/v1/user'&&(e.status===401||['user_not_found','session_not_found','session_expired','bad_jwt'].includes(e.code)))cmClearAccount(uid);throw e}}})();
 /* 실제 서버 응답이 없으면 성공이나 임시 접수를 표시하지 않아요. */
