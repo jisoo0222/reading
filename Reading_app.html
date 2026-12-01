@@ -3430,7 +3430,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.rd #hn{top:96px;color:var(--reader-accent);background:var(--reader-surface);border-radius:12px}
 #app.rd .pgl{background:var(--reader-canvas);color:var(--reader-ink);padding-top:32px;padding-bottom:100px}
 #app.rd .pgl ::selection{background:#3E93704D}
-#app.rd .pgl .ct[data-c]{padding-inline:8px;border-radius:999px;font-size:13px}
+#app.rd .pgl .ct[data-c]{display:inline-grid;place-items:center;padding:0;border:0;background:transparent}
+#app.rd .pgl .reader-comment-name{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:64px;min-height:28px;padding:2px 11px;border:1px solid var(--reader-accent);border-radius:999px;background:var(--reader-surface);color:var(--reader-accent);font-size:13px;line-height:1.4}
+#app.rd .pgl .reader-comment-name .ctv{flex:none;margin:0}
 #app.rd .fol{bottom:76px;color:var(--reader-muted);font:500 14px/1.5 Pretendard,sans-serif}
 #app.rd #grb{bottom:12px;width:112px;height:48px;min-height:48px;padding:0;background:var(--reader-surface);border:1px solid var(--reader-line);border-radius:15px}
 #app.rd #grb i{width:40px;height:4px;background:var(--reader-accent);opacity:1}
@@ -6224,7 +6226,7 @@ function reader(k){
  }
 function pH(pi){return PAGES[pi].map(function(p,pj){return'<p class="pp'+(isHd(p)?' phd':'')+'">'+p.map(function(x,si){
   var id=pi+"-"+pj+"-"+si,h=hlH(x.t,id);
-  var vc=x.c!==undefined&&cmOK(CM[x.c].n);var tg=vc?'<button class="ct" data-c="'+x.c+'"><i class="ctv" style="background:'+CM[x.c].c+'"></i>'+CM[x.c].n+(S.s===0&&CM[x.c].sp?" (스포주의)":"")+'</button>':'';
+   var vc=x.c!==undefined&&cmOK(CM[x.c].n);var tg=vc?'<button class="ct" data-c="'+x.c+'"><span class="reader-comment-name"><i class="ctv" aria-hidden="true" style="background:'+CM[x.c].c+'"></i>'+esc(CM[x.c].n)+(S.s===0&&CM[x.c].sp?" (스포주의)":"")+'</span></button>':'';
   if(my[id])tg+='<button class="ct me" data-m="'+id+'">내 코멘트'+(my[id].sp?" (스포 방지)":"")+'</button>';
   return'<span class="s'+(vc?" cm":"")+(my[id]?" me":"")+'" data-id="'+id+'"'+(vc?' style="--cmc:'+CM[x.c].c+'"':'')+'>'+h+'</span>'+tg+' '}).join("")+'</p>'}).join("")+bookmarkButton(PGN[pi])+(MMO[pi]||[]).map(function(m,j){return mmH(m,pi+"-"+j)}).join("")+'<div class="fol">'+PGN[pi]+'</div>'}
  function hR(id,len){var v=und[id];return v===true?[[0,len]]:(v||[])}
