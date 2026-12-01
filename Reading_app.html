@@ -2534,7 +2534,7 @@ body:has(.app.hso) #pawf{display:none!important}
 
 
 /* 사용자 확정: 기존 아카이빙 원형 버튼 3개에 내 글 보관함을 추가해요. */
-#app.pf .archive-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:18px}
+#app.pf .archive-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 #app.pf .archive-action{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:0;border:0;background:none;color:var(--tx3);font:inherit;cursor:pointer}
 #app.pf .archive-action>span{display:grid;place-items:center;width:56px;height:56px;border:1px solid var(--pri);border-radius:50%;background:var(--card);color:var(--pri)}
 #app.pf .archive-action>span>.ic{width:26px;height:26px}
@@ -2968,7 +2968,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.pf .fs{background:#FFFFFF!important;border:0!important;border-radius:20px;margin:16px 0 0!important;padding:20px!important}
 #app.pf .fsh h3{font-size:16px!important;font-weight:750!important}
 #app.pf .fs.profile-records{padding-block:20px!important;border-bottom:0!important}
-#app.pf .profile-records>.fsh{margin-bottom:12px!important}
+#app.pf .pfb>.fs>.fsh{margin:0 0 18px!important}
+#app.pf .profile-records>.fsh{position:relative;padding-inline-end:84px}
+#app.pf .profile-records>.fsh>.pme{position:absolute;inset-inline-end:0;top:50%;transform:translateY(-50%)}
 #app.pf .pfl{gap:24px!important;margin:0!important;padding:0!important}
 #app.pf #rbl{margin:0!important}
 #app.pf #rbl .rbk{gap:12px!important}
