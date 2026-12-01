@@ -519,8 +519,8 @@ button.chip{font:inherit;font-size:14px;font-weight:600;background:none;cursor:p
 .alm b{display:block;font-size:14px}.alm small{display:block;font-size:14px;color:var(--sub);margin-top:2px}.alm.all b{font-size:15px}
 .swc{display:grid;place-items:center;flex:none;width:52px;min-width:52px;height:48px;min-height:48px;padding:0;border:0;border-radius:12px;background:transparent;cursor:pointer}
 .swc::before,.swc i{grid-area:1/1}
-.swc::before{content:"";box-sizing:border-box;width:46px;height:26px;border:1px solid var(--switch-border,#667B6E);border-radius:999px;background:var(--switch-off,#DCE4DE);transition:background-color .18s}
-.swc i{width:18px;height:18px;border-radius:50%;background:var(--switch-border,#667B6E);transform:translateX(-10px);transition:transform .18s}
+.swc::before{content:"";box-sizing:border-box;width:46px;height:26px;border:1px solid var(--switch-border,#757575);border-radius:999px;background:var(--switch-off,#E0E0E0);transition:background-color .18s}
+.swc i{width:18px;height:18px;border-radius:50%;background:var(--switch-border,#757575);transform:translateX(-10px);transition:transform .18s}
 .swc[aria-checked="true"]::before{background:var(--switch-on,var(--pri));border-color:var(--switch-on,var(--pri))}
 .swc[aria-checked="true"] i{background:var(--switch-knob,#FFFFFF);transform:translateX(10px)}
 .swc:disabled{cursor:default;opacity:.56}
@@ -2757,7 +2757,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 @media(prefers-reduced-motion:no-preference){#app.hm .cx-reading{animation:cx-enter .6s ease both}@keyframes cx-enter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}}
 
 /* 참고 이미지의 절제된 색·단순한 카드·충분한 그래픽을 반영한 시안 */
-#app.hm,#app.hm .sc.hm{background:#F5F7F4!important;color:#252A28}
+#app.hm,#app.hm .sc.hm{background:var(--bg)!important;color:#252A28}
 #app.hm .sc.hm{padding:24px 22px 110px!important}
 #app.hm .cx-top{margin-bottom:22px}
 #app.hm .cx-brand{color:#252A28;font-size:25px}
@@ -2789,7 +2789,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.hm .cx-sectionhead h2{font-size:15px;font-weight:600;color:#303B33}
 #app.hm .cx-link{font-size:14px;color:#58675D;min-height:36px}
 #app.hm .cx-days{gap:8px}
-#app.hm .cx-day span{background:#F0F3F0;color:#647267;font-size:14px}
+#app.hm .cx-day span{background:var(--icon-bg);color:var(--icon-ink);font-size:14px}
 #app.hm .cx-day.is-read span{background:#E2EBE4;color:#3E674B}
 #app.hm .cx-day.is-today span{background:#28674E;color:white;box-shadow:none}
 #app.hm .cx-day small{font-size:14px;color:#66716B;margin-bottom:8px}
@@ -2888,8 +2888,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  mask-image:linear-gradient(to bottom,#000 0%,#000 12%,rgba(0,0,0,.5) 38%,transparent 76%);
 }
 /* 다른 화면도 같은 시안 언어로 맞춰요. 기존 데이터·이동·입력 동작은 유지해요. */
-:root{--bg:#F5F7F4;--card:#FFFFFF;--ink:#17241C;--sub:#34483B;--tx2:#34483B;--tx3:#4C6152;--pri:#174D37;--strong:#174D37;--soft:#DAEAE1;--bd:#AFBDB3;--bd-card:#DCE4DE;--divider:#DCE4DE;--line:#DCE4DE;--r-home-card:20px}
-#app:not(.hm):not(.rd),#app:not(.hm):not(.rd) .sc{background:#F5F7F4!important;color:#17241C}
+:root{--bg:#F5F5F5;--icon-bg:#EEEEEE;--icon-ink:#424242;--card:#FFFFFF;--ink:#17241C;--sub:#34483B;--tx2:#34483B;--tx3:#4C6152;--pri:#174D37;--strong:#174D37;--soft:#DAEAE1;--bd:#AFBDB3;--bd-card:#DCE4DE;--divider:#DCE4DE;--line:#DCE4DE;--r-home-card:20px}
+#app:not(.hm):not(.rd),#app:not(.hm):not(.rd) .sc{background:var(--bg)!important;color:#17241C}
 #app:not(.hm):not(.rd) .sc{padding-left:20px!important;padding-right:20px!important;word-break:keep-all}
 #app:not(.hm):not(.rd) .sc>.sh2:first-child{background:var(--bg)!important;border:0;box-shadow:none}
 #app:not(.hm):not(.rd) :is(.sh2 h2,.fs h3,.fsh h3){font-weight:750!important;color:#17241C}
@@ -2908,7 +2908,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app:not(.hm) nav.tab.nvb button[aria-current=page]{color:#FFFFFF!important;font-weight:700}
 #app:not(.hm) nav.tab.nvb button[aria-current=page] .nvi{position:relative}
 #app:not(.hm) nav.tab.nvb button[aria-current=page] .nvi:after{content:'';position:absolute;bottom:-4px;left:50%;width:4px;height:4px;border-radius:50%;background:#FFFFFF;transform:translateX(-50%)}
-#app:not(.hm) :is(.ctf,.ctf2,.sg)>button,#app:not(.hm) .och button{border:0!important;background:#E5EAE7;color:#34483B;border-radius:12px}
+#app:not(.hm) :is(.ctf,.ctf2,.sg)>button,#app:not(.hm) .och button{border:0!important;background:var(--icon-bg);color:#34483B;border-radius:12px}
 #app:not(.hm) :is(.ctf,.ctf2,.sg)>button[aria-selected=true],#app:not(.hm) .och button[aria-pressed=true]{background:#174D37!important;color:#FFFFFF!important}
 #app:not(.hm) :is(button,[tabindex],input,textarea):focus-visible{outline:2px solid #174D37!important;outline-offset:3px}
 /* 도서관: 흰색 묶음 카드와 책 그래픽 */
@@ -2917,7 +2917,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.lib #lmain .fsh{margin-bottom:16px!important}
 #app.lib .bk .t{font-weight:700;color:#17241C}
 #app.lib .bk .a,#app.lib .rdr{color:#34483B!important}
-#app.lib .gnt>span{background:#E8EEEA!important;border:0!important;color:#174D37!important}
+#app.lib .gnt>span{background:var(--icon-bg)!important;border:0!important;color:var(--icon-ink)!important}
 #app.lib .gnt>span img{filter:grayscale(1);opacity:.85}
 #app.lib .gnt{color:#17241C;font-weight:600}
 #app.exhibit .exhibit-row::after{background:#5D7162;height:9px;border-radius:2px}
@@ -2928,7 +2928,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.shp .pt3 b{font-size:28px!important;font-weight:750;color:#17241C}
 #app.shp .vl3{background:#FFFFFF!important;color:#174D37;border-radius:12px;min-height:48px;padding:0 12px;font-size:14px}
 #app.shp .cats{height:54px!important;gap:8px!important;margin:16px 0!important;padding:0!important}
-#app.shp .cat{border:0!important;background:#E5EAE7!important;border-radius:12px!important;padding:0 10px!important;min-height:48px!important;height:48px!important;color:#34483B!important}
+#app.shp .cat{border:0!important;background:var(--icon-bg)!important;border-radius:12px!important;padding:0 10px!important;min-height:48px!important;height:48px!important;color:#34483B!important}
 #app.shp .cat small{font-size:14px!important;font-weight:600}
 #app.shp .cat:not([aria-selected=true]){color:#34483B!important}
 #app.shp .cat[aria-selected=true]{background:#174D37!important;color:#FFFFFF!important}
@@ -2941,13 +2941,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 /* 커뮤니티: 제목·글·연결된 책을 하나의 카드에 담아요. */
 #app:is(.community,.community-detail,.home-feed) .lsi,#app:is(.community,.community-detail,.home-feed) .csr{background:#FFFFFF!important;border:0!important;border-radius:14px!important}
 #app:is(.community,.community-detail,.home-feed) .ctf2{gap:7px;flex-wrap:nowrap}
-#app:is(.community,.community-detail,.home-feed) .ctf2 button{min-height:42px;border-radius:12px;padding:0 11px!important;font-size:14px!important;color:#34483B;background:#E5EAE7}
+#app:is(.community,.community-detail,.home-feed) .ctf2 button{min-height:42px;border-radius:12px;padding:0 11px!important;font-size:14px!important;color:#34483B;background:var(--icon-bg)}
 #app:is(.community,.community-detail,.home-feed) .ctf2 button[aria-selected=true]{background:#174D37!important;color:white!important;font-weight:700}
 #app:is(.community,.community-detail,.home-feed) .po{padding:20px!important;margin-bottom:16px!important}
 #app:is(.community,.community-detail,.home-feed) .ph2{margin-bottom:16px}
 #app:is(.community,.community-detail,.home-feed) .ph2 .pn b{font-weight:750;color:#17241C}
 #app:is(.community,.community-detail,.home-feed) .ph2 .pn small,#app:is(.community,.community-detail,.home-feed) .vis{color:#34483B!important}
-#app:is(.community,.community-detail,.home-feed) .fp2{background:#E7EDE8;border:0!important;border-radius:10px;min-height:36px;color:#34483B}
+#app:is(.community,.community-detail,.home-feed) .fp2{background:var(--icon-bg);border:0!important;border-radius:10px;min-height:36px;color:#34483B}
 #app:is(.community,.community-detail,.home-feed) .fp2.on{background:#174D37;color:white}
 #app:is(.community,.community-detail,.home-feed) .pt2{font-size:15px!important;line-height:1.75!important;color:#17241C}
 #app:is(.community,.community-detail,.home-feed) .bkl{background:#EFF3EF!important;border:0!important;border-radius:12px!important}
@@ -2976,10 +2976,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.pf #rbl .rbt small{color:#34483B!important}
 #app.pf .rbs{border-color:#BACCBF!important;color:#174D37!important}
 #app.pf #rbl .rbs.dn{background:#174D37!important;color:white!important}
-#app.pf .archive-action>span{border:0;background:#E7EDE8;color:#174D37;border-radius:17px}
+#app.pf .archive-action>span{border:0;background:var(--icon-bg);color:var(--icon-ink);border-radius:17px}
 #app.pf .archive-action>b{color:#34483B;font-size:14px}
 /* 로그인·가입: 입력과 선택 상태를 명확하게 */
-#app.auth .sc{background:#F5F7F4!important}
+#app.auth .sc{background:var(--bg)!important}
 #app.auth .auth-brand h1{color:#174D37}
 #app.auth .auth-field{color:#17241C;font-weight:650}
 #app.auth .auth-field input{border-color:#AFBDB3;font-size:16px}
@@ -3028,7 +3028,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.shp .gd{margin:0!important;width:100%;box-sizing:border-box}
 #app.lib #lmain>.fs{overflow:hidden}
 #app:is(.community,.community-detail,.home-feed) #tyb button[aria-selected=true],#app:is(.community,.community-detail,.home-feed) #cwb button[aria-selected=true]{background:#174D37!important;color:white!important;font-weight:700}
-#app:is(.community,.community-detail,.home-feed) #tyb button[aria-selected=false],#app:is(.community,.community-detail,.home-feed) #cwb button[aria-selected=false]{background:#E5EAE7!important;color:#34483B!important}
+#app:is(.community,.community-detail,.home-feed) #tyb button[aria-selected=false],#app:is(.community,.community-detail,.home-feed) #cwb button[aria-selected=false]{background:var(--icon-bg)!important;color:#34483B!important}
 
 #app:not(.hm) .rbg b{color:#174D37!important}
 #app.shp .vl3{color:#174D37!important}
@@ -3124,7 +3124,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 @container (max-height:760px){#app.app nav.concept-nav.concept-nav:is(.tab,.fx){height:64px!important;min-height:64px!important;padding-top:5px!important;padding-bottom:5px!important}}
 
 /* 장르 버튼은 옅은 바탕과 짙은 초록색 선을 사용해요. */
-#app.lib .gnt>span{background:#E8EEEA!important;color:#174D37!important}
+#app.lib .gnt>span{background:var(--icon-bg)!important;color:var(--icon-ink)!important}
 #app.lib .gnt>span img{filter:none!important;opacity:1!important}
 
 /* 프로필 · 하루 목표 · 독서 성향을 하나의 카드 안에서 구분해요. */
@@ -3139,7 +3139,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app #dlg.profile-settings-dialog{display:flex;flex-direction:column;width:min(calc(100% - 32px),380px);max-height:calc(100% - 40px);padding:0;overflow:hidden}
 .profile-settings-head{display:flex;flex:none;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px 8px 20px;border-bottom:1px solid var(--line)}
 #dlg .profile-settings-head h3{margin:0;color:var(--ink);font-size:18px}
-.profile-settings-close{display:grid;place-items:center;flex:none;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:var(--bg);color:var(--ink);cursor:pointer}
+.profile-settings-close{display:grid;place-items:center;flex:none;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:var(--icon-bg);color:var(--icon-ink);cursor:pointer}
 .profile-settings-close .ic{width:20px;height:20px}
 .profile-settings-body{min-height:0;overflow-y:auto;overscroll-behavior-y:contain;padding:16px 20px 4px}
 #dlg .profile-settings-identity{margin:0 0 16px;gap:12px}
@@ -3181,17 +3181,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.pf .profile-identity .av3>.ic{width:28px;height:28px}
 
 /* 시작 화면: 메인과 같은 단색 바탕, 카드, 초록색 강조를 사용해요. */
-#app.spl .spw{background:#F5F7F4;padding:0 20px 20px}
+#app.spl .spw{background:var(--bg);padding:0 20px 20px}
 #app.spl .spw h1{color:#174D37;font-size:44px;margin-top:20px}
 #app.spl .spw .dke{color:#34483B;font-size:14px;letter-spacing:.3em;margin-top:8px!important}
-#app.onb .obw{background:#F5F7F4}
+#app.onb .obw{background:var(--bg)}
 #app.onb .obs{min-height:0;align-items:stretch}
 #app.onb .obp{padding:80px 20px 0!important;gap:0;min-height:0}
 #app.onb .obp h1{font-size:24px;line-height:1.35;font-weight:750;letter-spacing:-.04em;color:#17241C;flex:none;text-align:left;width:100%;white-space:normal}
 #app.onb .obskip{position:absolute;top:12px;right:20px;z-index:10;min-width:48px;min-height:48px;padding:8px 0 8px 12px;border:0;background:transparent;color:#C1C7C3;font:600 14px/1.5 Pretendard,sans-serif;cursor:pointer}
 #app.onb .obskip:focus-visible{outline:3px solid #174D37;outline-offset:2px;border-radius:5px}
 #app.onb .obp p{font-size:14px;line-height:1.65;color:#34483B;text-align:left;width:100%;margin:8px 0 0;flex:none}
-#app.onb .obi{width:100%;max-width:none;height:330px;max-height:44vh;min-height:210px;flex:1;margin:32px 0 20px;background:#DAEAE1;border-radius:15px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;isolation:isolate}
+#app.onb .obi{width:100%;max-width:none;height:330px;max-height:44vh;min-height:210px;flex:1;margin:32px 0 20px;background:var(--icon-bg);border-radius:15px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;isolation:isolate}
 #app.onb .obf{padding:0 20px 30px!important;min-height:128px;gap:16px;justify-content:flex-end}
 #app.onb .obdt{gap:0;min-height:48px;align-items:center}
 #app.onb .obdt button{width:48px;height:48px;border:0;background:transparent;position:relative;transition:none}
@@ -3230,7 +3230,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 @container(max-height:760px){#app.onb .obp{padding-top:80px!important}#app.onb .obp h1{font-size:24px}#app.onb .obi{margin-top:24px;min-height:200px}#app.onb .obf{padding-bottom:24px!important}}
 
 /* 로그인: 브랜드와 입력 카드, SNS 가입 입구를 나눠요. */
-#app.auth,#app.auth .sc{background:#F5F7F4!important}
+#app.auth,#app.auth .sc{background:var(--bg)!important}
 #app.auth:not(.rd):not(.hm):not(.onb):not(.spl) .sc{display:flex!important;flex-direction:column;gap:24px!important;padding:30px 20px!important}
 #app.auth .auth-brand{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:0!important;height:auto!important;margin:auto 0 0}
 #app.auth .auth-logo{width:72px;height:82px;margin:0}
@@ -3250,7 +3250,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 @container(max-height:760px){#app.auth .auth-logo,#app.auth .auth-logo>.brand-logo{width:56px;height:64px}#app.auth .auth-brand h1{font-size:36px!important}}
 
 /* 계정 가입: 입력칸을 화면 바탕 위에 배치해요. */
-#app.signup-account,#app.signup-account .sc{background:#F5F7F4!important}
+#app.signup-account,#app.signup-account .sc{background:var(--bg)!important}
 #app.signup-account .sc{padding-bottom:30px!important}
 #app.signup-account .sc>.sh2:first-child{margin-bottom:30px!important}
 #app.signup-account .sc>h1{font-size:26px!important;font-weight:750;line-height:1.35;text-align:left;letter-spacing:-.035em;margin:0!important;word-break:keep-all}
@@ -3285,7 +3285,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.signup-account :is(input,button):focus-visible{outline:3px solid #174D37;outline-offset:3px}
 
 /* 가입 단계의 공통 표시와 닉네임 입력 */
-#app.signup,#app.signup .sc{background:#F5F7F4!important}
+#app.signup,#app.signup .sc{background:var(--bg)!important}
 #app.signup .sc{padding-bottom:30px!important}
 #app.signup .sc>.signup-heading:first-child{margin-bottom:24px!important;border-bottom:1px solid #B8C5BC!important;background:transparent!important}
 #app.signup .ost{width:100%;height:auto;min-height:32px;margin:0 0 32px;padding:0;justify-content:space-between;gap:6px;flex:none}
@@ -3330,7 +3330,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.signup-goal .goal-error:empty{margin:0}
 
 /* DDTI 소개의 돋보기 */
-#app.signup-intro .tin{margin:0;padding:24px 20px;background:#DAEAE1;border-radius:15px;flex:1 0 auto;min-height:320px;justify-content:center}
+#app.signup-intro .tin{margin:0;padding:24px 20px;background:var(--icon-bg);border-radius:15px;flex:1 0 auto;min-height:320px;justify-content:center}
 #app.signup-intro .tin>.ddti-art{position:relative;width:min(184px,100%);aspect-ratio:184/156;flex:none;margin:0 0 22px}
 .ddti-magnifier{position:absolute;left:33%;top:5%;width:57%;aspect-ratio:1}
 .ddti-handle{position:absolute;left:50%;top:50%;width:89%;height:17%;translate:0 -50%;transform:rotate(45deg);transform-origin:left center}
@@ -3374,7 +3374,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 @container(max-height:760px){#app.signup-quiz .ost{margin-bottom:16px}#app.signup-quiz .bar{margin-bottom:16px}#app.signup-quiz .opts{margin-top:20px;gap:10px}#app.signup-quiz .opt,#app.signup-quiz .opt:not(:first-child){min-height:68px;padding:14px 16px!important}}
 
 /* 가입 결과: 기존 유형 그림과 계산은 유지하고 주변 UI를 맞춰요. */
-#app.entry-result,#app.entry-result .sc{background:#F5F7F4!important}
+#app.entry-result,#app.entry-result .sc{background:var(--bg)!important}
 #app.entry-result .sc{padding-bottom:30px!important}
 #app.entry-result .sc>.signup-heading{border-bottom:1px solid #B8C5BC!important;margin-bottom:24px!important}
 #app.entry-result .ost{margin:0 0 28px;gap:6px;justify-content:space-between;min-height:32px}
@@ -3406,7 +3406,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .consent-popup .consent-footer .btn:disabled{opacity:1!important;background:#DCE3DE!important;color:#4C6152!important}
 
 #app.entry-result .sc>*{flex-shrink:0}
-#app.entry-result .foot.rsf{background:#F5F7F4;box-shadow:none;border-top:1px solid #D0DAD3}
+#app.entry-result .foot.rsf{background:var(--bg);box-shadow:none;border-top:1px solid #D0DAD3}
 
 #app.onb .obp:nth-of-type(3)>.obi{width:calc(100% + 24px);max-width:none;margin-left:-12px;margin-right:-12px}
 #app:is(.auth,.signup-account,.signup,.entry-result) .sh2 .ib{min-width:48px;min-height:48px;width:48px;height:48px}
@@ -3443,8 +3443,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.entry-result .foot.rsf{bottom:-30px;margin-bottom:-30px;padding:10px 20px 12px;gap:12px}
 
 /* 독서 화면도 메인의 단색 바탕과 짙은 초록 도구를 사용해요. */
-#app.rd{--reader-canvas:#F5F7F4;--reader-surface:#FFFFFF;--reader-ink:#17241C;--reader-muted:#34483B;--reader-accent:#174D37;--reader-soft:#DAEAE1;--reader-line:#B8C5BC;background:var(--reader-canvas);color:var(--reader-ink)}
-#app.rd.night{--reader-canvas:#202824;--reader-surface:#2B3730;--reader-ink:#F2F4F3;--reader-muted:#CAD8CF;--reader-accent:#A8D5BB;--reader-soft:#3A5042;--reader-line:#688373;--placeholder-text:#8C9B92}
+#app.rd{--reader-canvas:var(--bg);--reader-surface:#FFFFFF;--reader-ink:#17241C;--reader-muted:#34483B;--reader-accent:#174D37;--reader-soft:#DAEAE1;--reader-line:#B8C5BC;background:var(--reader-canvas);color:var(--reader-ink)}
+#app.rd.night{--reader-canvas:#202824;--reader-surface:#2B3730;--reader-ink:#F2F4F3;--reader-muted:#CAD8CF;--reader-accent:#A8D5BB;--reader-soft:#3A5042;--reader-line:#688373;--icon-bg:var(--reader-soft);--icon-ink:var(--reader-ink);--placeholder-text:#8C9B92}
 #app.rd .sc.rdc{padding-top:0!important;padding-bottom:0!important;background:var(--reader-canvas)}
 /* 상단 제목은 높이와 제목 폭을 함께 늘려요. */
 #app.rd .rh{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;align-items:center;gap:4px;min-height:84px;padding:12px 20px;margin:0 calc(-1*var(--px));background:var(--reader-surface);border-bottom:1px solid var(--reader-line);color:var(--reader-ink)}
@@ -3500,7 +3500,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.rd .cph i{width:40px;height:4px;background:var(--reader-line)}
 #app.rd .cpg{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-bottom:20px;border-bottom:1px solid var(--reader-line)}
 #app.rd .cpt{min-height:80px;padding:8px 4px;gap:8px;border-radius:12px;background:transparent;color:var(--reader-ink);font:600 14px/1.5 Pretendard,sans-serif}
-#app.rd .cpt>span{width:44px;height:44px;background:var(--reader-soft);color:var(--reader-accent);border:0;border-radius:12px}
+#app.rd .cpt>span{width:44px;height:44px;background:var(--icon-bg);color:var(--icon-ink);border:0;border-radius:12px}
 #app.rd .cpt>span .ic{width:24px;height:24px;stroke-width:1.8}
 #app.rd .cpt:active{background:var(--reader-soft)}
 #app.rd .reader-comment-list{max-height:min(42dvh,340px);overflow-y:auto;overscroll-behavior-y:contain}
@@ -3583,9 +3583,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 @media(prefers-reduced-motion:reduce){.entry-logo-spread,#app.spl .entry-logo-cover{display:none}.book-opening-logo.has-book-motion>.brand-logo,#app.spl .entry-logo-motion,#app.spl .spw h1,#app.spl .spw .dke{animation:none!important;opacity:1!important}}
 
 /* 가입 제목 줄은 스크롤 내용이 비치지 않도록 채워요. */
-#app.app:is(.signup,.signup-account,.entry-result,.auth,.compose-page):not(.rd) .sc>.sh2.concept-heading{background:#F5F7F4!important;top:0!important;z-index:10}
+#app.app:is(.signup,.signup-account,.entry-result,.auth,.compose-page):not(.rd) .sc>.sh2.concept-heading{background:var(--bg)!important;top:0!important;z-index:10}
 /* 글쓰기는 커뮤니티에서 여는 독립된 화면이에요. */
-#app.compose-page,#app.compose-page .sc{background:#F5F7F4!important}
+#app.compose-page,#app.compose-page .sc{background:var(--bg)!important}
 #app.compose-page .compose-form{padding:20px;background:#FFFFFF;border-radius:15px;flex:none}
 #app.compose-page .compose-form .sg{margin-bottom:20px}
 #app.compose-page .compose-form .sg>b,#app.compose-page .compose-label,#app.compose-page .bsr>b{display:block;font-size:14px;font-weight:700;line-height:1.5;color:#17241C;margin-bottom:12px}
@@ -3643,13 +3643,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 @container(max-height:760px){#app.onb .obp:nth-of-type(3)>.obi{margin:24px 0;min-height:180px}}
 
 /* 글 설정과 본문을 분리해 같은16px 간격으로 배치해요. */
-#app.compose-page,#app.compose-page .sc{background:#F5F7F4!important}
-#app.app.compose-page:not(.rd) .sc>.sh2.concept-heading{background:#F5F7F4!important}
+#app.compose-page,#app.compose-page .sc{background:var(--bg)!important}
+#app.app.compose-page:not(.rd) .sc>.sh2.concept-heading{background:var(--bg)!important}
 #app.compose-page .compose-form{padding:0;background:transparent;border-radius:0}
 #app.compose-page .compose-submit{flex:none;min-width:64px;min-height:48px;border:0;border-radius:10px;background:#174D37;color:#FFFFFF;font:700 14px/1.5 Pretendard,sans-serif;padding:10px 14px}
 #app.app.compose-page:not(.hm):not(.rd):not(.onb):not(.spl)>.sc{padding-bottom:190px!important;scroll-padding:80px 0 190px}
 #app.compose-page .compose-head-spacer{width:48px;min-width:48px;flex:none}
-#app.compose-page>.compose-footer{position:absolute;left:0;right:0;top:auto;bottom:88px;transform:none;display:block;padding:16px 20px;margin:0;height:auto;background:#F5F7F4;border-top:1px solid #D7E0D9;z-index:25}
+#app.compose-page>.compose-footer{position:absolute;left:0;right:0;top:auto;bottom:88px;transform:none;display:block;padding:16px 20px;margin:0;height:auto;background:var(--bg);border-top:1px solid #D7E0D9;z-index:25}
 #app.compose-page .compose-footer .compose-submit{width:100%;min-height:52px;font-size:16px;border-radius:10px}
 #app.compose-page .compose-submit:disabled{background:#DCE3DE;color:var(--tx3);cursor:wait}
 #app.compose-page .compose-author{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding:0 4px}
@@ -3660,20 +3660,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.compose-page .compose-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:16px;margin-bottom:16px;background:#FFFFFF;border:1px solid #D7E0D9;border-radius:15px}
 #app.compose-page .compose-field{min-width:0}
 #app.compose-page .compose-field label{display:block;margin:0 0 8px;font-size:14px;font-weight:650;line-height:1.5;color:#34483B}
-#app.compose-page .compose-form select{width:100%;min-width:0;max-width:100%;min-height:48px;padding:10px 6px;border:1px solid #AFBDB3;border-radius:10px;background:#F5F7F4;color:#17241C;font:600 16px/1.5 Pretendard,sans-serif;cursor:pointer}
+#app.compose-page .compose-form select{width:100%;min-width:0;max-width:100%;min-height:48px;padding:10px 6px;border:1px solid #AFBDB3;border-radius:10px;background:var(--bg);color:#17241C;font:600 16px/1.5 Pretendard,sans-serif;cursor:pointer}
 #app.compose-page .compose-editor{padding:20px;margin-bottom:16px;background:#FFFFFF;border:1px solid #D7E0D9;border-radius:15px}
 #app.compose-page .compose-editor .compose-label{margin:0 0 12px;font-size:16px;font-weight:700;color:#17241C}
 #app.compose-page .compose-form :is(#ct,#cm-body){width:100%;height:260px;min-height:220px;padding:8px 0;border:0!important;border-radius:6px;background:#FFFFFF;color:#17241C;font-size:16px;line-height:1.8;margin:0;resize:vertical}
 #app.compose-page .compose-form :is(#ct,#cm-body):focus-visible{outline:2px solid #174D37;outline-offset:4px;box-shadow:none}
 #app.compose-page .bsr{background:#FFFFFF;border:1px solid #D7E0D9;padding:20px;border-radius:15px;margin:0 0 16px}
 #app.compose-page .bsr>label,#app.compose-page .compose-poll>label{display:block;font-size:16px;font-weight:650;line-height:1.5;color:#17241C;margin-bottom:8px}
-#app.compose-page .bsr #bq{background:#F5F7F4;font-size:16px;min-height:48px;padding:10px 12px}
+#app.compose-page .bsr #bq{background:var(--bg);font-size:16px;min-height:48px;padding:10px 12px}
 #app.compose-page .bsi{gap:12px;align-items:center}
 #app.compose-page .bsi .bt{min-width:0;flex:1;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
 #app.compose-page .bsi .bt b{font-size:16px;line-height:1.5;color:#17241C}
 #app.compose-page .bsi .bt small{font-size:14px;line-height:1.5;color:#34483B}
 #app.compose-page .compose-poll{padding:20px;border:1px solid #D7E0D9;background:#FFFFFF;border-radius:15px;margin:0 0 16px;min-width:0}
-#app.compose-page .compose-poll input{margin-bottom:16px;font-size:16px;background:#F5F7F4}
+#app.compose-page .compose-poll input{margin-bottom:16px;font-size:16px;background:var(--bg)}
 #app.compose-page .compose-poll #o1{margin-bottom:0}
 #app.compose-page :is(#ce,#cm-compose-error){font-size:14px;line-height:1.65;color:var(--state-error);margin:0 0 16px;word-break:keep-all}
 #app.compose-page #ce:empty{display:none}
@@ -3689,27 +3689,27 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.compose-page .compose-form select{background:#FFF;padding:10px 12px;font-size:14px}
 #app.compose-page .compose-editor{padding:24px 0;margin:0;border:0;border-radius:0}
 #app.compose-page .compose-form :is(#ct,#cm-body){height:220px;min-height:176px;padding:12px 0}
-#app.compose-page .compose-form #cm-body{padding-inline:10px;background:#F5F7F4}
+#app.compose-page .compose-form #cm-body{padding-inline:10px;background:var(--bg)}
 @container(max-height:760px){#app.compose-page .compose-form :is(#ct,#cm-body){height:176px}}
 #app.compose-page .bsr{padding:20px 0 0;margin:0 0 20px;border:0;border-top:1px solid #D7E0D9;border-radius:0}
 #app.compose-page .bsr h3{margin:0 0 12px;font-size:14px;line-height:1.5;font-weight:600;color:#34483B}
-#app.compose-page .compose-book-open{width:100%;min-height:76px;display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #AFBDB3;border-radius:10px;background:#F5F7F4;text-align:left;color:#174D37;cursor:pointer}
+#app.compose-page .compose-book-open{width:100%;min-height:76px;display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #AFBDB3;border-radius:10px;background:var(--bg);text-align:left;color:#174D37;cursor:pointer}
 #app.compose-page .compose-form :is(select,.compose-book-open):disabled{background:#E9EDE9;color:var(--tx3);cursor:not-allowed}
-#app.compose-page .compose-book-plus{display:grid;place-items:center;flex:none;width:36px;height:48px;font-size:26px;font-weight:400;background:#DAEAE1;border-radius:6px}
+#app.compose-page .compose-book-plus{display:grid;place-items:center;flex:none;width:36px;height:48px;font-size:26px;font-weight:400;background:var(--icon-bg);color:var(--icon-ink);border-radius:6px}
 #app.compose-page .compose-book-cover{position:relative;width:36px;height:50px;flex:none;display:block;overflow:hidden;border-radius:4px}
 #app.compose-page .compose-book-cover>svg,#app.compose-page .compose-book-cover>span{display:block;width:100%;height:100%}
 #app.compose-page .bt{display:flex;flex:1;flex-direction:column;gap:4px;min-width:0;word-break:keep-all;overflow-wrap:anywhere;white-space:normal}
 #app.compose-page .bt b{font-size:16px;line-height:1.5;color:#17241C}
 #app.compose-page .bt small{font-size:14px;line-height:1.5;color:#34483B}
 #app.compose-page .compose-book-change{font-size:14px;font-weight:600;flex:none}
-#app.compose-page .compose-poll{padding:16px;margin:0 0 16px;background:#F5F7F4}
+#app.compose-page .compose-poll{padding:16px;margin:0 0 16px;background:var(--bg)}
 #app.compose-page .compose-poll input:last-child{margin-bottom:0}
 #app.compose-page>#ov2{z-index:30}
 #app.compose-page>#dlg{z-index:31}
 #app.compose-page #dlg.compose-book-picker{display:flex;flex-direction:column;width:calc(100% - 40px);max-height:calc(100% - 48px);padding:20px;border-radius:15px;overflow:hidden;background:#FFF}
 #app.compose-page #dlg.compose-book-picker>h3{font-size:20px;line-height:1.5;margin:0 0 20px;flex:none}
 #app.compose-page .compose-picker-label{font-size:14px;line-height:1.5;margin-bottom:8px;color:#34483B;flex:none}
-#app.compose-page #dlg #bq{width:100%;min-width:0;min-height:52px;padding:12px;border:1px solid #91A599;border-radius:10px;background:#F5F7F4;color:#17241C;font:400 16px/1.5 Pretendard,sans-serif;flex:none}
+#app.compose-page #dlg #bq{width:100%;min-width:0;min-height:52px;padding:12px;border:1px solid #91A599;border-radius:10px;background:var(--bg);color:#17241C;font:400 16px/1.5 Pretendard,sans-serif;flex:none}
 #app.compose-page #dlg .bls{overflow-y:auto;min-height:0;margin:16px 0 0;overscroll-behavior:contain}
 #app.compose-page #dlg .bsh{display:block;margin:0 0 12px;font-size:14px;line-height:1.5;color:#34483B}
 #app.compose-page #dlg .bsi{display:flex;width:100%;gap:12px;align-items:center;min-height:76px;padding:12px 0;border:0;border-bottom:1px solid #D7E0D9;background:#FFF;text-align:left}
@@ -3791,7 +3791,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.notification-page .sc>.sh2.concept-heading{--header-side:80px;margin-bottom:24px!important;gap:0}
 #app.notification-page .nall{justify-self:end;min-height:48px}
 #app.notification-page .ntm{gap:12px;padding:20px;margin:0 0 16px;background:var(--card);border:1px solid var(--line);border-radius:15px;box-shadow:none}
-#app.notification-page .nti{width:40px!important;height:40px!important;border-radius:12px;background:var(--soft);color:var(--strong)}
+#app.notification-page .nti{width:40px!important;height:40px!important;border-radius:12px;background:var(--icon-bg);color:var(--icon-ink)}
 #app.notification-page .nti .ic{width:30px!important;height:30px!important}
 #app.notification-page .ntm>.ic{width:16px!important;height:16px!important;color:var(--tx3);flex:none}
 #app.notification-page .ntx b{font-size:14px!important;font-weight:500;line-height:1.6;word-break:keep-all}
@@ -4009,9 +4009,9 @@ body{font-size:var(--font-body)}
 #app.app:not(.rd):not(.spl):not(.onb)>.sc[data-view-enter=true]{animation:screen-soft-in .18s ease-out both}
 #app.app #dlg,dialog[open]{animation:panel-soft-in .18s cubic-bezier(.2,.7,.25,1) both}
 #app.app #sheet.on{animation:panel-soft-in .22s cubic-bezier(.2,.7,.25,1) both}
-dialog.app-loading-screen{position:fixed;inset:0;box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#F5F7F4;color:#174D37;text-align:center}
+dialog.app-loading-screen{position:fixed;inset:0;box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--bg);color:#174D37;text-align:center}
 dialog.app-loading-screen[open]{display:grid;place-items:center;animation:screen-soft-in .16s ease-out both}
-dialog.app-loading-screen::backdrop{background:#F5F7F4}
+dialog.app-loading-screen::backdrop{background:var(--bg)}
 .app-loading-content{display:grid;justify-items:center;gap:18px;padding:24px}
 .app-loading-logo{width:min(96px,34vw);margin-bottom:2px}
 .app-loading-content p{font-size:16px;font-weight:600;line-height:1.5;word-break:keep-all;outline:none}
@@ -4029,7 +4029,7 @@ dialog.app-loading-screen::backdrop{background:#F5F7F4}
 #app.hm .cx-state-heading p{margin:8px 0 0;font-size:14px;line-height:1.6;color:#34483B}
 #app.hm .cx-state-art{margin:0 20px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;min-height:0;min-width:0}
 :root{--three-books-pink:#FFBBD1;--three-books-yellow:#FFF3A0;--three-books-blue:#BDE6F7}
-#app.hm .cx-guest-art{position:relative;isolation:isolate;overflow:hidden;background:#EAF0E9;border-radius:10px}
+#app.hm .cx-guest-art{position:relative;isolation:isolate;overflow:hidden;background:var(--icon-bg);border-radius:10px}
 #app.hm .cx-guest-art::after{content:'';position:absolute;left:18%;right:18%;bottom:21px;height:9px;background:#174D3714;border-radius:50%;filter:blur(5px)}
 #app.hm .cx-blank-book{position:absolute;width:min(110px,36%);height:auto;aspect-ratio:94/138;border-radius:6px 10px 10px 6px;box-shadow:3px 6px 0 #FFFFFF,4px 7px 0 #DECFC7;top:50%;bottom:auto;transform:translateY(-50%);display:grid;place-items:center;border-left:5px solid #00000012;background:var(--three-books-pink);color:#692B43;z-index:1}
 #app.hm .cx-blank-book:first-child{background:var(--three-books-yellow);transform:translate(-68%,-50%) rotate(-13deg);color:#674710;z-index:0}
@@ -4071,7 +4071,7 @@ dialog.app-loading-screen::backdrop{background:#F5F7F4}
 #app.hm .cx-state-progress .cx-inline-meter i{background:#174D37}
 #app.hm .cx-state-goal{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;font-size:14px;color:#34483B;flex-wrap:wrap}
 #app.hm .cx-state-goal b{font-size:16px;color:#174D37}
-#app.pf .pfc.pfa>span{background:#E6EEE8!important;color:#174D37!important;border:1px dashed #91A599}
+#app.pf .pfc.pfa>span{background:var(--icon-bg)!important;color:var(--icon-ink)!important;border:1px dashed #BDBDBD}
 #app.pf .pfc.pfa>span .ic{width:30px;height:30px}
 #app #dlg.friend-search{max-height:calc(100% - 48px);padding:20px;border-radius:15px!important}
 #app .friend-search-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
@@ -7475,7 +7475,7 @@ async function cxEnterReading(k,button){
   var a=app.getBoundingClientRect(),r=source.getBoundingClientRect(),matrix=new DOMMatrixReadOnly(getComputedStyle(source).transform),zoom=a.width/app.offsetWidth,originalW=source.offsetWidth*zoom*Math.hypot(matrix.a,matrix.b),originalH=source.offsetHeight*zoom*Math.hypot(matrix.c,matrix.d),angle=Math.atan2(matrix.b,matrix.a)*180/Math.PI;
   var width=Math.min(164,a.width*.4),height=width*source.offsetHeight/source.offsetWidth,left=(a.width-width)/2,top=(a.height-height)/2-12;
   layer=document.createElement('div');layer.className='cx-reading-transition';layer.dataset.phase='travel';layer.setAttribute('aria-hidden','true');layer.style.cssText='position:fixed;left:'+a.left+'px;top:'+a.top+'px;width:'+a.width+'px;height:'+a.height+'px;overflow:hidden;z-index:2147483000;pointer-events:auto;isolation:isolate;';
-  var veil=document.createElement('div');veil.style.cssText='position:absolute;inset:0;opacity:0;background:'+(S&&S.n===1?'#202824':'#F5F7F4')+';';
+  var veil=document.createElement('div');veil.style.cssText='position:absolute;inset:0;opacity:0;background:'+(S&&S.n===1?'#202824':'var(--bg)')+';';
   var cover=document.createElement('div');cover.className='cx-reading-transition-cover';cover.style.cssText='position:absolute;left:'+left+'px;top:'+top+'px;width:'+width+'px;height:'+height+'px;transform-origin:center;will-change:transform,opacity;';
   var scene=document.createElement('div');scene.className='cx-motion-book-scene';
   var book=document.createElement('div');book.className='cx-motion-book';
