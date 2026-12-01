@@ -3631,7 +3631,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.hm .cx-picker-book>b{font-size:14px;line-height:1.5;font-weight:700;margin-top:16px;word-break:keep-all;overflow-wrap:anywhere}
 #app.hm .cx-picker-book>small{font-size:14px;line-height:1.5;color:#34483B;margin-top:6px}
 #app.hm .cx-book-picker button:focus-visible{outline:3px solid #174D37;outline-offset:4px}
-#app.hm .cx-book-picker[inert]{pointer-events:none}
 /* 홈 아이콘도 다른 주요 메뉴와 같은 크기와 선택 표시를 사용해요. */
 
 
@@ -4303,7 +4302,7 @@ var D=[["시작한 책은 마지막 장까지 가야 마음이 놓이는 사람�
 var step=0,ans=[null,null,null,null],app=document.getElementById("app");
 var activeViewHandoff=null;
 function viewMotionEnabled(){return typeof Element.prototype.animate==='function'&&!matchMedia('(prefers-reduced-motion: reduce)').matches}
-function viewHandoff(target,kind,draw,onClean){
+function viewHandoff(target,kind,draw){
  if(!target||!target.isConnected||!viewMotionEnabled())return false;
  var bounds=app.getBoundingClientRect(),rect=target.getBoundingClientRect();
  if(!bounds.width||!bounds.height||!rect.width||!rect.height||rect.bottom<=bounds.top||rect.top>=bounds.bottom)return false;
@@ -4319,7 +4318,6 @@ function viewHandoff(target,kind,draw,onClean){
   app.removeEventListener('scroll',clean,true);window.removeEventListener('resize',clean);
   layer.remove();animations.forEach(function(animation){animation.cancel()});
   if(activeViewHandoff===motion)activeViewHandoff=null;
-  if(onClean)onClean();
   resolveMotion();
  }
  activeViewHandoff=motion;document.body.appendChild(layer);
@@ -4335,8 +4333,8 @@ function handoffPiece(layer,bounds,rect,content){
  Object.assign(piece.style,{left:(rect.left-bounds.left)+'px',top:(rect.top-bounds.top)+'px',width:rect.width+'px',height:rect.height+'px'});
  piece.appendChild(content);layer.appendChild(piece);return piece;
 }
-function handoffPose(from,to,angle,zoom){
- var x=(from.left+from.width/2-to.left-to.width/2)/(zoom||1),y=(from.top+from.height/2-to.top-to.height/2)/(zoom||1);
+function handoffPose(from,to,angle){
+ var x=from.left+from.width/2-to.left-to.width/2,y=from.top+from.height/2-to.top-to.height/2;
  return 'translate('+x+'px,'+y+'px) rotate('+angle+'deg) scale('+from.width/to.width+','+from.height/to.height+')';
 }
 function bar(n){var s="";for(var i=0;i<Q.length;i++)s+='<i class="'+(i<n?"on":"")+'"></i>';return'<div class="bar" aria-hidden="true">'+s+'</div>'}
@@ -7616,9 +7614,7 @@ function cxOpenReadingBooks(books){
  if(activeViewHandoff)activeViewHandoff.cancel();
  if(document.getElementById('cx-book-picker'))return;
  var trigger=document.getElementById('cx-detail'),source={},bounds=app.getBoundingClientRect();
- trigger.querySelectorAll('[data-stack-book]').forEach(function(layer){
-  var rect=layer.getBoundingClientRect();source[layer.dataset.stackBook]={rect:rect,pose:readingCoverBox(layer,bounds,rect)};
- });
+ trigger.querySelectorAll('[data-stack-book]').forEach(function(layer){source[layer.dataset.stackBook]=layer.getBoundingClientRect()});
  var overlay=document.createElement('div');overlay.id='cx-book-picker';overlay.className='cx-book-picker';overlay.innerHTML='<section class="cx-picker-panel" role="dialog" aria-modal="true" aria-labelledby="cx-picker-title"><header><h2 id="cx-picker-title">읽는 중인 책</h2><button class="cx-picker-close" aria-label="닫기">'+ic('close')+'</button></header><div class="cx-picker-books" style="--book-count:'+books.length+'">'+books.map(function(k){var q=bprog(k);return '<button class="cx-picker-book" data-reading-book="'+k+'" aria-pressed="'+(k===DEF)+'" aria-label="'+esc(LB[k][0])+', '+q.c+'% 읽음, 카드에 표시하기"><span>'+coverSVG(k,null,true,107,154.12)+'</span><b>'+esc(LB[k][0])+'</b><small>'+q.c+'%</small></button>'}).join('')+'</div></section>';
  app.appendChild(overlay);trigger.setAttribute('aria-expanded','true');var animate=viewMotionEnabled();
  function close(){overlay.remove();if(trigger.isConnected){trigger.setAttribute('aria-expanded','false');trigger.focus({preventScroll:true})}}
@@ -7633,21 +7629,13 @@ function cxOpenReadingBooks(books){
    var target=chooser.querySelector('[data-stack-book="'+key+'"]');
    viewHandoff(target,'book-choice',function(layer,bounds,to,play){
     var destination=readingCoverBox(target,bounds,to),piece=handoffPiece(layer,bounds,destination,art);
-    var duration=650,curve='cubic-bezier(.35,.1,.25,1)',panel=overlay.querySelector('.cx-picker-panel');
-    overlay.inert=true;overlay.setAttribute('aria-hidden','true');cover.style.visibility='hidden';app.appendChild(overlay);
-    play(panel,[{opacity:1},{opacity:0}],{duration:270,easing:'ease-out',fill:'both'});
-    play(overlay,[{backgroundColor:getComputedStyle(overlay).backgroundColor},{backgroundColor:'transparent'}],{duration:420,easing:'ease-out',fill:'both'});
+    var duration=650,curve='cubic-bezier(.2,.75,.25,1)';
     play(piece,[{transform:handoffPose(from,destination,0)},{transform:'rotate('+destination.angle+'deg)'}],{duration:duration,easing:curve,fill:'both'});
     play(target,[{opacity:0},{opacity:0,offset:1}],{duration:duration,fill:'both'});
-    chooser.querySelectorAll('[data-stack-book]').forEach(function(book){
-     var previous=source[book.dataset.stackBook];if(book===target||!previous)return;
-     var next=readingCoverBox(book,bounds,book.getBoundingClientRect()),finalTransform=getComputedStyle(book).transform;
-     play(book,[{transform:handoffPose(previous.pose,next,previous.pose.angle-next.angle,bounds.width/app.offsetWidth)+' '+finalTransform},{transform:finalTransform}],{delay:80,duration:490,easing:curve,fill:'both'});
-    });
     var info=app.querySelector('.cx-state-book-info');if(info)play(info,[{opacity:0},{opacity:1}],{delay:220,duration:380,easing:'ease-out',fill:'both'});
-   },function(){overlay.remove()});
+   });
   };
-  if(animate&&source[key]){var to=cover.getBoundingClientRect(),from=source[key].rect,scale=bounds.width/app.offsetWidth;cover.animate([{transform:'translate('+((from.left+from.width/2-to.left-to.width/2)/scale)+'px,'+((from.top+from.height/2-to.top-to.height/2)/scale)+'px) scale('+(from.width/to.width)+','+(from.height/to.height)+')',opacity:.7},{transform:'none',opacity:1}],{duration:420,easing:'cubic-bezier(.2,.75,.25,1)',fill:'backwards'})}
+  if(animate&&source[key]){var to=cover.getBoundingClientRect(),from=source[key],scale=bounds.width/app.offsetWidth;cover.animate([{transform:'translate('+((from.left+from.width/2-to.left-to.width/2)/scale)+'px,'+((from.top+from.height/2-to.top-to.height/2)/scale)+'px) scale('+(from.width/to.width)+','+(from.height/to.height)+')',opacity:.7},{transform:'none',opacity:1}],{duration:420,easing:'cubic-bezier(.2,.75,.25,1)',fill:'backwards'})}
  });
  overlay.onkeydown=function(e){if(e.key==='Escape'){e.preventDefault();close();return}if(e.key==='Tab'){var list=Array.from(overlay.querySelectorAll('button')),first=list[0],last=list[list.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}};
  overlay.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
@@ -8217,7 +8205,7 @@ function privacyNotice(){var close=pop('<h3>개인정보 처리 안내</h3><p><b
  var previousHome=home;home=function(){
   var args=arguments,out=previousHome.apply(this,args);
   function refresh(){
-   if(!app.classList.contains('hm')||app.querySelector('#dlg,dialog[open],#cx-book-picker:not([inert])'))return;
+   if(!app.classList.contains('hm')||app.querySelector('#dlg,dialog[open],#cx-book-picker'))return;
    if(activeViewHandoff){activeViewHandoff.done.then(refresh);return}
    var sc=app.querySelector('.sc'),top=sc?sc.scrollTop:0,focus=app.querySelector('#cx-detail:focus,#cx-read:focus')?.id;
    previousHome.apply(null,args);var next=app.querySelector('.sc');if(next)next.scrollTop=top;
