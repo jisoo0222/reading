@@ -1863,14 +1863,7 @@ body:has(.app.hso) #pawf{display:none!important}
 #app.pf .pset2{display:none!important}
 #app.pf .myp{margin-top:16px}
 
-/* 자물쇠 = 프로필 공개/비공개, 설정은 아래 줄로 */
 #app.pf .pset2{display:flex!important}
-#dlg .mp-lock{width:52px;height:48px;padding:0;flex:none;display:grid;place-items:center;border:0;border-radius:12px;background:transparent;color:var(--pri);cursor:pointer}
-#dlg .mp-lock::before,#dlg .mp-lock .ic{grid-area:1/1}
-#dlg .mp-lock::before{content:"";width:32px;height:32px;border:1px solid var(--bd);border-radius:50%;background:var(--card)}
-#dlg .mp-lock[aria-pressed="true"]{color:var(--onpri)}
-#dlg .mp-lock[aria-pressed="true"]::before{background:var(--pri);border-color:var(--pri)}
-#dlg .mp-lock .ic{width:17px;height:17px;color:inherit}
 
 /* ===== 기본 윗 여백 (Space/top 16): 탭 화면은 모두 위 16에서 시작 ===== */
 :root{--s-top:16px}
@@ -3143,12 +3136,36 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.pf .profile-name small{display:block;margin-top:4px;font-size:14px;color:#34483B}
 #app.pf .profile-edit{flex:none;display:grid;place-items:center;width:48px;height:48px;padding:0;border:1px solid #D0DAD3;border-radius:15px;background:transparent;color:#174D37;cursor:pointer}
 #app.pf .profile-edit .ic{width:20px;height:20px}
-#app #dlg .profile-account-actions{margin-top:20px;padding-top:14px;border-top:1px solid var(--line)}
-#app #dlg .profile-account-actions h4{margin:0 0 2px;color:var(--sub);font-size:14px;font-weight:700}
-#app #dlg .profile-account-actions button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;padding:8px 0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer}
-#app #dlg .profile-account-actions button+button{border-top:1px solid var(--line)}
-#app #dlg .profile-account-actions button .ic{flex:none;width:16px;height:16px;color:var(--sub)}
-#app #dlg .profile-account-actions #account-delete-open{color:#A02B3C}
+#app #dlg.profile-settings-dialog{display:flex;flex-direction:column;width:min(calc(100% - 32px),380px);max-height:calc(100% - 40px);padding:0;overflow:hidden}
+.profile-settings-head{display:flex;flex:none;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px 8px 20px;border-bottom:1px solid var(--line)}
+#dlg .profile-settings-head h3{margin:0;color:var(--ink);font-size:18px}
+.profile-settings-close{display:grid;place-items:center;flex:none;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:var(--bg);color:var(--ink);cursor:pointer}
+.profile-settings-close .ic{width:20px;height:20px}
+.profile-settings-body{min-height:0;overflow-y:auto;overscroll-behavior-y:contain;padding:16px 20px 10px}
+#dlg .profile-settings-identity{margin:0 0 16px;gap:12px}
+#dlg .profile-settings-identity .av3{display:grid;place-items:center;flex:none;width:56px;height:56px;background:var(--soft);color:var(--pri);font-size:20px}
+#dlg .profile-settings-identity .av3 .ic{width:24px;height:24px}
+#dlg .profile-settings-identity label{flex:1;min-width:0;color:var(--ink);font-weight:600}
+#dlg .profile-settings-identity #mnm{min-height:48px;margin-top:4px;background:var(--card)}
+.profile-settings-options{padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.profile-settings-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:56px;padding:8px 0;word-break:keep-all}
+.profile-settings-row+.profile-settings-row{border-top:1px solid var(--line)}
+.profile-settings-row :is(label,b){color:var(--ink);font-size:14px;font-weight:650}
+.profile-settings-row small:not(:empty){display:block;color:var(--sub);font-size:13px;line-height:1.45}
+.profile-settings-goal{flex-wrap:wrap}
+#dlg .profile-settings-goal .profile-goal-input{margin:0}
+#dlg .profile-settings-goal #mgr{width:64px;background:var(--card)}
+#dlg .profile-settings-goal .profile-goal-error{flex-basis:100%;margin:0;color:var(--state-error)}
+#dlg .profile-account-actions{margin-top:16px}
+#dlg .profile-account-actions h4{margin:0 0 2px;color:var(--sub);font-size:14px;font-weight:700}
+#dlg .profile-account-actions button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;padding:8px 0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer}
+#dlg .profile-account-actions button+button{border-top:1px solid var(--line)}
+#dlg .profile-account-actions button .ic{flex:none;width:16px;height:16px;color:var(--sub)}
+#dlg .profile-account-actions #account-delete-open{color:var(--state-error)}
+.profile-settings-foot{flex:none;padding:12px 20px;border-top:1px solid var(--line);background:var(--card)}
+.profile-settings-foot .btn{width:100%}
+#dlg .profile-settings-foot #mer{margin:0 0 8px;color:var(--state-error);font-size:14px;white-space:pre-line}
+#dlg .profile-settings-foot #mer:empty{display:none}
 #app.pf .profile-daily{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px;padding:16px 0;border-top:1px solid #D0DAD3}
 #app.pf .profile-daily>span{display:flex;align-items:center;gap:9px;font-size:14px;color:#34483B}
 #app.pf .profile-daily .ic{width:18px;height:18px;color:#174D37}
@@ -5104,22 +5121,24 @@ function meEdit(){
  var nickname=profileNickname(),v={n:nickname,p:MEP,s:SHB.slice(),ag:AGE,go:GOAL,rv:RECV,pr:PRIV},o=document.createElement("div"),d=document.createElement("div");o.id="ov2";d.id="dlg";d._a11yReturn=document.activeElement;d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-labelledby","dt");
  function x(){o.remove();d.remove()}
  function main(){
-   d.innerHTML='<h3 id="dt">프로필 설정</h3><div class="mep"><button type="button" class="av3" id="mav" aria-label="프로필 사진 바꾸기">'+(v.p?'':esc((v.n||nickname).charAt(0)))+'</button><input type="file" id="mfi" hidden accept="image/*,.heic,.heif,.jpg,.jpeg,.png,.gif,.webp"></div>'
-   +'<label class="mel">닉네임<input id="mnm" maxlength="10" autocomplete="off" placeholder="'+DEFAULT_PROFILE_NAME+'"></label>'
-   +'<div class="mel"><label for="mgr">하루 목표</label><div class="profile-goal-input"><input type="number" id="mgr" inputmode="numeric" min="1" max="300" step="1" value="'+(v.go||10)+'" aria-describedby="mgr-error" required><span>쪽</span></div><small class="profile-goal-error" id="mgr-error" role="status"></small></div>'
-   +'<div class="mel mrc"><div><b>프로필 공개 설정</b><small id="mpr-state" aria-live="polite">'+(v.pr?'프로필이 비공개예요.':'프로필이 공개예요.')+'</small></div><button type="button" class="mp-lock" id="mpr" aria-pressed="'+!!v.pr+'" aria-label="'+(v.pr?'프로필 공개로 바꾸기':'프로필 비공개로 바꾸기')+'">'+lk(v.pr?0:2)+'</button></div>'
-    +'<div class="mel mrc"><div><b>추천 친구로 보이기</b><small id="mrv-help"></small></div>'+switchControl('mrv','추천 친구로 보이기',v.rv&&!v.pr,'mrv-help')+'</div>'
-   +'<p id="mer" style="color:var(--sub);font-size:14px;margin:8px 0 0;min-height:18px"></p><div class="dbt"><button class="btn ghost" id="mcx">취소</button><button class="btn" id="msv">저장</button></div>'
-   +(AUTH_SESSION.signedIn?'<section class="profile-account-actions" aria-labelledby="profile-account-title"><h4 id="profile-account-title">계정</h4><button id="profile-logout" type="button">로그아웃'+ic('next')+'</button><button id="account-delete-open" type="button">회원 탈퇴'+ic('next')+'</button></section>':'');
+   d.classList.add('profile-settings-dialog');
+   d.innerHTML='<header class="profile-settings-head"><h3 id="dt">프로필 설정</h3><button class="profile-settings-close" id="mcx" type="button" aria-label="닫기">'+ic('close')+'</button></header>'
+   +'<div class="profile-settings-body"><div class="mep profile-settings-identity"><button type="button" class="av3" id="mav" aria-label="프로필 사진 바꾸기">'+(v.p?'':v.n?esc(v.n.charAt(0)):ic('person'))+'</button><input type="file" id="mfi" hidden accept="image/*,.heic,.heif,.jpg,.jpeg,.png,.gif,.webp">'
+   +'<label class="mel">닉네임<input id="mnm" maxlength="10" autocomplete="off" placeholder="'+DEFAULT_PROFILE_NAME+'"></label></div>'
+   +'<div class="profile-settings-options"><div class="profile-settings-row profile-settings-goal"><label for="mgr">하루 독서 목표</label><div class="profile-goal-input"><input type="number" id="mgr" inputmode="numeric" min="1" max="300" step="1" value="'+(v.go||10)+'" aria-describedby="mgr-error" required><span>쪽</span></div><small class="profile-goal-error" id="mgr-error" role="status"></small></div>'
+   +'<div class="profile-settings-row"><div><b>프로필 비공개</b><small id="mpr-state" aria-live="polite">'+(v.pr?'프로필이 비공개예요.':'프로필이 공개예요.')+'</small></div>'+switchControl('mpr','프로필 비공개',v.pr,'mpr-state')+'</div>'
+   +'<div class="profile-settings-row"><div><b>추천 친구로 보이기</b><small id="mrv-help"></small></div>'+switchControl('mrv','추천 친구로 보이기',v.rv&&!v.pr,'mrv-help')+'</div></div>'
+   +(AUTH_SESSION.signedIn?'<section class="profile-account-actions" aria-labelledby="profile-account-title"><h4 id="profile-account-title">계정</h4><button id="profile-logout" type="button">로그아웃'+ic('next')+'</button><button id="account-delete-open" type="button">회원 탈퇴'+ic('next')+'</button></section>':'')
+   +'</div><footer class="profile-settings-foot"><p id="mer" role="status"></p><button class="btn" id="msv" type="button">저장</button></footer>';
    var recommend=document.getElementById("mrv"),recommendHelp=document.getElementById("mrv-help");
    function showRecommend(){recommend.disabled=!!v.pr;recommend.setAttribute("aria-checked",!!v.rv&&!v.pr);recommendHelp.textContent=v.pr?"프로필을 공개하면 추천 친구로 보일 수 있어요.":"켜 두면 다른 독자에게 나를 추천 친구·추천 메이트로 보여 줘요."}
-   document.getElementById("mpr").onclick=function(){v.pr=v.pr?0:1;this.setAttribute("aria-pressed",!!v.pr);this.setAttribute("aria-label",v.pr?"프로필 공개로 바꾸기":"프로필 비공개로 바꾸기");this.innerHTML=lk(v.pr?0:2);document.getElementById("mpr-state").textContent=v.pr?"프로필이 비공개예요.":"프로필이 공개예요.";showRecommend()};
+   document.getElementById("mpr").onclick=function(){v.pr=v.pr?0:1;this.setAttribute("aria-checked",!!v.pr);document.getElementById("mpr-state").textContent=v.pr?"프로필이 비공개예요.":"프로필이 공개예요.";showRecommend()};
    recommend.onclick=function(){v.rv=v.rv?0:1;showRecommend()};showRecommend();
   var nm=document.getElementById("mnm"),fi=document.getElementById("mfi"),photo=document.getElementById("mav"),daily=document.getElementById("mgr"),save=document.getElementById("msv");
   function showAccountAction(action,trigger){
    if(save.hasAttribute('aria-busy'))return;
-   var position=d.scrollTop;x();
-   action(function(){app.append(o,d);d.scrollTop=position;trigger.focus({preventScroll:true})});
+   var body=d.querySelector('.profile-settings-body'),position=body.scrollTop;x();
+   action(function(){app.append(o,d);body.scrollTop=position;trigger.focus({preventScroll:true})});
   }
   var signOut=d.querySelector('#profile-logout'),deleteAccount=d.querySelector('#account-delete-open');
   if(signOut)signOut.onclick=function(){showAccountAction(confirmSignOut,signOut)};
@@ -5143,6 +5162,7 @@ function meEdit(){
   document.getElementById("mcx").onclick=x;
   document.getElementById("msv").onclick=async function(){var n=v.n.trim();if(!n){document.getElementById("mer").textContent="닉네임을 입력해 주세요.";return}var button=document.getElementById("msv");button.disabled=true;button.setAttribute('aria-busy','true');try{if(SB_SESSION)await sbSaveMember({nickname:n,avatar_url:v.p||null,age:v.ag,daily_goal:v.go,discoverable:!!v.rv&&!v.pr})}catch(e){document.getElementById("mer").style.whiteSpace='pre-line';document.getElementById("mer").textContent=e.message;button.disabled=false;button.removeAttribute('aria-busy');return}var changed=PRIV!==v.pr;ME=n;MEP=v.p;AGE=v.ag;GOAL=v.go;RECV=v.rv;PRIV=v.pr;x();profile();if(changed)ptToast(PRIV?"프로필을 비공개로 바꿨어요.":"프로필을 공개로 바꿨어요.","success")}}
  function pick(){
+  d.classList.remove('profile-settings-dialog');
   d.innerHTML='<h3 id="dt">책장에 보여줄 책</h3><p class="sm" style="font-size:14px">홈 책장에 꽂을 책을 골라 주세요.<br>최대 '+SHMAX+'권까지 고를 수 있어요.</p><div class="mpl">'+RDB.map(function(b,k){var on=v.s.indexOf(k)>-1;return'<button class="mpi" data-k="'+k+'" aria-pressed="'+on+'"><i data-bt="'+esc(b[0])+'" style="background:'+BC[k%3]+'"></i><span><b>'+b[0]+'</b><small>'+b[1]+'</small></span><em aria-hidden="true">'+(on?ic("check"):"")+'</em></button>'}).join("")+'</div><p id="mer" style="color:var(--sub);font-size:14px;margin:8px 0 0;min-height:18px"></p><button class="btn" id="mdn" style="width:100%;margin-top:6px">완료</button>';
   d.querySelector(".mpl").onclick=function(e){var b=e.target.closest(".mpi");if(!b)return;var k=+b.dataset.k,i=v.s.indexOf(k);
    if(i>-1)v.s.splice(i,1);else if(v.s.length>=SHMAX){document.getElementById("mer").textContent="최대 "+SHMAX+"권까지 고를 수 있어요.";return}else v.s.push(k);
