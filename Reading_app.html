@@ -3443,8 +3443,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.rd .reader-comment-popover button:focus-visible{outline-color:var(--reader-accent);outline-offset:-3px}
 #app.rd .reader-comment-popover .ic{width:18px;height:18px}
 #app.rd .reader-comment-popover p{margin:0;font-size:14px;line-height:1.55;text-align:center;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
-#app.rd .reader-comment-popover .hrt{position:absolute;right:-10px;bottom:-8px;width:var(--target-min);place-items:end}
-#app.rd .reader-comment-popover .hrt>.ic{width:22px;height:22px;padding:1px;border-radius:50%;background:var(--reader-surface)}
+#app.rd .reader-comment-popover .hrt{position:absolute;right:0;bottom:1px;width:var(--target-min);place-items:end}
+#app.rd .reader-comment-popover .hrt>.ic{width:var(--comment-heart-size,22px);height:var(--comment-heart-size,22px);padding:1px;border-radius:50%;background:var(--reader-surface)}
 #app.rd .reader-comment-popover .hrt[aria-pressed=true] .ic{fill:var(--reader-accent)}
 #app.rd .fol{bottom:76px;color:var(--reader-muted);font:500 14px/1.5 Pretendard,sans-serif}
 #app.rd.reader-scroll #lf{padding-block:0 76px;overflow-y:auto;overflow-anchor:none;overscroll-behavior-y:contain;touch-action:pan-y}
@@ -6400,6 +6400,16 @@ function reader(k){
   commentPopover.style.left=(x-frame.left)/sx-app.clientLeft+app.scrollLeft+"px";
   commentPopover.style.top=(y-frame.top)/sy-app.clientTop+app.scrollTop+"px";
   commentPopover.style.setProperty("--comment-arrow",Math.max(12,Math.min(box.width/sx-12,(center-x)/sx))+"px");
+  var heart=commentPopover.querySelector(".hrt");
+  if(heart){
+   heart.style.removeProperty("--comment-heart-size");
+   var icon=heart.firstElementChild.getBoundingClientRect(),range=document.createRange(),size=22;
+   range.selectNodeContents(commentPopover.querySelector("p"));
+   Array.from(range.getClientRects()).forEach(function(line){
+    if(line.top<icon.bottom&&line.bottom>icon.top)size=Math.min(size,(icon.right-line.right)/sx-1);
+   });
+   if(size<22)heart.style.setProperty("--comment-heart-size",Math.max(0,size)+"px");
+  }
  }
  function showFriendComment(trigger,comment){
   if(commentTrigger===trigger){closeFriendComment(true);return}
