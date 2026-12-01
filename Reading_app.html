@@ -7611,7 +7611,15 @@ function cmNeedAccount(reason,next){if(SB_SESSION&&AUTH_SESSION.signedIn&&AUTH_S
 async function cmReady(){if(!cmIsDemo()&&!cmNeedAccount('커뮤니티를 이용하려면',community))return false;var session=CM_LIVE;try{var s=await cmCall('status');if(session!==CM_LIVE)return false;session.status=s;if(!s.age){cmNote({detail:'age_confirmation_required'});return false}if(s.restricted){cmNote({detail:'community_restricted'});return false}return (s.terms||await communityRules(true))&&session===CM_LIVE}catch(e){if(session===CM_LIVE)cmNote(e);return false}}
 function cmDate(value){var d=new Date(value);if(!Number.isFinite(d.getTime()))return '';return new Intl.DateTimeFormat('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(d)}
 function cmNav(){return '<nav class="tab nvb concept-nav" data-concept-nav="1" aria-label="주요 메뉴">'+['도서관','문구점','홈','커뮤니티','마이페이지'].map(function(n,i){return '<button data-cmnav="'+i+'"'+(i===3?' aria-current="page"':'')+'>'+navItemHTML(i)+'</button>'}).join('')+'</nav>'}
-function cmShell(title,body,extra,goBack){app.className='app community'+(extra?' '+extra:'');app.innerHTML='<header class="sh2"><button class="ib" id="cm-back" aria-label="뒤로">'+ic('back')+'</button><h2>'+esc(title)+'</h2><span class="sp3"></span></header>'+body+(goBack?'':cmNav());var back=app.querySelector('#cm-back');back.onclick=goBack||(title==='커뮤니티'?home:community);app.querySelectorAll('[data-cmnav]').forEach(function(b){b.onclick=function(){CU='';CMN=0;[library,shop,home,community,profile][+b.dataset.cmnav]()}})}
+function cmShell(title,body,extra,goBack){
+ app.className='app community'+(extra?' '+extra:'');
+ var spacer='<span class="sp3" aria-hidden="true"></span>';
+ var leading=goBack===false?spacer:'<button class="ib" id="cm-back" type="button" aria-label="뒤로">'+ic('back')+'</button>';
+ app.innerHTML='<header class="sh2">'+leading+'<h2>'+esc(title)+'</h2>'+spacer+'</header>'+body+(goBack?'':cmNav());
+ var back=app.querySelector('#cm-back');
+ if(back)back.onclick=goBack||community;
+ app.querySelectorAll('[data-cmnav]').forEach(function(b){b.onclick=function(){CU='';CMN=0;[library,shop,home,community,profile][+b.dataset.cmnav]()}});
+}
 var CM_AUDIENCES=[
  {label:'전체 공개',icon:'globe',note:'다른 사람도 이 글을 볼 수 있어요.'},
  {label:'친구 공개',icon:'users',note:'연결된 친구와 나만 이 글을 볼 수 있어요.'},
@@ -7661,7 +7669,7 @@ async function cmMyPosts(){
 }
 async function cmLiveCommunity(){
  var requested=OPENP&&(CM_LIVE.ids[OPENP]||String(OPENP));OPENP=0;
- cmShell('커뮤니티','<div class="cm-community-toolbar" id="cm-moderation" hidden><button class="fadd" id="cm-admin">신고 관리</button></div><div class="csr" id="cq-wrap"><input id="cq" type="search" aria-label="커뮤니티 글 검색" placeholder="책 제목, 작가, 글 내용으로 찾기"></div><div class="category-filters" id="cm-kinds" role="group" aria-label="글 종류"></div><p class="sr" id="cm-feed-status" role="status"></p><div id="cm-feed"></div><button class="wfab" id="cm-write" aria-label="글쓰기">'+ic('pencil')+'</button>');
+ cmShell('커뮤니티','<div class="cm-community-toolbar" id="cm-moderation" hidden><button class="fadd" id="cm-admin">신고 관리</button></div><div class="csr" id="cq-wrap"><input id="cq" type="search" aria-label="커뮤니티 글 검색" placeholder="책 제목, 작가, 글 내용으로 찾기"></div><div class="category-filters" id="cm-kinds" role="group" aria-label="글 종류"></div><p class="sr" id="cm-feed-status" role="status"></p><div id="cm-feed"></div><button class="wfab" id="cm-write" aria-label="글쓰기">'+ic('pencil')+'</button>','',false);
  var feed=app.querySelector('#cm-feed'),search=app.querySelector('#cq'),status=app.querySelector('#cm-feed-status'),write=app.querySelector('#cm-write'),kind='all',ready=false,pending=false;
  function draw(){if(!ready)return;var q=search.value.trim().toLowerCase(),items=CM_LIVE.posts.filter(function(p){return(!CU||p.nickname===CU)&&(kind==='all'||p.kind===kind)&&(!q||(p.body+' '+(p.book_title||'')+' '+(p.book_author||'')).toLowerCase().includes(q))});feed.innerHTML=items.length?items.map(function(p){return cmPost(p,false)}).join(''):'<div class="emp">아직 표시할 글이 없어요.</div>';cmBind(feed,reload)}
  function setFeedControls(visible){search.parentElement.hidden=kinds.hidden=write.hidden=!visible}
