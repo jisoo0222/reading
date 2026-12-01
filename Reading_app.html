@@ -2846,7 +2846,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.hm .cx-sectionhead h2{font-size:14px;line-height:1.4;font-weight:600}
 #app.hm .cx-link{min-height:36px;padding:0}
 #app.hm .cx-week .cx-days{gap:8px}
-#app.hm .cx-points{display:grid;gap:16px;border:1px solid var(--bd-card);text-align:left;color:var(--ink);cursor:pointer}
+#app.hm .cx-points{display:grid;gap:16px;text-align:left;color:var(--ink);cursor:pointer}
 #app.hm .cx-points-summary{display:flex;align-items:center;gap:12px;min-width:0}
 #app.hm .cx-pointmark{position:relative;width:40px;height:40px;flex:none;border:2px solid #4B6655;border-radius:50%;background:none;color:#253F2E;font-size:19px;font-weight:500}
 #app.hm .cx-pointmark::after{content:'';position:absolute;inset:4px;border:1px solid #A7B6AC;border-radius:50%}
@@ -4064,7 +4064,11 @@ dialog.app-loading-screen::backdrop{background:var(--bg)}
 #app.hm .cx-state-reading .cx-read-cover.cx-stack{position:relative;inset:auto;width:100px!important;height:auto!important;max-width:48%;aspect-ratio:107/154.12;flex:none;border:0;padding:0;background:transparent!important;border-radius:10px!important}
 #app.hm .cx-state-reading .cx-stack-layer:first-child{transform:rotate(-4deg);box-shadow:5px 6px 0 #E4EBE4,6px 7px 0 #C8D7CA}
 #app.hm .cx-state-reading .cx-stack-layer:nth-child(2){transform:translate(12px,-6px) rotate(8deg) scale(.94)}
-#app.hm .cx-state-reading .cx-stack-layer:nth-child(3){transform:translate(23px,-10px) rotate(12deg) scale(.9)}
+#app.hm .cx-state-reading .cx-state-art:has(.cx-stack-layer:nth-child(3)){column-gap:18px}
+#app.hm .cx-state-reading .cx-stack:has(.cx-stack-layer:nth-child(3)){width:128px!important;max-width:50%;aspect-ratio:128/148}
+#app.hm .cx-state-reading .cx-stack:has(.cx-stack-layer:nth-child(3))>.cx-stack-layer{inset:50% auto auto 50%;width:74%;aspect-ratio:107/154.12;transform:translate(-50%,-48%);box-shadow:0 4px 10px #17241C26}
+#app.hm .cx-state-reading .cx-stack:has(.cx-stack-layer:nth-child(3))>.cx-stack-layer:nth-child(2){transform:translate(-73%,-57%) rotate(-13deg) scale(.88)}
+#app.hm .cx-state-reading .cx-stack:has(.cx-stack-layer:nth-child(3))>.cx-stack-layer:nth-child(3){transform:translate(-27%,-57%) rotate(13deg) scale(.88)}
 #app.hm .cx-state-progress{min-width:0;flex:1 1 6em;color:#174D37}
 #app.hm .cx-state-progress strong{font-size:42px;font-weight:750;letter-spacing:-2px;line-height:1.2}
 #app.hm .cx-state-progress strong small{font-size:16px;letter-spacing:0;margin-left:3px}
