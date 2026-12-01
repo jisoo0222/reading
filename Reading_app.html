@@ -3437,14 +3437,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.rd .reader-comment-popover{position:absolute;z-index:12;width:max-content;max-width:min(264px,var(--comment-viewport-width,calc(100% - 20px)));border:1px solid var(--reader-line);border-radius:14px;background:var(--reader-surface);color:var(--reader-ink);box-shadow:0 6px 22px #17241C38}
 #app.rd .reader-comment-popover::before{content:"";position:absolute;top:-5px;left:var(--comment-arrow);width:9px;height:9px;border:solid var(--reader-line);border-width:1px 0 0 1px;background:var(--reader-surface);transform:translateX(-50%) rotate(45deg)}
 #app.rd .reader-comment-popover[data-side=above]::before{top:auto;bottom:-5px;transform:translateX(-50%) rotate(225deg)}
-#app.rd .reader-comment-popover-content{position:relative;max-height:var(--comment-max-height);overflow-y:auto;overscroll-behavior:contain;border-radius:inherit;padding:10px 12px}
-#app.rd .reader-comment-popover-content:has(>.hrt){display:grid;grid-template-columns:minmax(0,1fr) var(--target-min);align-items:center;gap:4px;padding:6px 6px 6px 12px}
+#app.rd .reader-comment-popover-content{position:relative;max-height:var(--comment-max-height);overflow-y:auto;overscroll-behavior:contain;border-radius:inherit;padding:8px 12px}
 #app.rd .reader-comment-popover button{display:inline-grid;place-items:center;padding:0;border:0;background:transparent;color:var(--reader-accent);cursor:pointer}
 #app.rd .reader-comment-popover:focus-visible{outline-color:var(--reader-accent)}
 #app.rd .reader-comment-popover button:focus-visible{outline-color:var(--reader-accent);outline-offset:-3px}
 #app.rd .reader-comment-popover .ic{width:18px;height:18px}
 #app.rd .reader-comment-popover p{margin:0;font-size:14px;line-height:1.55;text-align:center;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
-#app.rd .reader-comment-popover .hrt{width:var(--target-min);align-self:end;align-items:end;padding-bottom:7px}
+#app.rd .reader-comment-popover .hrt{position:absolute;right:-8px;bottom:-8px;width:var(--target-min);place-items:end;padding:0 2px 2px 0}
+#app.rd .reader-comment-popover .hrt>.ic{width:16px;height:16px;padding:1px;border-radius:50%;background:var(--reader-surface)}
 #app.rd .reader-comment-popover .hrt[aria-pressed=true] .ic{fill:var(--reader-accent)}
 #app.rd .fol{bottom:76px;color:var(--reader-muted);font:500 14px/1.5 Pretendard,sans-serif}
 #app.rd.reader-scroll #lf{padding-block:0 76px;overflow-y:auto;overflow-anchor:none;overscroll-behavior-y:contain;touch-action:pan-y}
@@ -6380,7 +6380,7 @@ function pH(pi){return PAGES[pi].map(function(p,pj){return'<p class="pp'+(isHd(p
   if(commentTrigger===trigger){closeFriendComment(true);return}
   closeFriendComment();nmx();selHide();
   var hidden=S.s===0&&comment.sp;
-  commentPopover.innerHTML='<div class="reader-comment-popover-content"><p id="reader-comment-text">'+(hidden?'스포 방지 중이라 숨겨져 있어요.<br>설정에서 끌 수 있어요.':esc(comment.t))+'</p>'+(hidden?'':'<button class="hrt" type="button" aria-pressed="false" aria-label="공감">'+ic("heart")+'</button>')+'</div>';
+  commentPopover.innerHTML='<div class="reader-comment-popover-content"><p id="reader-comment-text">'+(hidden?'스포 방지 중이라 숨겨져 있어요.<br>설정에서 끌 수 있어요.':esc(comment.t))+'</p></div>'+(hidden?'':'<button class="hrt" type="button" aria-pressed="false" aria-label="공감">'+ic("heart")+'</button>');
   commentTrigger=trigger;trigger.setAttribute("aria-expanded","true");commentPopover.hidden=false;
   positionFriendComment();
   if(!commentPopover.hidden)commentPopover.focus({preventScroll:true});
