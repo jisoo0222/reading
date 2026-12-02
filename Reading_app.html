@@ -3207,7 +3207,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.onb .obdt button:after{content:'';position:absolute;width:7px;height:7px;border-radius:999px;inset:0;margin:auto;background:#789480}
 #app.onb .obdt button[aria-current=true]:after{width:24px;background:#174D37}
 #app.onb .ob-actions{width:100%}
+#app.onb .ob-actions:has(#obprev:not([hidden])){display:grid;grid-template-columns:minmax(88px,1fr) minmax(0,2fr);gap:12px}
 #app.onb .ob-actions .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;padding:0 8px;border-radius:12px;font-size:16px;font-weight:700;white-space:nowrap}
+#app.onb #obprev[hidden]{display:none}
 #app.onb .ob-actions .ic{width:18px;height:18px;flex:none}
 #app.onb .obgo.is-start .ic{display:none}
 #app.onb .entry-books{width:250px;height:235px;position:relative}
@@ -7456,8 +7458,8 @@ function onb(){
  var T=[["내 취향에 맞는 책을 만나요.","DDTI에 맞는 책을 찾아봐요."],["하루 몇 쪽부터 시작해요.","내가 정한 목표만큼 가볍게 읽어요."],["읽은 문장을 함께 나눠요.","좋아하는 문장과 생각을 주고받아요."],["똑독 문구점에서 책을 꾸며요.","책을 읽으면 포인트가 쌓여요.\n모은 포인트로 형광펜과 스티커를 골라요."]];
  app.innerHTML='<div class="obw" role="region" aria-label="똑독 소개"><button class="obskip" id="obskip" type="button">건너뛰기</button><div class="obs" id="obs">'+T.map(function(t,i){return'<section class="obp" aria-label="'+(i+1)+' / '+T.length+'"><h1>'+t[0]+'</h1><p>'+t[1]+'</p><div class="obi" aria-hidden="true"><div class="entry-art">'+entryScene(i)+'</div></div></section>'}).join("")+'</div>'
   +'<div class="obf"><div class="obdt" id="obdt">'+T.map(function(_,i){return'<button type="button" aria-label="'+(i+1)+'번째 소개 보기" aria-current="'+(i===0)+'"></button>'}).join("")+'</div>'
-  +'<div class="ob-actions"><button class="btn obgo" id="obgo" type="button"><span>다음</span>'+ic('next')+'</button></div></div></div>';
- var sc=document.getElementById("obs"),panels=sc.querySelectorAll('.obp'),dt=document.querySelectorAll("#obdt button"),go=document.getElementById("obgo"),goLabel=go.firstElementChild,skip=document.getElementById("obskip"),cur=0,drag=null,ignoreClickUntil=0,settling=false,settleTimer=null;
+  +'<div class="ob-actions"><button class="btn ghost" id="obprev" type="button" hidden>'+ic('back')+'이전</button><button class="btn obgo" id="obgo" type="button"><span>다음</span>'+ic('next')+'</button></div></div></div>';
+ var sc=document.getElementById("obs"),panels=sc.querySelectorAll('.obp'),dt=document.querySelectorAll("#obdt button"),prev=document.getElementById("obprev"),go=document.getElementById("obgo"),goLabel=go.firstElementChild,skip=document.getElementById("obskip"),cur=0,drag=null,ignoreClickUntil=0,settling=false,settleTimer=null;
  sc.tabIndex=0;sc.setAttribute("aria-label","똑독 소개.\n왼쪽과 오른쪽 방향키로 넘길 수 있어요.");
  function clamp(i){return Math.max(0,Math.min(dt.length-1,i))}
  function sync(n){
@@ -7465,8 +7467,8 @@ function onb(){
   var last=n===dt.length-1,label=last?"똑독 시작하기":"다음";
   if(goLabel.textContent!==label)goLabel.textContent=label;
   go.classList.toggle("is-start",last);
-  if(last&&document.activeElement===skip)go.focus();
-  skip.hidden=last;
+  if((n===0&&document.activeElement===prev)||(last&&document.activeElement===skip))go.focus({preventScroll:true});
+  prev.hidden=n===0;skip.hidden=last;
  }
  function showArt(){
   if(drag||!sc.clientWidth)return;
@@ -7489,6 +7491,7 @@ function onb(){
  var resize=new ResizeObserver(function(){if(!sc.isConnected){resize.disconnect();return}to(cur,true)});resize.observe(sc);
  sync(0);showArt();
  function finish(animated){if(!app.classList.contains('onb'))return;clearTimeout(settleTimer);resize.disconnect();if(animated)splash(home);else home()}
+ prev.onclick=function(){to(cur-1)};
  go.onclick=function(){if(cur===dt.length-1)finish(true);else to(cur+1)};
  skip.onclick=function(){finish(false)};
 }
