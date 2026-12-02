@@ -3994,10 +3994,10 @@ body{font-size:var(--font-body)}
 #app .mate-choice-mark .ic{width:14px;height:14px;color:var(--onpri);visibility:hidden}
 #app [aria-pressed=true]>.mate-choice-mark{border-color:var(--pri);background:var(--pri)}
 #app [aria-pressed=true]>.mate-choice-mark .ic{visibility:visible}
-#app #dlg .mate-choice-box>.mate-add-row{min-height:48px;padding:10px 12px;border-top:1px solid var(--line);color:var(--pri)}
+#app #dlg .mate-add-button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+#app #dlg>.mate-add-button{display:flex;width:max-content;margin:0 0 10px auto;padding:10px 12px}
 #app #dlg .msn>.btn{margin-top:12px}
-#app #dlg .mate-add-row>.ic:first-child{width:22px;height:22px;flex:none;margin-inline:8px;color:inherit}
-#app #dlg .mate-add-row b{flex:1;font-size:14px}
+#app #dlg .mate-add-button>.ic{width:18px;height:18px;flex:none}
 #app #dlg #mti{border:1px solid var(--pri)!important;background:var(--card)!important;color:var(--pri)}
 #app .mtc{display:flex;flex-direction:column;align-items:center;height:auto;min-width:0;box-sizing:border-box;border-radius:10px!important}
 #app .mtc :is(b,small){display:block;width:100%;max-width:100%;min-width:0;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.5;text-align:center}
@@ -4923,7 +4923,7 @@ function matePop(bt){
  var row=function(n,c,sub,tag){return'<button class="mtr2" data-n="'+esc(n)+'"><span class="mav" style="background:'+c+'">'+esc(n).charAt(0)+'</span><span class="mtt"><b>'+esc(n)+(tag?'<em>'+tag+'</em>':'')+'</b><small>'+sub+'</small></span>'+(mIdx(n)>-1?ic("next"):'')+'</button>'};
  var card=function(n,c,sub,cl){return'<button class="mtc mtr2'+(cl||"")+'" data-n="'+esc(n)+'"><span class="mav" style="background:'+c+'">'+esc(n).charAt(0)+'</span><b>'+esc(n)+'</b><small>'+sub+'</small>'+(FR[n]?'<em>친구</em>':'')+'</button>'};
  var C=MP.map(function(m){return card(m[0],m[2],mpg(m)+"쪽 읽는 중")}).concat(L.map(function(n){return card(n,iv[n],"초대 중"," wt")}));if(C.length<4)C.push('<button class="mtc mtad" id="mti"><span class="mav">'+ic("plus")+'</span><b>초대하기</b><small>'+(4-C.length)+'자리 남음</small></button>');
- var x=pop('<h3>같이 읽는 메이트 '+MP.length+'</h3><p class="sm" style="font-size:14px;margin:-2px 0 10px">최대 4명까지 함께 읽을 수 있어요.</p><div class="mts">'+C.join("")+'</div>'
+ var x=pop('<h3>같이 읽는 메이트</h3><p class="sm" style="font-size:14px;margin:-2px 0 10px">최대 4명까지 함께 읽을 수 있어요.</p><div class="mts">'+C.join("")+'</div>'
   +'<button class="btn ghost" id="mtx" style="width:100%;margin-top:10px">닫기</button>');
  document.getElementById("mtx").onclick=x;
  var mi=document.getElementById("mti");if(mi)mi.onclick=function(){x();invitePop(bt)};
@@ -5426,10 +5426,10 @@ function mpFor(k){var L=BMT[k];if(!L)return NEW_ACCOUNT?[]:[["지민",34,"#4CAE8
 function cmOK(n){var L=BMT[BK];return (!NEW_ACCOUNT&&!L)||(!!L&&L.indexOf(n)>-1)}
 function bkStart(k,go){go=go||function(){reader(k)};if(OPN.indexOf(k)>-1&&BMT[k]){go();return}mateSel(k,go)}
 function mateSel(k,go,selected){var F=M.filter(function(m){return FR[m[0]]}),sel=(selected||[]).filter(function(n){return FR[n]});
- var addRow='<button type="button" class="mtr2 mate-add-row" id="msf">'+ic("plus")+'<b>친구 추가</b></button>';
+ var addButton='<button type="button" class="btn ghost mate-add-button" id="msf">'+ic("plus")+'<span>친구 추가</span></button>';
  var x=pop('<h3>함께 읽을 메이트를 골라 볼까요?</h3><p class="sm" style="font-size:14px;margin:-2px 0 10px">『'+esc(LB[k][0])+'』를 함께 읽을 메이트를 골라 주세요.<br>고른 메이트의 코멘트만 책에 보여요.</p>'
-  +(F.length?'<div class="mate-choice-box" role="group" aria-label="독서 메이트"><div class="mtl mate-choice-list">'+F.map(function(m){return'<button type="button" class="mtr2" data-n="'+esc(m[0])+'" aria-pressed="'+sel.includes(m[0])+'"><span class="mav" aria-hidden="true" style="background:'+m[2]+'">'+esc(m[0]).charAt(0)+'</span><span class="mtt"><b>'+esc(m[0])+'</b><small>취향 일치도 '+m[1]+'%</small></span><span class="mate-choice-mark" aria-hidden="true">'+ic("check")+'</span></button>'}).join("")+'</div>'+addRow+'</div>'
-   :'<div class="msn"><p>아직 친구가 없어요.</p><small>친구를 추가하면 함께 읽고<br>서로의 코멘트를 볼 수 있어요.</small><button type="button" class="btn ghost" id="msf">친구 추가</button></div>')
+  +(F.length?addButton+'<div class="mate-choice-box" role="group" aria-label="독서 메이트"><div class="mtl mate-choice-list">'+F.map(function(m){return'<button type="button" class="mtr2" data-n="'+esc(m[0])+'" aria-pressed="'+sel.includes(m[0])+'"><span class="mav" aria-hidden="true" style="background:'+m[2]+'">'+esc(m[0]).charAt(0)+'</span><span class="mtt"><b>'+esc(m[0])+'</b><small>취향 일치도 '+m[1]+'%</small></span><span class="mate-choice-mark" aria-hidden="true">'+ic("check")+'</span></button>'}).join("")+'</div></div>'
+   :'<div class="msn"><p>아직 친구가 없어요.</p><small>친구를 추가하면 함께 읽고<br>서로의 코멘트를 볼 수 있어요.</small>'+addButton+'</div>')
   +'<button class="btn" id="msg" style="width:100%;margin-top:12px">혼자 읽기 시작</button>');
  var g=document.getElementById("msg");
  function lab(){g.textContent=sel.length?sel.length+"명과 함께 읽기 시작":"혼자 읽기 시작"}
