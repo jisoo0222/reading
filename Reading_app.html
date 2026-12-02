@@ -3229,8 +3229,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.onb .entry-comment-sentence{position:relative}
 #app.onb .entry-comment-tool{position:absolute;left:50%;bottom:calc(100% + 6px);translate:-50% 0;display:flex;align-items:center;gap:5px;padding:6px 9px;border-radius:8px;background:#174D37;color:#FFFFFF;font:650 12px/1.4 Pretendard,sans-serif}
 #app.onb .entry-comment-tool>.ic{width:14px;height:14px;flex:none}
-#app.onb .entry-comment-saved{position:absolute;right:1%;bottom:5%;max-width:64%;display:flex;align-items:center;gap:6px;padding:10px;border-radius:9px;background:#174D37;color:#FFFFFF;font-size:clamp(11px,4cqi,14px);line-height:1.4;text-align:left;word-break:keep-all}
+#app.onb .entry-comment-saved{position:absolute;right:1%;bottom:5%;max-width:64%;display:flex;align-items:center;gap:6px;padding:10px;border-radius:9px;background:#174D37;color:#FFFFFF;font-size:clamp(11px,4cqi,14px);line-height:1.4;text-align:left;word-break:keep-all;opacity:0}
 #app.onb .entry-comment-saved>.ic{width:16px;height:16px;flex:none}
+@media(prefers-reduced-motion:reduce){
+ #app.onb .entry-comment-tool{display:none}
+ #app.onb .entry-comment-saved{opacity:1}
+}
 #app.onb .entry-shop-art{--shop-duration:4.6s;position:relative;width:min(254px,86%);aspect-ratio:254/194;container-type:inline-size}
 #app.onb .entry-shop-book{position:absolute;inset:17% 11% 19% 6%;display:grid;grid-template-columns:1fr 1fr;gap:1px;padding:4px 4px 7px;border-radius:10px;background:#174D37;transform:rotate(-8deg)}
 #app.onb .entry-shop-page{position:relative;border-radius:6px 3px 3px 6px;background:#FFFDF6}
