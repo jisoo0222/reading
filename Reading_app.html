@@ -3514,11 +3514,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.rd .reader-comment-popover .hrt>.ic{width:var(--comment-heart-size,22px);height:var(--comment-heart-size,22px);padding:1px;border-radius:50%;background:var(--reader-surface)}
 #app.rd .reader-comment-popover .hrt[aria-pressed=true] .ic{fill:currentColor}
 #app.rd .fol{bottom:76px;color:var(--reader-muted);font:500 14px/1.5 Pretendard,sans-serif}
-#app.rd.reader-scroll #lf{padding-block:0 76px;overflow-y:auto;overflow-anchor:none;overscroll-behavior-y:contain;touch-action:pan-y}
-#app.rd.reader-scroll .reader-scroll-page{position:relative;display:flow-root;min-height:168px;padding:32px 0 18px;border-bottom:1px solid var(--reader-line)}
+#app.rd.reader-scroll #lf{top:calc(var(--target-min) + 4px);padding-block:0 76px;overflow-y:auto;overflow-anchor:none;overscroll-behavior-y:contain;touch-action:pan-y}
+#app.rd.reader-scroll .reader-scroll-page{position:relative;display:flow-root;min-height:168px;padding:20px 0 18px;border-bottom:1px solid var(--reader-line)}
 #app.rd.reader-scroll .reader-scroll-page[data-last]{min-height:100%;border-bottom:0}
 #app.rd.reader-scroll .reader-scroll-page .fol{position:relative;bottom:auto;margin-top:8px}
-#app.rd.reader-scroll .reader-scroll-bookmark-mark{position:absolute;right:0;bottom:0;display:inline-flex;align-items:center;gap:4px;color:var(--reader-accent);font:600 14px/1.5 Pretendard,sans-serif}
+#app.rd.reader-scroll .reader-scroll-bookmark-mark{position:absolute;right:0;bottom:0;display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:var(--reader-soft);color:var(--reader-accent);font:600 12px/1.4 Pretendard,sans-serif}
 #app.rd.reader-scroll .reader-scroll-bookmark-mark>.ic{width:14px;height:14px;fill:currentColor}
 #app.rd.reader-scroll .reader-scroll-page [data-finish-reading]{display:block;width:100%;margin-top:18px}
 #app.rd.reader-scroll #lf:focus-visible{outline:2px solid var(--reader-accent);outline-offset:-2px}
@@ -3527,7 +3527,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.rd{overflow:clip}
 #app.rd #reader-settings{position:absolute;right:16px;bottom:24px;z-index:5;display:grid;place-items:center;width:48px;height:48px;padding:0;border:1px solid var(--reader-line);border-radius:15px;background:var(--reader-surface);color:var(--reader-accent);box-shadow:0 4px 12px #17241C20;cursor:pointer}
 #app.rd #reader-settings>.ic{width:24px;height:24px}
-#app.rd.reader-scroll #reader-scroll-bookmark:not([hidden]){position:absolute;left:16px;bottom:24px;z-index:5;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 10px;border:1px solid var(--reader-line);border-radius:15px;background:var(--reader-surface);color:var(--reader-accent);box-shadow:0 4px 12px #17241C20;font:600 14px/1.3 Pretendard,sans-serif;white-space:nowrap;cursor:pointer}
+#app.rd.reader-scroll #reader-scroll-bookmark:not([hidden]){position:absolute;top:4px;right:12px;z-index:5;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;border:1px solid var(--reader-line);border-radius:15px;background:var(--reader-surface);color:var(--reader-accent);box-shadow:0 4px 12px #17241C20;font:600 14px/1.3 Pretendard,sans-serif;white-space:nowrap;cursor:pointer}
 #app.rd #reader-scroll-bookmark>.ic{width:18px;height:18px;flex:none}
 #app.rd.reader-scroll #reader-scroll-bookmark[aria-pressed=true]{border-color:var(--reader-accent);background:var(--reader-soft)}
 #app.rd #reader-scroll-bookmark[aria-pressed=true]>.ic{fill:currentColor}
@@ -6539,8 +6539,9 @@ function reader(k){
   scrollBookmark.hidden=S.m!==1;
   if(!scrollBookmark.hidden){
    scrollBookmark.lastElementChild.textContent=pg+"쪽";
-   scrollBookmark.setAttribute("aria-label",pg+"쪽 책갈피");
-   scrollBookmark.setAttribute("aria-pressed",BM.includes(pg));
+   var saved=BM.includes(pg);
+   scrollBookmark.setAttribute("aria-label",pg+"쪽 책갈피 "+(saved?"빼기":"꽂기"));
+   scrollBookmark.setAttribute("aria-pressed",saved);
   }
   var pc=function(v){return v*100/TOT};document.getElementById("pg").innerHTML='<div class="pr"><span>'+pg+'p</span><div class="tk"><i style="width:'+pc(pg)+'%"></i><b class="th" style="left:'+pc(pg)+'%" role="slider" aria-label="진행도" aria-valuemin="1" aria-valuemax="'+TOT+'" aria-valuenow="'+pg+'"></b>'+BM.map(function(b){return'<button class="rb" data-p="'+b+'" style="left:'+pc(b)+'%" aria-label="'+b+'쪽 책갈피"></button>'}).join("")+MP.map(function(m){return'<em class="md" style="left:'+pc(mpg(m))+'%;background:'+m[2]+'" aria-label="'+m[0]+' '+mpg(m)+'쪽">'+m[0].charAt(0)+'</em>'}).join("")+'</div><span>'+TOT+'p</span></div><p class="pc">'+Math.round(pc(pg))+'% · '+MP.map(function(m){return m[0]+" "+mpg(m)+"p"}).join(" · ")+'</p>'
  }
@@ -6810,11 +6811,12 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
  var grb=document.createElement("button");grb.id="grb";grb.setAttribute("aria-label","읽기 도구 열기");grb.innerHTML='<i></i>';
  var settings=document.createElement("button");settings.type="button";settings.id="reader-settings";settings.setAttribute("aria-label","읽기 설정");settings.setAttribute("aria-haspopup","dialog");settings.setAttribute("aria-controls","sheet");settings.innerHTML=ic("cog");
  var selb=document.createElement("div");selb.id="selb";selb.setAttribute("role","toolbar");selb.setAttribute("aria-label","선택한 문장");selb.innerHTML='<button data-s="hl">'+ic("ul")+'형광펜</button><button data-s="cm">'+ic("chat")+'코멘트</button><button data-s="sh">'+ic("share")+'공유하기</button>';
- [pov,cp,grb,settings,scrollBookmark,selb,commentPopover].forEach(function(el){app.appendChild(el)});
+ tx.appendChild(scrollBookmark);
+ [pov,cp,grb,settings,selb,commentPopover].forEach(function(el){app.appendChild(el)});
  function cpOpen(){closeFriendComment();if(tool)tset(tool);nmx();selHide();pr();app.classList.add("cpo");cp.classList.add("on");pov.classList.add("on")}
  function cpClose(){app.classList.remove("cpo");cp.classList.remove("on");pov.classList.remove("on")}
  pov.onclick=cpClose;grb.onclick=cpOpen;
- scrollBookmark.onclick=function(){syncScrollPage();toggleBookmark()};
+ scrollBookmark.onclick=function(e){e.stopPropagation();syncScrollPage();toggleBookmark()};
  settings.onclick=function(){selHide();nmx();st()};
  var cy0=null;document.getElementById("cph").addEventListener("pointerdown",function(e){cy0=e.clientY;e.currentTarget.setPointerCapture(e.pointerId)});
  document.getElementById("cph").addEventListener("pointerup",function(e){if(cy0!==null&&(e.clientY-cy0>30||Math.abs(e.clientY-cy0)<5))cpClose();cy0=null});
