@@ -3527,10 +3527,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.rd{overflow:clip}
 #app.rd #reader-settings{position:absolute;right:16px;bottom:24px;z-index:5;display:grid;place-items:center;width:48px;height:48px;padding:0;border:1px solid var(--reader-line);border-radius:15px;background:var(--reader-surface);color:var(--reader-accent);box-shadow:0 4px 12px #17241C20;cursor:pointer}
 #app.rd #reader-settings>.ic{width:24px;height:24px}
-#app.rd.reader-scroll #reader-scroll-bookmark:not([hidden]){position:absolute;top:4px;right:12px;z-index:5;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;border:1px solid var(--reader-line);border-radius:15px;background:var(--reader-surface);color:var(--reader-accent);box-shadow:0 4px 12px #17241C20;font:600 14px/1.3 Pretendard,sans-serif;white-space:nowrap;cursor:pointer}
-#app.rd #reader-scroll-bookmark>.ic{width:18px;height:18px;flex:none}
-#app.rd.reader-scroll #reader-scroll-bookmark[aria-pressed=true]{border-color:var(--reader-accent);background:var(--reader-soft)}
-#app.rd #reader-scroll-bookmark[aria-pressed=true]>.ic{fill:currentColor}
 #app.rd.cpo :is(#reader-settings,#reader-scroll-bookmark){visibility:hidden}
 /* 도구 패널과 사전·설정 시트 */
 #app.rd #cp{padding:0 20px 20px;background:var(--reader-surface);color:var(--reader-ink);border:1px solid var(--reader-line);border-bottom:0;border-radius:15px 15px 0 0}
@@ -3581,7 +3577,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.rd #selb{width:max-content;max-width:calc(100% - 16px);flex-wrap:wrap;justify-content:center;background:#174D37;border:1px solid #174D37;border-radius:12px;padding:4px;gap:0}
 #app.rd #selb button{min-height:48px;gap:6px;padding:10px 12px;color:#FFFFFF;font-size:14px;border-radius:8px}
 #app.rd #selb .ic{width:18px;height:18px}
-#app.rd :is(.rh button,#grb,#reader-settings,#reader-scroll-bookmark,.cpt,#sheet button):focus-visible{outline:3px solid var(--reader-accent);outline-offset:3px}
+#app.rd :is(.rh button,#grb,#reader-settings,.crb,.cpt,#sheet button):focus-visible{outline:3px solid var(--reader-accent);outline-offset:3px}
 #app.rd.zen .rh{display:none}
 @container(max-height:760px){#app.rd .rh{min-height:80px;padding-top:10px;padding-bottom:10px}#app.rd .pgl{padding-top:24px}#app.rd .cpg{gap:8px;padding-bottom:16px}#app.rd .cpt{min-height:72px}}
 
@@ -6417,8 +6413,8 @@ function reader(k){
  +'<div class="prg" id="pg"></div><div id="ov"></div><div id="sheet" role="dialog"></div><div id="np" role="tooltip"></div>';
  var tx=document.getElementById("tx"),lf=document.getElementById("lf"),un=document.getElementById("un"),sheet=document.getElementById("sheet"),ov=document.getElementById("ov"),hn=document.getElementById("hn"),np=document.getElementById("np");
  var scrollFirst=0,scrollEnd=0,scrollFrame=0;
- var scrollBookmark=document.createElement("button");
- scrollBookmark.id="reader-scroll-bookmark";scrollBookmark.type="button";scrollBookmark.hidden=true;scrollBookmark.innerHTML=ic("bm")+'<span></span>';
+ tx.insertAdjacentHTML("beforeend",bookmarkButton(pg,true));
+ var scrollBookmark=tx.querySelector("#reader-scroll-bookmark");
  var commentPopover=document.createElement("div"),commentTrigger=null;
  commentPopover.id="reader-comment-popover";commentPopover.className="reader-comment-popover";commentPopover.hidden=true;commentPopover.tabIndex=-1;
  commentPopover.setAttribute("role","dialog");commentPopover.setAttribute("aria-label","친구 코멘트");commentPopover.setAttribute("aria-describedby","reader-comment-text");
@@ -6430,9 +6426,9 @@ function reader(k){
  function toast(t){ptToast(t,'info',1600)}
  function readerUndo(message,undo){ptToast(message,'info',10000,function(keyboard){if(lf.isConnected)undo(keyboard)})}
  function isHd(p){return HDB[BK]&&p.length===1&&p[0].t.length<60&&!/[.?!。”"」’']$/.test(p[0].t)}
- function bookmarkButton(page){
+ function bookmarkButton(page,floating){
   var on=BM.indexOf(page)>-1,shape=BP.includes(BMV.p)?BMV.p:BP[0],points=shape.slice(8,-1).replaceAll('%','');
-  return '<button class="crb" aria-pressed="'+on+'" aria-label="'+page+'쪽 책갈피 '+(on?'빼기':'꽂기')+'">'+
+  return '<button type="button" class="crb"'+(floating?' id="reader-scroll-bookmark" hidden':'')+' aria-pressed="'+on+'" aria-label="'+page+'쪽 책갈피 '+(on?'빼기':'꽂기')+'">'+
    '<svg class="crn" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="'+points+'"/></svg></button>';
  }
  function scrollFolio(page){return page+(BM.includes(page)?'<span class="reader-scroll-bookmark-mark">'+ic("bm")+'책갈피</span>':'')}
@@ -6538,7 +6534,6 @@ function reader(k){
  function pr(){
   scrollBookmark.hidden=S.m!==1;
   if(!scrollBookmark.hidden){
-   scrollBookmark.lastElementChild.textContent=pg+"쪽";
    var saved=BM.includes(pg);
    scrollBookmark.setAttribute("aria-label",pg+"쪽 책갈피 "+(saved?"빼기":"꽂기"));
    scrollBookmark.setAttribute("aria-pressed",saved);
@@ -6549,7 +6544,7 @@ function reader(k){
   if(busy)return;
   var page=pg,index=BM.indexOf(page),added=index<0,focused=!!document.activeElement?.closest('.crb');
   if(added)BM.push(page);else BM.splice(index,1);
-  if(S.m===1){scrollPage(cur).querySelector(".fol").innerHTML=scrollFolio(page);sbCheckpoint()}
+  if(S.m===1){scrollPage(cur).querySelector(".fol").innerHTML=scrollFolio(page);scrollBookmark.firstElementChild.classList.toggle("pop",added);sbCheckpoint()}
   else{rt();if(added)lf.querySelector(".crn")?.classList.add("pop");if(focused)lf.querySelector('.crb')?.focus({preventScroll:true})}
   pr();readerUndo(added?page+"쪽에 책갈피를 꽂았어요.":page+"쪽 책갈피를 뺐어요.",function(keyboard){
    if(added){var at=BM.indexOf(page);if(at>=0)BM.splice(at,1)}else if(!BM.includes(page))BM.splice(index,0,page);
@@ -6811,12 +6806,12 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
  var grb=document.createElement("button");grb.id="grb";grb.setAttribute("aria-label","읽기 도구 열기");grb.innerHTML='<i></i>';
  var settings=document.createElement("button");settings.type="button";settings.id="reader-settings";settings.setAttribute("aria-label","읽기 설정");settings.setAttribute("aria-haspopup","dialog");settings.setAttribute("aria-controls","sheet");settings.innerHTML=ic("cog");
  var selb=document.createElement("div");selb.id="selb";selb.setAttribute("role","toolbar");selb.setAttribute("aria-label","선택한 문장");selb.innerHTML='<button data-s="hl">'+ic("ul")+'형광펜</button><button data-s="cm">'+ic("chat")+'코멘트</button><button data-s="sh">'+ic("share")+'공유하기</button>';
- tx.appendChild(scrollBookmark);
  [pov,cp,grb,settings,selb,commentPopover].forEach(function(el){app.appendChild(el)});
  function cpOpen(){closeFriendComment();if(tool)tset(tool);nmx();selHide();pr();app.classList.add("cpo");cp.classList.add("on");pov.classList.add("on")}
  function cpClose(){app.classList.remove("cpo");cp.classList.remove("on");pov.classList.remove("on")}
  pov.onclick=cpClose;grb.onclick=cpOpen;
  scrollBookmark.onclick=function(e){e.stopPropagation();syncScrollPage();toggleBookmark()};
+ scrollBookmark.addEventListener("animationend",function(e){if(e.animationName==="crnp")e.target.classList.remove("pop")});
  settings.onclick=function(){selHide();nmx();st()};
  var cy0=null;document.getElementById("cph").addEventListener("pointerdown",function(e){cy0=e.clientY;e.currentTarget.setPointerCapture(e.pointerId)});
  document.getElementById("cph").addEventListener("pointerup",function(e){if(cy0!==null&&(e.clientY-cy0>30||Math.abs(e.clientY-cy0)<5))cpClose();cy0=null});
