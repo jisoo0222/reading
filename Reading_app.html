@@ -3227,6 +3227,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.onb .entry-comment-line{position:absolute;top:43%;left:14%;display:flex;align-items:center;width:max-content;height:23px;padding:0 4px;color:var(--ink);font-family:Batang,serif;font-size:clamp(12px,4.6cqi,16px);white-space:nowrap}
 #app.onb .entry-comment-selection{position:absolute;inset:0;border-radius:4px;background:#C6EED0}
 #app.onb .entry-comment-sentence{position:relative}
+#app.onb .entry-comment-tool{position:absolute;left:50%;bottom:calc(100% + 6px);translate:-50% 0;display:flex;align-items:center;gap:5px;padding:6px 9px;border-radius:8px;background:#174D37;color:#FFFFFF;font:650 12px/1.4 Pretendard,sans-serif}
+#app.onb .entry-comment-tool>.ic{width:14px;height:14px;flex:none}
 #app.onb .entry-comment-saved{position:absolute;right:1%;bottom:5%;max-width:64%;display:flex;align-items:center;gap:6px;padding:10px;border-radius:9px;background:#174D37;color:#FFFFFF;font-size:clamp(11px,4cqi,14px);line-height:1.4;text-align:left;word-break:keep-all}
 #app.onb .entry-comment-saved>.ic{width:16px;height:16px;flex:none}
 #app.onb .entry-shop-art{--shop-duration:4.6s;position:relative;width:min(254px,86%);aspect-ratio:254/194;container-type:inline-size}
@@ -3235,27 +3237,32 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.onb .entry-shop-page+.entry-shop-page{border-radius:3px 6px 6px 3px}
 #app.onb .entry-shop-page::before{content:'';position:absolute;inset:23% 15%;background:repeating-linear-gradient(to bottom,#BCD2C4 0 2px,transparent 2px 13px)}
 #app.onb .entry-shop-mark{position:absolute;top:33%;left:12%;width:76%;height:10px;border-radius:3px;background:#FAFF70;mix-blend-mode:multiply}
-#app.onb .entry-shop-sticker{position:absolute;display:grid;place-items:center;aspect-ratio:1;color:#174D37}
-#app.onb .entry-shop-sticker .ic{width:64%;height:64%}
-#app.onb .entry-shop-heart{width:34%;left:14%;top:59%;background:var(--three-books-pink);border-radius:8px;transform:rotate(-12deg)}
-#app.onb .entry-shop-spark{width:30%;left:47%;top:20%;background:var(--three-books-blue);border-radius:50%;transform:rotate(10deg)}
+#app.onb .entry-shop-sticker{position:absolute;display:grid;place-items:center;aspect-ratio:1}
+#app.onb .entry-shop-heart{width:42%;left:10%;top:53%;transform:rotate(-12deg)}
+#app.onb .entry-shop-heart .ic{width:100%;height:100%;fill:#F58CAD;stroke:#FFFDF6;stroke-width:2.8;paint-order:stroke fill}
+#app.onb .entry-shop-star{width:34%;left:48%;top:18%;transform:rotate(10deg);--star-shape:polygon(50% 2%,64% 32%,98% 37%,73% 61%,79% 95%,50% 79%,21% 95%,27% 61%,2% 37%,36% 32%)}
+#app.onb .entry-shop-star::before,#app.onb .entry-shop-star::after{content:'';position:absolute;inset:0;clip-path:var(--star-shape);background:#FFFDF6}
+#app.onb .entry-shop-star::after{inset:14%;background:#77BDD9}
 #app.onb .entry-shop-point{position:absolute;top:4%;right:8%;width:18%;aspect-ratio:1;display:grid;place-items:center;border:3px solid #FFFFFF;border-radius:50%;background:#174D37;color:#FFFFFF;font-size:clamp(16px,6cqi,22px);font-weight:800;transform:rotate(9deg)}
 #app.onb .entry-shop-marker{position:absolute;right:10%;bottom:3%;width:13%;height:53%;border:2px solid #174D37;border-radius:7px;background:linear-gradient(to bottom,#174D37 0 29%,#FAFF70 29% 100%);transform:rotate(38deg)}
 #app.onb .entry-shop-marker::after{content:'';position:absolute;left:19%;top:48%;width:62%;height:23%;border-radius:3px;background:#FFFDF6}
 @media(prefers-reduced-motion:no-preference){
  #app.onb .obs:not(.is-dragging) .obp.is-arrived .entry-ddti-track{animation:onboarding-ddti-flow 24s linear infinite}
  #app.onb .obs:not(.is-dragging) .obp.is-arrived .entry-ddti-track+.entry-ddti-track{animation-direction:reverse}
+ #app.onb .obs:not(.is-dragging) .obp.is-arrived .entry-comment-tool{animation:onboarding-comment-tool 3.8s ease-out infinite}
+ #app.onb .obs:not(.is-dragging) .obp.is-arrived .entry-comment-saved{animation:onboarding-comment-bubble 3.8s ease-out infinite}
  #app.onb .obs:not(.is-dragging) .obp.is-arrived .entry-comment-ending{animation:onboarding-comment-text 3.8s ease-out infinite}
  #app.onb .obs:not(.is-dragging) .obp.is-arrived .entry-shop-marker{animation:onboarding-shop-marker var(--shop-duration) linear infinite}
  #app.onb .obs:not(.is-dragging) .obp.is-arrived .entry-shop-mark{transform-origin:left center;animation:onboarding-shop-highlight var(--shop-duration) linear infinite}
- #app.onb .obs:not(.is-dragging) .obp.is-arrived .entry-shop-sticker{animation:onboarding-shop-sticker var(--shop-duration) ease-out var(--sticker-delay,0s) infinite backwards}
- #app.onb .entry-shop-spark{--sticker-delay:.42s}
+ #app.onb .obs:not(.is-dragging) .obp.is-arrived .entry-shop-sticker{animation:onboarding-shop-sticker var(--shop-duration) ease-out infinite}
 }
 @keyframes onboarding-ddti-flow{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-@keyframes onboarding-comment-text{0%,6%,100%{opacity:0}23%,90%{opacity:1}}
+@keyframes onboarding-comment-tool{0%,4%,12%{opacity:1;scale:1}8%{opacity:1;scale:.9}21%,100%{opacity:0;scale:1}}
+@keyframes onboarding-comment-bubble{0%,10%,100%{opacity:0}18%,92%{opacity:1}}
+@keyframes onboarding-comment-text{0%,18%,100%{opacity:0}30%,92%{opacity:1}}
 @keyframes onboarding-shop-marker{0%,100%{transform:translate(-53cqw,-1cqw) rotate(-36deg)}25%{transform:translate(-25cqw,-6cqw) rotate(-36deg)}37%,94%{transform:rotate(38deg)}}
 @keyframes onboarding-shop-highlight{0%,100%{scale:0 1;opacity:0}2%{scale:.08 1;opacity:1}25%,92%{scale:1;opacity:1}96%{scale:1;opacity:0}}
-@keyframes onboarding-shop-sticker{0%,39%,100%{opacity:0;translate:12px 10px;scale:.8}45%{opacity:1}55%,88%{opacity:1;translate:0 0;scale:1}}
+@keyframes onboarding-shop-sticker{0%,39%,100%{opacity:0;translate:0 -20px;scale:.86}45%{opacity:1}55%,88%{opacity:1;translate:0 0;scale:1}}
 #app.onb button:focus-visible{outline:3px solid #174D37;outline-offset:3px}
 @container(max-height:760px){#app.onb .obp{padding-top:80px!important}#app.onb .obp h1{font-size:24px}#app.onb .obi{margin-top:24px;min-height:200px}#app.onb .obf{padding-bottom:24px!important}}
 
@@ -7916,8 +7923,8 @@ function entryDdtiScene(){
 }
 function entryScene(n){
  if(n===0)return entryDdtiScene();
- if(n===1)return '<div class="entry-comment-art"><div class="entry-comment-page"><div class="entry-comment-line"><span class="entry-comment-selection"></span><span class="entry-comment-sentence">달이 뜨렷다.</span></div></div><div class="entry-comment-saved">'+ic('chat')+'<span>이 장면이<span class="entry-comment-ending"> 오래 기억에 남아요.</span></span></div></div>';
- return '<div class="entry-shop-art"><div class="entry-shop-book"><div class="entry-shop-page"><span class="entry-shop-mark"></span></div><div class="entry-shop-page"><span class="entry-shop-sticker entry-shop-spark">'+ic('spark')+'</span><span class="entry-shop-sticker entry-shop-heart">'+ic('heart')+'</span></div></div><span class="entry-shop-point">P</span><span class="entry-shop-marker"></span></div>';
+ if(n===1)return '<div class="entry-comment-art"><div class="entry-comment-page"><div class="entry-comment-line"><span class="entry-comment-selection"></span><span class="entry-comment-sentence">달이 뜨렷다.</span><span class="entry-comment-tool">'+ic('chat')+'코멘트</span></div></div><div class="entry-comment-saved">'+ic('chat')+'<span>이 장면이<span class="entry-comment-ending"> 오래 기억에 남아요.</span></span></div></div>';
+ return '<div class="entry-shop-art"><div class="entry-shop-book"><div class="entry-shop-page"><span class="entry-shop-mark"></span></div><div class="entry-shop-page"><span class="entry-shop-sticker entry-shop-star"></span><span class="entry-shop-sticker entry-shop-heart">'+ic('heart')+'</span></div></div><span class="entry-shop-point">P</span><span class="entry-shop-marker"></span></div>';
 }
 </script>
 
