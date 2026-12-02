@@ -3212,13 +3212,23 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.onb #obprev[hidden]{display:none}
 #app.onb .ob-actions .ic{width:18px;height:18px;flex:none}
 #app.onb .obgo.is-start .ic{display:none}
-#app.onb .entry-books{width:250px;height:235px;position:relative}
-#app.onb .entry-cover{position:absolute;filter:drop-shadow(0 10px 8px #174D3715)}
-#app.onb .entry-cover svg{display:block;width:100%;height:auto}
-#app.onb .entry-cover-back{width:112px;left:24px;top:25px;transform:rotate(-13deg)}
-#app.onb .entry-cover-front{width:125px;right:25px;top:42px;transform:rotate(10deg)}
-#app.onb .entry-badge{position:absolute;width:48px;height:48px;display:grid;place-items:center;background:#FFFFFF;border-radius:15px;color:#174D37;right:0;top:16px;transform:rotate(8deg)}
-#app.onb .entry-badge .ic{width:24px;height:24px}
+#app.onb .obp:first-child .obi{container-type:size}
+#app.onb .entry-library{width:min(302px,calc(100% - 24px),94cqh);padding:clamp(7px,3cqh,14px);container-type:inline-size;border:1px solid #B6CFC0;border-radius:15px;background:var(--bg);color:var(--ink);box-shadow:0 8px 20px #174D3714}
+#app.onb .entry-library-title{text-align:center;font-size:clamp(11px,6cqw,17px);line-height:1.3;margin-bottom:7px}
+#app.onb .entry-library-title,#app.onb .entry-library-label{display:block;font-weight:750}
+#app.onb .entry-library-search{display:flex;align-items:center;gap:5px;padding:4px 8px;margin-bottom:7px;border:1px solid #D0DAD3;border-radius:7px;background:var(--card);color:var(--sub);font-size:clamp(8px,4cqw,11px);line-height:1.4}
+#app.onb .entry-library .ic{width:clamp(11px,6cqw,17px);height:clamp(11px,6cqw,17px);flex:none}
+#app.onb .entry-library-shelf{padding:6px;background:var(--card);border-radius:8px}
+#app.onb .entry-library-label{margin-bottom:5px;font-size:clamp(9px,4.8cqw,13px);line-height:1.3;text-align:left}
+#app.onb .entry-library-books{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#app.onb .entry-library-cover{position:relative;aspect-ratio:107/154.12}
+#app.onb .entry-library-cover>.cva{display:block;width:100%;height:100%;border-radius:5px}
+#app.onb .entry-library-book-title{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(8px,4.1cqw,11px);line-height:1.4;margin-top:4px;text-align:left}
+#app.onb .entry-library-like{position:absolute;right:2px;bottom:2px;display:grid;place-items:center;width:clamp(17px,9cqw,24px);aspect-ratio:1;border-radius:50%;background:#FFFFFF;color:#174D37}
+#app.onb .entry-library-like .ic{fill:transparent}
+#app.onb .entry-library-tap{position:absolute;inset:-2px;border:2px solid #267B58;border-radius:50%;opacity:0;pointer-events:none}
+#app.onb .entry-library-nav{display:flex;justify-content:space-around;gap:6px;border-top:1px solid #D0DAD3;padding-top:7px;margin-top:7px;color:#718077}
+#app.onb .entry-library-nav .ic:first-child{color:#174D37;fill:#DAEAE1}
 #app.onb .entry-goal-art{width:250px;padding:24px;background:#FFFFFF;border-radius:15px;transform:rotate(-5deg);box-shadow:10px 12px 0 #B6CFC0;display:flex;flex-wrap:wrap;gap:20px}
 #app.onb .entry-art-book{display:grid;place-items:center;width:56px;height:56px;background:#174D37;color:white;border-radius:12px}
 #app.onb .entry-art-book .ic{width:30px;height:30px}
@@ -3256,9 +3266,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 @media(prefers-reduced-motion:no-preference){
  #app.onb .obp.is-arrived .entry-art{animation:onboarding-art-in .28s ease-out both}
  #app.onb .obp.is-arrived .entry-shop-mark{transform-origin:left center;animation:onboarding-mark-in .32s ease-out .08s both}
+ #app.onb .obs:not(.is-dragging) .obp.is-arrived .entry-library-like:has(.entry-library-tap){animation:onboarding-like-press 3.4s ease-in-out infinite}
+ #app.onb .obs:not(.is-dragging) .obp.is-arrived .entry-library-tap{animation:onboarding-like-tap 3.4s ease-out infinite}
+ #app.onb .obs:not(.is-dragging) .obp.is-arrived .entry-library-tap+.ic{animation:onboarding-like-fill 3.4s linear infinite}
 }
 @keyframes onboarding-art-in{from{transform:translateY(7px)}to{transform:translateY(0)}}
 @keyframes onboarding-mark-in{from{transform:scaleX(.08)}to{transform:scaleX(1)}}
+@keyframes onboarding-like-press{0%,21%,37%,100%{scale:1}25%{scale:.84}30%{scale:1.13}}
+@keyframes onboarding-like-tap{0%,16%{opacity:0;transform:translate(8px,8px) scale(.64)}22%{opacity:.85;transform:translate(0,0) scale(.8)}39%,100%{opacity:0;transform:scale(1.65)}}
+@keyframes onboarding-like-fill{0%,24%,100%{fill:transparent}28%,86%{fill:currentColor}}
 #app.onb button:focus-visible{outline:3px solid #174D37;outline-offset:3px}
 @container(max-height:760px){#app.onb .obp{padding-top:80px!important}#app.onb .obp h1{font-size:24px}#app.onb .obi{margin-top:24px;min-height:200px}#app.onb .obf{padding-bottom:24px!important}}
 
@@ -7903,7 +7919,7 @@ function genreIconSource(i){
 </script>
 <script>
 function entryScene(n){
- if(n===0)return '<div class="entry-books"><div class="entry-cover entry-cover-back">'+coverSVG(4,null,true,112,160)+'</div><div class="entry-cover entry-cover-front">'+coverSVG(0,null,true,125,180)+'</div><span class="entry-badge">'+ic('heart')+'</span></div>';
+ if(n===0)return '<div class="entry-library"><b class="entry-library-title">도서관</b><div class="entry-library-search">'+ic('search')+'책 제목, 저자로 찾기</div><div class="entry-library-shelf"><b class="entry-library-label">오늘의 인기 책</b><div class="entry-library-books">'+popRank().slice(0,3).map(function(k,i){return '<div><div class="entry-library-cover">'+coverSVG(k,null,true,107,154.12)+'<span class="entry-library-like">'+(i===0?'<span class="entry-library-tap"></span>':'')+ic('heart')+'</span></div><b class="entry-library-book-title">'+esc(LB[k][0])+'</b></div>'}).join('')+'</div></div><div class="entry-library-nav">'+['book','basket','home','chat','person'].map(ic).join('')+'</div></div>';
  if(n===1)return '<div class="entry-goal-art"><span class="entry-art-book">'+ic('book')+'</span><div class="entry-art-lines"><i></i><i></i><i></i></div><div class="entry-art-days">'+[1,1,1,0,0].map(function(v){return '<span'+(v?' class="done"':'')+'>'+ic(v?'bkck':'book')+'</span>'}).join('')+'</div></div>';
  if(n===3)return '<div class="entry-shop-art" aria-hidden="true"><div class="entry-shop-book"><div class="entry-shop-page"><span class="entry-shop-mark"></span></div><div class="entry-shop-page"><span class="entry-shop-sticker entry-shop-spark">'+ic('spark')+'</span><span class="entry-shop-sticker entry-shop-heart">'+ic('heart')+'</span></div></div><span class="entry-shop-point">P</span><span class="entry-shop-marker"></span></div>';
  return '<div class="entry-share-art"><div class="entry-share-page"></div><div class="entry-share-message">'+ic('chat')+'<span class="entry-share-lines"><i></i><i></i></span></div></div>';
