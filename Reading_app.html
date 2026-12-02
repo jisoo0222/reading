@@ -5232,7 +5232,7 @@ function frList(addOnly,back){
  addOnly=addOnly===true;
  var row=function(m,i){return'<button class="frw" data-i="'+i+'"><span style="background:'+m[2]+'">'+m[0].charAt(0)+'</span><b>'+m[0]+'</b><small>취향 일치도 '+m[1]+'%</small>'+ic("next")+'</button>'},F=[],R=[];
  M.forEach(function(m,i){(FR[m[0]]?F:R).push(row(m,i))});
- var x=pop('<h3>'+(addOnly?'친구 추가':'내 친구 '+F.length)+'</h3>'+(addOnly?(R.length?'<div class="frl">'+R.join("")+'</div>':'<p class="frE">추천할 친구가 없어요.</p>'):(F.length?'<div class="frl">'+F.join("")+'</div>':'<p class="frE">아직 친구가 없어요.</p>'+(R.length?'<h4 class="frH">추천 친구</h4><div class="frl">'+R.join("")+'</div>':'')))+'<button class="btn ghost" id="flx" style="width:100%;margin-top:14px">닫기</button>');
+ var x=pop('<h3>'+(addOnly?'친구 추가':'내 친구')+'</h3>'+(addOnly?(R.length?'<div class="frl">'+R.join("")+'</div>':'<p class="frE">추천할 친구가 없어요.</p>'):(F.length?'<div class="frl">'+F.join("")+'</div>':'<p class="frE">아직 친구가 없어요.</p>'+(R.length?'<h4 class="frH">추천 친구</h4><div class="frl">'+R.join("")+'</div>':'')))+'<button class="btn ghost" id="flx" style="width:100%;margin-top:14px">닫기</button>');
  document.getElementById("flx").onclick=function(){x();if(typeof back==="function")back()};
  document.querySelectorAll("#dlg .frw").forEach(function(b){b.onclick=function(){x();friend(+b.dataset.i,addOnly?function(){frList(true,back)}:1)}})}
 function meEdit(){
