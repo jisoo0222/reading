@@ -3213,44 +3213,29 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.onb .ob-actions .ic{width:18px;height:18px;flex:none}
 #app.onb .obgo.is-start .ic{display:none}
 #app.onb .obp:first-child .obi{container-type:size}
-#app.onb .entry-library{width:min(302px,calc(100% - 24px),94cqh);padding:clamp(7px,3cqh,14px);container-type:inline-size;border:1px solid #B6CFC0;border-radius:15px;background:var(--bg);color:var(--ink);box-shadow:0 8px 20px #174D3714}
-#app.onb .entry-library-title{text-align:center;font-size:clamp(11px,6cqw,17px);line-height:1.3;margin-bottom:7px}
-#app.onb .entry-library-title,#app.onb .entry-library-label{display:block;font-weight:750}
-#app.onb .entry-library-search{display:flex;align-items:center;gap:5px;padding:4px 8px;margin-bottom:7px;border:1px solid #D0DAD3;border-radius:7px;background:var(--card);color:var(--sub);font-size:clamp(8px,4cqw,11px);line-height:1.4}
-#app.onb .entry-library .ic{width:clamp(11px,6cqw,17px);height:clamp(11px,6cqw,17px);flex:none}
-#app.onb .entry-library-shelf{padding:6px;background:var(--card);border-radius:8px}
-#app.onb .entry-library-label{margin-bottom:5px;font-size:clamp(9px,4.8cqw,13px);line-height:1.3;text-align:left}
-#app.onb .entry-library-books{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#app.onb .entry-library-shelf{width:min(302px,calc(100% - 24px),126cqh);padding:clamp(8px,3cqh,14px);container-type:inline-size;border-radius:15px;background:var(--card);color:var(--ink)}
+#app.onb .entry-library-label{display:block;margin-bottom:9px;font-size:clamp(11px,5.6cqw,16px);font-weight:750;line-height:1.3;text-align:left}
+#app.onb .entry-library-books{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 #app.onb .entry-library-cover{position:relative;aspect-ratio:107/154.12}
 #app.onb .entry-library-cover>.cva{display:block;width:100%;height:100%;border-radius:5px}
 #app.onb .entry-library-book-title{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(8px,4.1cqw,11px);line-height:1.4;margin-top:4px;text-align:left}
 #app.onb .entry-library-like{position:absolute;right:2px;bottom:2px;display:grid;place-items:center;width:clamp(17px,9cqw,24px);aspect-ratio:1;border-radius:50%;background:#FFFFFF;color:#174D37}
-#app.onb .entry-library-like .ic{fill:transparent}
+#app.onb .entry-library-like .ic{width:clamp(11px,6cqw,17px);height:clamp(11px,6cqw,17px);fill:transparent}
 #app.onb .entry-library-tap{position:absolute;inset:-2px;border:2px solid #267B58;border-radius:50%;opacity:0;pointer-events:none}
-#app.onb .entry-library-nav{display:flex;justify-content:space-around;gap:6px;border-top:1px solid #D0DAD3;padding-top:7px;margin-top:7px;color:#718077}
-#app.onb .entry-library-nav .ic:first-child{color:#174D37;fill:#DAEAE1}
-#app.onb .entry-goal-art{width:250px;padding:24px;background:#FFFFFF;border-radius:15px;transform:rotate(-5deg);box-shadow:10px 12px 0 #B6CFC0;display:flex;flex-wrap:wrap;gap:20px}
-#app.onb .entry-art-book{display:grid;place-items:center;width:56px;height:56px;background:#174D37;color:white;border-radius:12px}
-#app.onb .entry-art-book .ic{width:30px;height:30px}
-#app.onb .entry-art-lines{flex:1;padding-top:7px}
-#app.onb .entry-art-lines i{display:block;height:5px;border-radius:3px;background:#B6CFC0;margin:7px 0}
-#app.onb .entry-art-lines i:last-child{width:65%}
-#app.onb .entry-art-days{width:100%;display:flex;gap:8px}
-#app.onb .entry-art-days span{flex:1;height:34px;display:grid;place-items:center;background:#EFF3EF;border-radius:8px;color:#789480}
-#app.onb .entry-art-days .done{background:#DAEAE1;color:#174D37}
-#app.onb .entry-art-days .ic{width:20px;height:20px}
 #app.onb .entry-art{position:absolute;inset:0;display:grid;place-items:center}
-#app.onb .entry-share-art{position:relative;width:min(254px,86%);aspect-ratio:254/184;color:#174D37}
-#app.onb .entry-share-page{position:absolute;inset:7% 26% 11% 7%;border:2px solid #174D37;border-left-width:7px;border-radius:8px;background:#FFFFFF;transform:rotate(-9deg)}
-#app.onb .entry-share-page::before{content:'';position:absolute;inset:22% 16%;background:repeating-linear-gradient(to bottom,#B6CFC0 0 3px,transparent 3px 15px)}
-#app.onb .entry-share-page::after{content:'';position:absolute;top:40%;left:13%;width:72%;height:12%;border-radius:4px;background:#FFF3A0;mix-blend-mode:multiply}
-#app.onb .entry-share-message{position:absolute;right:2%;bottom:15%;width:48%;height:42%;padding:12px;display:flex;align-items:center;gap:10px;border-radius:14px;background:#174D37;color:#FFFFFF;transform:rotate(7deg)}
-#app.onb .entry-share-message::after{content:'';position:absolute;left:20%;bottom:-6px;width:14px;height:14px;background:inherit;border-radius:3px;transform:rotate(45deg)}
-#app.onb .entry-share-message>.ic{width:24px;height:24px;flex:none}
-#app.onb .entry-share-lines{flex:1;min-width:0}
-#app.onb .entry-share-lines i{display:block;height:3px;margin:6px 0;border-radius:3px;background:currentColor;opacity:.72}
-#app.onb .entry-share-lines i+i{width:66%}
-#app.onb .entry-shop-art{position:relative;width:min(254px,86%);aspect-ratio:254/194}
+#app.onb .entry-comment-art{--comment-duration:5.2s;position:relative;width:min(254px,86%);aspect-ratio:254/184;color:#174D37}
+#app.onb .entry-comment-page{position:absolute;inset:4% 17% 11% 6%;border:2px solid #174D37;border-left-width:6px;border-radius:9px;background:#FFFFFF}
+#app.onb .entry-comment-page::before,#app.onb .entry-comment-page::after{content:'';position:absolute;inset:21% 14% 63%;background:repeating-linear-gradient(to bottom,#B6CFC0 0 2px,transparent 2px 12px)}
+#app.onb .entry-comment-page::after{inset:68% 14% 12%}
+#app.onb .entry-comment-line{position:absolute;top:43%;left:14%;display:flex;align-items:center;width:max-content;height:23px;padding:0 4px;color:var(--ink);font-family:Batang,serif;font-size:clamp(12px,4.6cqi,16px);white-space:nowrap}
+#app.onb .entry-comment-selection{position:absolute;inset:0;border-radius:4px;background:#C6EED0;transform-origin:left center}
+#app.onb .entry-comment-sentence{position:relative}
+#app.onb .entry-comment-touch{position:absolute;top:100%;left:100%;width:15px;height:15px;border:2px solid #FFFFFF;border-radius:50%;background:#267B58;transform:translate(-50%, -25%);opacity:0}
+#app.onb .entry-comment-tool,#app.onb .entry-comment-saved{display:flex;align-items:center;gap:6px;border-radius:9px;font-size:clamp(11px,4cqi,14px);line-height:1.4}
+#app.onb .entry-comment-tool{position:absolute;bottom:calc(100% + 6px);left:2px;padding:6px 9px;background:#174D37;color:#FFFFFF;opacity:0}
+#app.onb .entry-comment-saved{position:absolute;right:1%;bottom:5%;max-width:64%;padding:10px;background:#174D37;color:#FFFFFF;text-align:left;word-break:keep-all}
+#app.onb :is(.entry-comment-tool,.entry-comment-saved)>.ic{width:16px;height:16px;flex:none}
+#app.onb .entry-shop-art{--shop-duration:5.4s;position:relative;width:min(254px,86%);aspect-ratio:254/194;container-type:inline-size}
 #app.onb .entry-shop-book{position:absolute;inset:17% 11% 19% 6%;display:grid;grid-template-columns:1fr 1fr;gap:1px;padding:4px 4px 7px;border-radius:10px;background:#174D37;transform:rotate(-8deg)}
 #app.onb .entry-shop-page{position:relative;border-radius:6px 3px 3px 6px;background:#FFFDF6}
 #app.onb .entry-shop-page+.entry-shop-page{border-radius:3px 6px 6px 3px}
@@ -3264,17 +3249,27 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.onb .entry-shop-marker{position:absolute;right:10%;bottom:3%;width:13%;height:53%;border:2px solid #174D37;border-radius:7px;background:linear-gradient(to bottom,#174D37 0 29%,#FAFF70 29% 100%);transform:rotate(38deg)}
 #app.onb .entry-shop-marker::after{content:'';position:absolute;left:19%;top:48%;width:62%;height:23%;border-radius:3px;background:#FFFDF6}
 @media(prefers-reduced-motion:no-preference){
- #app.onb .obp.is-arrived .entry-art{animation:onboarding-art-in .28s ease-out both}
- #app.onb .obp.is-arrived .entry-shop-mark{transform-origin:left center;animation:onboarding-mark-in .32s ease-out .08s both}
  #app.onb .obs:not(.is-dragging) .obp.is-arrived .entry-library-like:has(.entry-library-tap){animation:onboarding-like-press 3.4s ease-in-out infinite}
  #app.onb .obs:not(.is-dragging) .obp.is-arrived .entry-library-tap{animation:onboarding-like-tap 3.4s ease-out infinite}
  #app.onb .obs:not(.is-dragging) .obp.is-arrived .entry-library-tap+.ic{animation:onboarding-like-fill 3.4s linear infinite}
+ #app.onb .obs:not(.is-dragging) .obp.is-arrived .entry-comment-selection{animation:onboarding-comment-select var(--comment-duration) linear infinite}
+ #app.onb .obs:not(.is-dragging) .obp.is-arrived .entry-comment-touch{animation:onboarding-comment-drag var(--comment-duration) linear infinite}
+ #app.onb .obs:not(.is-dragging) .obp.is-arrived .entry-comment-tool{animation:onboarding-comment-tool var(--comment-duration) ease-out infinite}
+ #app.onb .obs:not(.is-dragging) .obp.is-arrived .entry-comment-saved{animation:onboarding-comment-saved var(--comment-duration) ease-out infinite}
+ #app.onb .obs:not(.is-dragging) .obp.is-arrived .entry-shop-marker{animation:onboarding-shop-marker var(--shop-duration) linear infinite}
+ #app.onb .obs:not(.is-dragging) .obp.is-arrived .entry-shop-mark{transform-origin:left center;animation:onboarding-shop-highlight var(--shop-duration) linear infinite}
+ #app.onb .obs:not(.is-dragging) .obp.is-arrived .entry-shop-heart{animation:onboarding-shop-sticker var(--shop-duration) ease-out infinite}
 }
-@keyframes onboarding-art-in{from{transform:translateY(7px)}to{transform:translateY(0)}}
-@keyframes onboarding-mark-in{from{transform:scaleX(.08)}to{transform:scaleX(1)}}
 @keyframes onboarding-like-press{0%,21%,37%,100%{scale:1}25%{scale:.84}30%{scale:1.13}}
 @keyframes onboarding-like-tap{0%,16%{opacity:0;transform:translate(8px,8px) scale(.64)}22%{opacity:.85;transform:translate(0,0) scale(.8)}39%,100%{opacity:0;transform:scale(1.65)}}
 @keyframes onboarding-like-fill{0%,24%,100%{fill:transparent}28%,86%{fill:currentColor}}
+@keyframes onboarding-comment-select{0%,13%,100%{scale:0 1;opacity:0}14%{scale:0 1;opacity:1}31%,93%{scale:1;opacity:1}97%{scale:1;opacity:0}}
+@keyframes onboarding-comment-drag{0%,9%{left:0;opacity:0}13%{left:0;opacity:1}31%{left:100%;opacity:1}37%,100%{left:100%;opacity:0}}
+@keyframes onboarding-comment-tool{0%,30%,57%,100%{opacity:0}36%,49%{opacity:1;scale:1}52%{opacity:1;scale:.93}}
+@keyframes onboarding-comment-saved{0%,57%,100%{opacity:0}63%,91%{opacity:1}}
+@keyframes onboarding-shop-marker{0%,9%,55%,100%{transform:rotate(38deg)}20%{transform:translate(-53cqw,-1cqw) rotate(-36deg)}42%{transform:translate(-25cqw,-6cqw) rotate(-36deg)}}
+@keyframes onboarding-shop-highlight{0%,20%,100%{scale:0 1;opacity:0}21%{scale:.04 1;opacity:1}42%,92%{scale:1;opacity:1}96%{scale:1;opacity:0}}
+@keyframes onboarding-shop-sticker{0%,52%,100%{opacity:0;translate:12px 10px;scale:.8}59%{opacity:1}70%,94%{opacity:1;translate:0 0;scale:1}}
 #app.onb button:focus-visible{outline:3px solid #174D37;outline-offset:3px}
 @container(max-height:760px){#app.onb .obp{padding-top:80px!important}#app.onb .obp h1{font-size:24px}#app.onb .obi{margin-top:24px;min-height:200px}#app.onb .obf{padding-bottom:24px!important}}
 
@@ -7471,7 +7466,7 @@ function obScene(n){
  return h+'</svg>'}
 function onb(){
  app.className="app onb";
- var T=[["내 취향에 맞는 책을 만나요.","DDTI에 맞는 책을 찾아봐요."],["하루 몇 쪽부터 시작해요.","내가 정한 목표만큼 가볍게 읽어요."],["읽은 문장을 함께 나눠요.","좋아하는 문장과 생각을 주고받아요."],["똑독 문구점에서 책을 꾸며요.","책을 읽으면 포인트가 쌓여요.\n모은 포인트로 형광펜과 스티커를 골라요."]];
+ var T=[["내 취향에 맞는 책을 만나요.","DDTI에 맞는 책을 찾아봐요."],["읽은 문장을 함께 나눠요.","좋아하는 문장에 코멘트를 남겨요."],["똑독 문구점에서 책을 꾸며요.","책을 읽으면 포인트가 쌓여요.\n모은 포인트로 형광펜과 스티커를 골라요."]];
  app.innerHTML='<div class="obw" role="region" aria-label="똑독 소개"><button class="obskip" id="obskip" type="button">건너뛰기</button><div class="obs" id="obs">'+T.map(function(t,i){return'<section class="obp" aria-label="'+(i+1)+' / '+T.length+'"><h1>'+t[0]+'</h1><p>'+t[1]+'</p><div class="obi" aria-hidden="true"><div class="entry-art">'+entryScene(i)+'</div></div></section>'}).join("")+'</div>'
   +'<div class="obf"><div class="obdt" id="obdt">'+T.map(function(_,i){return'<button type="button" aria-label="'+(i+1)+'번째 소개 보기" aria-current="'+(i===0)+'"></button>'}).join("")+'</div>'
   +'<div class="ob-actions"><button class="btn ghost" id="obprev" type="button" hidden>'+ic('back')+'이전</button><button class="btn obgo" id="obgo" type="button"><span>다음</span>'+ic('next')+'</button></div></div></div>';
@@ -7919,10 +7914,9 @@ function genreIconSource(i){
 </script>
 <script>
 function entryScene(n){
- if(n===0)return '<div class="entry-library"><b class="entry-library-title">도서관</b><div class="entry-library-search">'+ic('search')+'책 제목, 저자로 찾기</div><div class="entry-library-shelf"><b class="entry-library-label">오늘의 인기 책</b><div class="entry-library-books">'+popRank().slice(0,3).map(function(k,i){return '<div><div class="entry-library-cover">'+coverSVG(k,null,true,107,154.12)+'<span class="entry-library-like">'+(i===0?'<span class="entry-library-tap"></span>':'')+ic('heart')+'</span></div><b class="entry-library-book-title">'+esc(LB[k][0])+'</b></div>'}).join('')+'</div></div><div class="entry-library-nav">'+['book','basket','home','chat','person'].map(ic).join('')+'</div></div>';
- if(n===1)return '<div class="entry-goal-art"><span class="entry-art-book">'+ic('book')+'</span><div class="entry-art-lines"><i></i><i></i><i></i></div><div class="entry-art-days">'+[1,1,1,0,0].map(function(v){return '<span'+(v?' class="done"':'')+'>'+ic(v?'bkck':'book')+'</span>'}).join('')+'</div></div>';
- if(n===3)return '<div class="entry-shop-art" aria-hidden="true"><div class="entry-shop-book"><div class="entry-shop-page"><span class="entry-shop-mark"></span></div><div class="entry-shop-page"><span class="entry-shop-sticker entry-shop-spark">'+ic('spark')+'</span><span class="entry-shop-sticker entry-shop-heart">'+ic('heart')+'</span></div></div><span class="entry-shop-point">P</span><span class="entry-shop-marker"></span></div>';
- return '<div class="entry-share-art"><div class="entry-share-page"></div><div class="entry-share-message">'+ic('chat')+'<span class="entry-share-lines"><i></i><i></i></span></div></div>';
+ if(n===0)return '<div class="entry-library-shelf"><b class="entry-library-label">오늘의 인기 책</b><div class="entry-library-books">'+popRank().slice(0,3).map(function(k,i){return '<div><div class="entry-library-cover">'+coverSVG(k,null,true,107,154.12)+'<span class="entry-library-like">'+(i===0?'<span class="entry-library-tap"></span>':'')+ic('heart')+'</span></div><b class="entry-library-book-title">'+esc(LB[k][0])+'</b></div>'}).join('')+'</div></div>';
+ if(n===1)return '<div class="entry-comment-art"><div class="entry-comment-page"><div class="entry-comment-line"><span class="entry-comment-selection"></span><span class="entry-comment-sentence">달이 뜨렷다.</span><span class="entry-comment-touch"></span><span class="entry-comment-tool">'+ic('chat')+'코멘트</span></div></div><div class="entry-comment-saved">'+ic('chat')+'<span>이 장면이 오래 기억에 남아요.</span></div></div>';
+ return '<div class="entry-shop-art"><div class="entry-shop-book"><div class="entry-shop-page"><span class="entry-shop-mark"></span></div><div class="entry-shop-page"><span class="entry-shop-sticker entry-shop-spark">'+ic('spark')+'</span><span class="entry-shop-sticker entry-shop-heart">'+ic('heart')+'</span></div></div><span class="entry-shop-point">P</span><span class="entry-shop-marker"></span></div>';
 }
 </script>
 
