@@ -2859,18 +2859,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.hm .cx-link{min-height:36px;padding:0}
 #app.hm .cx-week .cx-days{gap:8px}
 #app.hm .cx-points{display:grid;gap:10px;background:var(--soft);text-align:left;color:var(--ink)}
-#app.hm .cx-points-summary{display:flex;align-items:center;gap:8px;min-width:0}
-#app.hm .cx-points-heading{display:grid;gap:3px;min-width:0}
-#app.hm .cx-points-heading h2{margin:0;font-size:17px;font-weight:750;line-height:1.4}
+#app.hm .cx-points-summary{flex-wrap:nowrap;min-width:0}
+#app.hm .cx-points-heading{display:flex;align-items:center;gap:8px;min-width:0}
 #app.hm .cx-pointmark{position:relative;width:40px;height:40px;flex:none;border:2px solid #4B6655;border-radius:50%;background:none;color:#253F2E;font-size:19px;font-weight:500}
 #app.hm .cx-pointmark::after{content:'';position:absolute;inset:4px;border:1px solid #A7B6AC;border-radius:50%}
-#app.hm .cx-points-balances{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
-#app.hm .cx-points-balances>div{display:grid;gap:4px;min-width:0;padding:12px;border-radius:10px;background:var(--card)}
+#app.hm .cx-points-balances{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;padding:12px;border-radius:10px;background:var(--card)}
 #app.hm .cx-points-balances dt{font-size:14px;color:var(--sub)}
 #app.hm .cx-points-balances dd{margin:0;font-size:23px;font-weight:750;line-height:1.2;color:var(--pri);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-#app.hm .cx-points-balances>div+div dd{font-size:20px}
-#app.hm .cx-points-guide{margin:0;font-size:12px;line-height:1.4;color:var(--sub);word-break:keep-all}
-#app.hm .cx-points-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#app.hm .cx-points-guide{margin:-4px 0 0 48px;font-size:12px;line-height:1.4;color:var(--sub);word-break:keep-all}
+#app.hm .cx-points-actions{display:flex;justify-content:flex-end}
 #app.hm .cx-points-actions button{display:inline-flex;align-items:center;gap:4px;padding:0 4px;border:0;border-radius:6px;background:transparent;color:var(--sub);font:600 13px/1.3 Pretendard,sans-serif;cursor:pointer;white-space:nowrap}
 #app.hm .cx-points-actions .ic{width:14px;height:14px;flex:none}
 #app.hm #cx-points-shop{padding-inline:12px;border:1px solid #9BB9A8;border-radius:8px;background:#FFFFFF80;color:var(--pri)}
@@ -3974,6 +3971,9 @@ body{font-size:var(--font-body)}
 #app .popular-heading h2{margin:0;color:var(--ink);font-size:16px;font-weight:750;line-height:1.4;word-break:keep-all}
 #app .popular-heading button{display:inline-flex;align-items:center;gap:4px;padding:0 2px;border:0;border-radius:6px;background:transparent;color:var(--sub);font:500 14px/1.4 Pretendard,sans-serif;white-space:nowrap}
 #app .popular-heading .ic{width:14px;height:14px}
+#app.hm :is(.cx-week,.cx-points,.cx-community,.popular-shelf){padding-block:8px 16px}
+#app.hm :is(.cx-sectionhead,.popular-heading){margin-block-end:8px}
+#app.hm .cx-sectionhead.cx-points-summary,#app.hm .cx-community>.cx-weeknote{margin-block:0}
 #app .popular-carousel{grid-auto-columns:100%;gap:12px;scroll-padding:0}
 #app .popular-carousel:focus-visible{outline-offset:-3px}
 #app .popular-page{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1.6cqi,10px);min-width:0;scroll-snap-stop:always}
@@ -4076,7 +4076,7 @@ dialog.app-loading-screen::backdrop{background:var(--bg)}
 /* Home reading card: one shared frame for sign-in, recommendations and reading. */
 #app.hm .cx-reading.cx-state{display:flex;flex-direction:column;min-height:0;height:auto;padding:0!important;background:#FFFFFF!important;color:#17241C;border:1px solid #A9BDB0!important;border-radius:15px!important;overflow:hidden;box-shadow:0 6px 18px #174D371A,0 2px 5px #174D370D;animation:none}
 #app.hm .cx-reading.cx-state::before,#app.hm .cx-reading.cx-state::after{content:none!important}
-#app.hm .cx-state-heading{padding:20px;min-height:0}
+#app.hm .cx-state-heading{padding:16px 20px;min-height:0}
 #app.hm .cx-state-heading h2{margin:0;font-size:23px;line-height:1.4;font-weight:750;letter-spacing:-.7px;overflow-wrap:anywhere;color:#17241C}
 #app.hm .cx-state-heading p{margin:8px 0 0;font-size:14px;line-height:1.6;color:#34483B}
 #app.hm .cx-state-art{margin:0 20px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;min-height:0;min-width:0}
@@ -4089,9 +4089,9 @@ dialog.app-loading-screen::backdrop{background:var(--bg)}
 #app.hm .cx-blank-book svg{width:54px;height:54px}
 #app.hm .cx-state-guest .cx-guest-art{margin:0 12px;min-height:220px}
 #app.hm .cx-state-assessment .cx-guest-art{margin:0 12px;min-height:220px}
-#app.hm .cx-state-foot{padding:20px;margin-top:0}
-#app.hm .cx-state-recommend .cx-state-foot{padding-top:28px}
-#app.hm .cx-state-reading .cx-state-foot{margin:16px 20px 0;padding:14px 0 20px;border-top:1px solid var(--divider)}
+#app.hm .cx-state-foot{padding:16px 20px;margin-top:0}
+#app.hm .cx-state-recommend .cx-state-foot{padding-top:20px}
+#app.hm .cx-state-reading .cx-state-foot{margin:16px 20px 0;padding:14px 0 16px;border-top:1px solid var(--divider)}
 #app.hm .cx-state .cx-continue{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;padding:12px 16px;border:0;border-radius:10px!important;background:#174D37!important;color:#FFFFFF!important;font-size:16px;font-weight:650;white-space:normal;line-height:1.5}
 #app.hm .cx-state .cx-continue .ic{width:20px;height:20px;flex:none}
 #app.hm .cx-rec-grid{display:grid;width:100%;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-self:start;align-items:start}
@@ -4106,10 +4106,10 @@ dialog.app-loading-screen::backdrop{background:var(--bg)}
 #app.hm .cx-rec-book strong,#app.hm .cx-rec-book small{display:block;width:100%;font-size:14px;font-weight:650;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
 #app.hm .cx-rec-book strong{margin-top:12px}
 #app.hm .cx-rec-book small{font-weight:400;color:#34483B;margin-top:2px}
-#app.hm .cx-state-reading .cx-state-art{justify-content:flex-start;gap:18px;min-height:142px;margin-top:20px}
+#app.hm .cx-state-reading .cx-state-art{justify-content:flex-start;gap:18px;min-height:142px;margin-top:16px}
 #app.hm .cx-state-reading .cx-state-art:has(.cx-stack-layer:nth-child(2)){column-gap:36px}
-#app.hm .cx-state-book-info{flex:1;min-width:0;container-type:inline-size}
-#app.hm .cx-state-book-info .cx-state-heading{margin:14px 0 10px;padding:0}
+#app.hm .cx-state-book-info{flex:1;align-self:flex-start;min-width:0;container-type:inline-size}
+#app.hm .cx-state-book-info .cx-state-heading{margin:4px 0 10px;padding:0}
 #app.hm .cx-state-book-info .cx-state-heading h2{font-size:clamp(16px,13cqi,20px)}
 #app.hm .cx-state-book-info .cx-state-heading p{margin-top:4px;font-size:16px;font-weight:600;word-break:keep-all;overflow-wrap:anywhere}
 #app.hm .cx-state-reading .cx-read-cover.cx-stack{position:relative;inset:auto;width:100px!important;height:auto!important;max-width:48%;aspect-ratio:107/154.12;flex:none;border:0;padding:0;background:transparent!important;border-radius:10px!important}
@@ -7784,7 +7784,7 @@ home=function(){
  var started=AUTH_SESSION.signedIn&&(!!PICKED||OPN.length>0),key=RKEY||(ans.length===Q.length&&ans.every(function(v){return Number.isInteger(v)&&v>=0&&v<4})?calcType().key:''),state=!AUTH_SESSION.signedIn?'guest':started?'reading':key?'recommend':'assessment',recs=state==='recommend'?recList(key):[];
  var stackBooks=state==='reading'?cxReadingBooks():[];if(stackBooks.length&&stackBooks.indexOf(DEF)<0)DEF=stackBooks[0];if(state==='reading'&&BK!==DEF)useBk(DEF);
  var k=DEF,B=LB[k],q=state==='reading'?bprog(k):{c:0},now=new Date(),today=now.getDay(),date=ymd(now),G=GOAL||10,pages=AUTH_SESSION.signedIn&&RDY.d===date?Object.keys(RDY.p).length:0;
- var points=AUTH_SESSION.signedIn?Number(psDay().act)||0:0,balance=AUTH_SESSION.signedIn?Number(PT)||0:0;
+ var balance=AUTH_SESSION.signedIn?Number(PT)||0:0;
  var days='일월화수목금토'.split('').map(function(d,i){
   var isToday=i===today,read=AUTH_SESSION.signedIn&&i<=today&&(isToday?pages>0:!!RDAYS[dshift(date,i-today)]);
   return '<div class="cx-day'+(read?' is-read':'')+(isToday?' is-today':'')+'"><small>'+d+'</small><span role="img" aria-label="'+(isToday?'오늘, ':'')+d+'요일 '+(read?'읽음':'읽은 기록 없음')+'">'+(read?ic('check'):(isToday?'<b>오늘</b>':'·'))+'</span></div>';
@@ -7795,9 +7795,9 @@ home=function(){
  +''
  +cxHomeCard(state,stackBooks,k,q,pages,G,recs)
  +'<section class="cx-week"><div class="cx-sectionhead"><h2>이번 주 독서</h2><button class="cx-link" id="cx-calendar">전체 보기'+ic('next')+'</button></div><div class="cx-days">'+days+'</div></section>'
- +'<section class="cx-points" aria-labelledby="cx-points-title"><div class="cx-points-summary"><span class="cx-pointmark" aria-hidden="true">P</span><div class="cx-points-heading"><h2 id="cx-points-title">똑독 포인트</h2><p class="cx-points-guide">포인트를 모아서 책을 꾸며봐요.</p></div></div>'
- +'<dl class="cx-points-balances"><div><dt>보유 포인트</dt><dd>'+balance.toLocaleString('ko-KR')+'P</dd></div><div><dt>오늘 적립</dt><dd>'+points.toLocaleString('ko-KR')+'P</dd></div></dl>'
- +'<div class="cx-points-actions"><button id="cx-missions" type="button">독서 미션'+ic('next')+'</button><button id="cx-points-shop" type="button">문구점 가기'+ic('next')+'</button></div></section>'
+ +'<section class="cx-points" aria-labelledby="cx-points-title"><header><div class="cx-sectionhead cx-points-summary"><div class="cx-points-heading"><span class="cx-pointmark" aria-hidden="true">P</span><h2 id="cx-points-title">똑독 포인트</h2></div><button class="cx-link" id="cx-missions" type="button">독서 미션'+ic('next')+'</button></div><p class="cx-points-guide">포인트를 모아서 책을 꾸며봐요.</p></header>'
+ +'<dl class="cx-points-balances"><dt>보유 포인트</dt><dd>'+balance.toLocaleString('ko-KR')+'P</dd></dl>'
+ +'<div class="cx-points-actions"><button id="cx-points-shop" type="button">문구점 가기'+ic('next')+'</button></div></section>'
  +'<section class="cx-community"><div class="cx-sectionhead"><h2>커뮤니티 인기글</h2><button class="cx-link" id="cx-community">전체 보기'+ic('next')+'</button></div>'+(posts.length?'<ul class="cx-community-list" id="cx-posts">'+posts.map(function(post){var likes=post.l+(AUTH_SESSION.signedIn&&LKD[post.id]?1:0),author=post.mine?ME:post.u;return '<li><button class="cx-community-row" type="button" data-post="'+post.id+'"><span class="cx-community-copy">'+esc(post.x)+'</span><span class="cx-community-meta"><span class="cx-community-author">'+esc((author?author+' · ':'')+(TN[post.t]||post.t))+'</span><span class="cx-community-counts"><span role="img" aria-label="좋아요 '+likes+'개">'+ic('heart')+likes+'</span><span role="img" aria-label="댓글 '+post.c.length+'개">'+ic('chat')+post.c.length+'</span></span></span></button></li>'}).join('')+'</ul>':'<p class="cx-weeknote">아직 올라온 이야기가 없어요.</p>')+'</section>'
  +popularBooksMarkup('cx-rank')
  +'<nav class="fx concept-nav" aria-label="주요 메뉴">'+nav+'</nav>';
