@@ -965,9 +965,9 @@ html.and body{background:var(--bg)}html.and .app{height:100dvh;max-width:none}
 .mm .mtb{position:absolute;left:50%;top:-40px;display:flex;gap:2px;padding:3px;background:var(--ink);border-radius:999px;transform:translateX(-50%);white-space:nowrap;z-index:6}
 .mm .mtb button{font:inherit;font-size:14px;font-weight:600;color:var(--bg);background:none;border:0;border-radius:999px;padding:4px 10px;cursor:pointer}
 .crb{position:absolute;top:0;right:12px;width:40px;height:46px;border:0;padding:0;background:none;cursor:pointer;z-index:4}
-.crb .crn{position:absolute;top:0;right:12px;width:16px;height:30px;overflow:visible;transform-origin:top center}
+.crn{position:absolute;top:0;right:12px;width:16px;height:30px;overflow:visible;transform-origin:top center}
 .crn polygon{fill:var(--line);stroke:var(--sub);stroke-width:1.5;stroke-linejoin:round;vector-effect:non-scaling-stroke;transition:fill .2s}
-.crb[aria-pressed="true"] polygon{fill:var(--bmc,var(--pri));stroke:var(--ink)}
+.crb[aria-pressed="true"] polygon,.reader-scroll-page-bookmark polygon{fill:var(--bmc,var(--pri));stroke:var(--ink)}
 .crn.pop{animation:crnp .32s ease-out}@keyframes crnp{0%{transform:scaleY(.6)}60%{transform:scaleY(1.12)}100%{transform:scaleY(1)}}
 .mm .mtb{top:-54px;gap:4px;padding:4px}.mm .mtb button{width:34px;height:30px;padding:0;display:grid;place-items:center}.mm .mtb .ic{width:17px;height:17px}.mm .mdn{bottom:-50px}
 .mm>i,.mm>p{transform:rotate(var(--mr,0deg))}.mm .rz{cursor:grab;touch-action:none}.mm .rz::after{content:"";position:absolute;inset:3px;border-radius:50%;border:1.5px solid var(--onpri);border-right-color:transparent}
@@ -3518,6 +3518,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.rd.reader-scroll .reader-scroll-page{position:relative;display:flow-root;min-height:168px;padding:20px 0 18px;border-bottom:1px solid var(--reader-line)}
 #app.rd.reader-scroll .reader-scroll-page[data-last]{min-height:100%;border-bottom:0}
 #app.rd.reader-scroll .reader-scroll-page .fol{position:relative;bottom:auto;margin-top:8px}
+#app.rd.reader-scroll .reader-scroll-page-bookmark{right:calc(4px - var(--px));pointer-events:none}
 #app.rd.reader-scroll .reader-scroll-page [data-finish-reading]{display:block;width:100%;margin-top:18px}
 #app.rd.reader-scroll #lf:focus-visible{outline:2px solid var(--reader-accent);outline-offset:-2px}
 #app.rd #grb{bottom:12px;width:112px;height:48px;min-height:48px;padding:0;background:var(--reader-surface);border:1px solid var(--reader-line);border-radius:15px}
@@ -6425,9 +6426,13 @@ function reader(k){
  function readerUndo(message,undo){ptToast(message,'info',10000,function(keyboard){if(lf.isConnected)undo(keyboard)})}
  function isHd(p){return HDB[BK]&&p.length===1&&p[0].t.length<60&&!/[.?!。”"」’']$/.test(p[0].t)}
  function bookmarkButton(page,floating){
-  var on=BM.indexOf(page)>-1,shape=BP.includes(BMV.p)?BMV.p:BP[0],points=shape.slice(8,-1).replaceAll('%','');
+  var on=BM.includes(page);
   return '<button type="button" class="crb"'+(floating?' id="reader-scroll-bookmark" hidden':'')+' aria-pressed="'+on+'" aria-label="'+page+'쪽 책갈피 '+(on?'빼기':'꽂기')+'">'+
-   '<svg class="crn" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="'+points+'"/></svg></button>';
+   bookmarkRibbon()+'</button>';
+ }
+ function bookmarkRibbon(pageMark){
+  var shape=BP.includes(BMV.p)?BMV.p:BP[0],points=shape.slice(8,-1).replaceAll('%','');
+  return '<svg class="crn'+(pageMark?' reader-scroll-page-bookmark':'')+'" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="'+points+'"/></svg>';
  }
  var commentNameColors=new Map();
  function commentAccent(comment){
@@ -6476,7 +6481,7 @@ function reader(k){
  function hOff(el,node,off){var q=document.createRange();q.setStart(el,0);q.setEnd(node,off);return q.toString().length}
  function scrollPage(index){return lf.children[index-scrollFirst]}
  function scrollPageContent(index){
-  return pH(index)+(index===PAGES.length-1&&BK>=0&&BD[BK]?'<button class="btn" type="button" data-finish-reading>완독하기</button>':'');
+  return (BM.includes(PGN[index])?bookmarkRibbon(true):'')+pH(index)+(index===PAGES.length-1&&BK>=0&&BD[BK]?'<button class="btn" type="button" data-finish-reading>완독하기</button>':'');
  }
  function scrollPageMarkup(first,end){
   var html="";
@@ -6541,7 +6546,12 @@ function reader(k){
   if(busy)return;
   var page=pg,index=BM.indexOf(page),added=index<0,focused=!!document.activeElement?.closest('.crb');
   if(added)BM.push(page);else BM.splice(index,1);
-  if(S.m===1){scrollBookmark.firstElementChild.classList.toggle("pop",added);sbCheckpoint()}
+  if(S.m===1){
+   var savedPage=scrollPage(cur);
+   if(added)savedPage.insertAdjacentHTML("afterbegin",bookmarkRibbon(true));
+   else savedPage.querySelector(".reader-scroll-page-bookmark")?.remove();
+   scrollBookmark.firstElementChild.classList.toggle("pop",added);sbCheckpoint();
+  }
   else{rt();if(added)lf.querySelector(".crn")?.classList.add("pop");if(focused)lf.querySelector('.crb')?.focus({preventScroll:true})}
   pr();readerUndo(added?page+"쪽에 책갈피를 꽂았어요.":page+"쪽 책갈피를 뺐어요.",function(keyboard){
    if(added){var at=BM.indexOf(page);if(at>=0)BM.splice(at,1)}else if(!BM.includes(page))BM.splice(index,0,page);
