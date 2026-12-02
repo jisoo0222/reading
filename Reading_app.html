@@ -967,7 +967,7 @@ html.and body{background:var(--bg)}html.and .app{height:100dvh;max-width:none}
 .crb{position:absolute;top:0;right:12px;width:40px;height:46px;border:0;padding:0;background:none;cursor:pointer;z-index:4}
 .crn{position:absolute;top:0;right:12px;width:16px;height:30px;overflow:visible;transform-origin:top center}
 .crn polygon{fill:var(--line);stroke:var(--sub);stroke-width:1.5;stroke-linejoin:round;vector-effect:non-scaling-stroke;transition:fill .2s}
-.crb[aria-pressed="true"] polygon,.reader-scroll-page-bookmark polygon{fill:var(--bmc,var(--pri));stroke:var(--ink)}
+.pgl .crb[aria-pressed="true"] polygon,.reader-scroll-page-bookmark polygon{fill:var(--bmc,var(--pri));stroke:var(--ink)}
 .crn.pop{animation:crnp .32s ease-out}@keyframes crnp{0%{transform:scaleY(.6)}60%{transform:scaleY(1.12)}100%{transform:scaleY(1)}}
 .mm .mtb{top:-54px;gap:4px;padding:4px}.mm .mtb button{width:34px;height:30px;padding:0;display:grid;place-items:center}.mm .mtb .ic{width:17px;height:17px}.mm .mdn{bottom:-50px}
 .mm>i,.mm>p{transform:rotate(var(--mr,0deg))}.mm .rz{cursor:grab;touch-action:none}.mm .rz::after{content:"";position:absolute;inset:3px;border-radius:50%;border:1.5px solid var(--onpri);border-right-color:transparent}
@@ -6550,7 +6550,7 @@ function reader(k){
    var savedPage=scrollPage(cur);
    if(added)savedPage.insertAdjacentHTML("afterbegin",bookmarkRibbon(true));
    else savedPage.querySelector(".reader-scroll-page-bookmark")?.remove();
-   scrollBookmark.firstElementChild.classList.toggle("pop",added);sbCheckpoint();
+   sbCheckpoint();
   }
   else{rt();if(added)lf.querySelector(".crn")?.classList.add("pop");if(focused)lf.querySelector('.crb')?.focus({preventScroll:true})}
   pr();readerUndo(added?page+"쪽에 책갈피를 꽂았어요.":page+"쪽 책갈피를 뺐어요.",function(keyboard){
@@ -6818,7 +6818,6 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
  function cpClose(){app.classList.remove("cpo");cp.classList.remove("on");pov.classList.remove("on")}
  pov.onclick=cpClose;grb.onclick=cpOpen;
  scrollBookmark.onclick=function(e){e.stopPropagation();syncScrollPage();toggleBookmark()};
- scrollBookmark.addEventListener("animationend",function(e){if(e.animationName==="crnp")e.target.classList.remove("pop")});
  settings.onclick=function(){selHide();nmx();st()};
  var cy0=null;document.getElementById("cph").addEventListener("pointerdown",function(e){cy0=e.clientY;e.currentTarget.setPointerCapture(e.pointerId)});
  document.getElementById("cph").addEventListener("pointerup",function(e){if(cy0!==null&&(e.clientY-cy0>30||Math.abs(e.clientY-cy0)<5))cpClose();cy0=null});
