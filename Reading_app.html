@@ -3216,21 +3216,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.onb .entry-ddti{width:100%;display:grid;gap:12px;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
 #app.onb .entry-ddti-track{display:flex;width:max-content}
 #app.onb .entry-ddti-set{display:flex;gap:10px;padding-right:10px}
-#app.onb .entry-ddti-card{width:112px;display:grid;grid-template-rows:auto auto 2lh;justify-items:center;align-items:center;gap:3px;padding:clamp(4px,2cqh,9px) 6px;border:1px solid color-mix(in srgb,var(--ddti-accent) 24%,transparent);border-radius:12px;background:var(--ddti-tint);color:var(--ink);font-size:10px;line-height:1.3;text-align:center;word-break:keep-all}
+#app.onb .entry-ddti-card{width:112px;display:grid;justify-items:center;align-items:center;gap:4px;padding:clamp(4px,2cqh,9px) 6px;border:1px solid color-mix(in srgb,var(--ddti-accent) 24%,transparent);border-radius:12px;background:var(--ddti-tint);line-height:1.3}
 #app.onb .entry-ddti-card>b{color:var(--ddti-accent);font-size:13px;letter-spacing:.08em}
-#app.onb .entry-ddti-card>svg{display:block;width:clamp(37px,14cqh,65px);height:clamp(32px,12cqh,58px)}
+#app.onb .entry-ddti-card>svg{display:block;width:clamp(57px,21cqh,94px);height:clamp(52px,19cqh,86px)}
 #app.onb .entry-art{position:absolute;inset:0;display:grid;place-items:center}
-#app.onb .entry-comment-art{--comment-duration:3.8s;position:relative;width:min(254px,86%);aspect-ratio:254/184;color:#174D37}
+#app.onb .entry-comment-art{position:relative;width:min(254px,86%);aspect-ratio:254/184;color:#174D37}
 #app.onb .entry-comment-page{position:absolute;inset:4% 17% 11% 6%;border:2px solid #174D37;border-left-width:6px;border-radius:9px;background:#FFFFFF}
 #app.onb .entry-comment-page::before,#app.onb .entry-comment-page::after{content:'';position:absolute;inset:21% 14% 63%;background:repeating-linear-gradient(to bottom,#B6CFC0 0 2px,transparent 2px 12px)}
 #app.onb .entry-comment-page::after{inset:68% 14% 12%}
 #app.onb .entry-comment-line{position:absolute;top:43%;left:14%;display:flex;align-items:center;width:max-content;height:23px;padding:0 4px;color:var(--ink);font-family:Batang,serif;font-size:clamp(12px,4.6cqi,16px);white-space:nowrap}
-#app.onb .entry-comment-selection{position:absolute;inset:0;border-radius:4px;background:#C6EED0;transform-origin:left center}
+#app.onb .entry-comment-selection{position:absolute;inset:0;border-radius:4px;background:#C6EED0}
 #app.onb .entry-comment-sentence{position:relative}
-#app.onb .entry-comment-tool,#app.onb .entry-comment-saved{display:flex;align-items:center;gap:6px;border-radius:9px;font-size:clamp(11px,4cqi,14px);line-height:1.4}
-#app.onb .entry-comment-tool{position:absolute;bottom:calc(100% + 6px);left:2px;padding:6px 9px;background:#174D37;color:#FFFFFF;opacity:0}
-#app.onb .entry-comment-saved{position:absolute;right:1%;bottom:5%;max-width:64%;padding:10px;background:#174D37;color:#FFFFFF;text-align:left;word-break:keep-all}
-#app.onb :is(.entry-comment-tool,.entry-comment-saved)>.ic{width:16px;height:16px;flex:none}
+#app.onb .entry-comment-saved{position:absolute;right:1%;bottom:5%;max-width:64%;display:flex;align-items:center;gap:6px;padding:10px;border-radius:9px;background:#174D37;color:#FFFFFF;font-size:clamp(11px,4cqi,14px);line-height:1.4;text-align:left;word-break:keep-all}
+#app.onb .entry-comment-saved>.ic{width:16px;height:16px;flex:none}
 #app.onb .entry-shop-art{--shop-duration:4.6s;position:relative;width:min(254px,86%);aspect-ratio:254/194;container-type:inline-size}
 #app.onb .entry-shop-book{position:absolute;inset:17% 11% 19% 6%;display:grid;grid-template-columns:1fr 1fr;gap:1px;padding:4px 4px 7px;border-radius:10px;background:#174D37;transform:rotate(-8deg)}
 #app.onb .entry-shop-page{position:relative;border-radius:6px 3px 3px 6px;background:#FFFDF6}
@@ -3247,18 +3245,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 @media(prefers-reduced-motion:no-preference){
  #app.onb .obs:not(.is-dragging) .obp.is-arrived .entry-ddti-track{animation:onboarding-ddti-flow 24s linear infinite}
  #app.onb .obs:not(.is-dragging) .obp.is-arrived .entry-ddti-track+.entry-ddti-track{animation-direction:reverse}
- #app.onb .obs:not(.is-dragging) .obp.is-arrived .entry-comment-selection{animation:onboarding-comment-select var(--comment-duration) linear infinite}
- #app.onb .obs:not(.is-dragging) .obp.is-arrived .entry-comment-tool{animation:onboarding-comment-tool var(--comment-duration) ease-out infinite}
- #app.onb .obs:not(.is-dragging) .obp.is-arrived .entry-comment-saved{animation:onboarding-comment-saved var(--comment-duration) ease-out infinite}
+ #app.onb .obs:not(.is-dragging) .obp.is-arrived .entry-comment-ending{animation:onboarding-comment-text 3.8s ease-out infinite}
  #app.onb .obs:not(.is-dragging) .obp.is-arrived .entry-shop-marker{animation:onboarding-shop-marker var(--shop-duration) linear infinite}
  #app.onb .obs:not(.is-dragging) .obp.is-arrived .entry-shop-mark{transform-origin:left center;animation:onboarding-shop-highlight var(--shop-duration) linear infinite}
  #app.onb .obs:not(.is-dragging) .obp.is-arrived .entry-shop-sticker{animation:onboarding-shop-sticker var(--shop-duration) ease-out var(--sticker-delay,0s) infinite backwards}
  #app.onb .entry-shop-spark{--sticker-delay:.42s}
 }
 @keyframes onboarding-ddti-flow{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-@keyframes onboarding-comment-select{0%,7%,100%{scale:0 1;opacity:0}8%{scale:0 1;opacity:1}24%,93%{scale:1;opacity:1}97%{scale:1;opacity:0}}
-@keyframes onboarding-comment-tool{0%,23%,49%,100%{opacity:0}29%,41%{opacity:1;scale:1}45%{opacity:1;scale:.93}}
-@keyframes onboarding-comment-saved{0%,48%,100%{opacity:0}55%,91%{opacity:1}}
+@keyframes onboarding-comment-text{0%,6%,100%{opacity:0}23%,90%{opacity:1}}
 @keyframes onboarding-shop-marker{0%,100%{transform:translate(-53cqw,-1cqw) rotate(-36deg)}25%{transform:translate(-25cqw,-6cqw) rotate(-36deg)}37%,94%{transform:rotate(38deg)}}
 @keyframes onboarding-shop-highlight{0%,100%{scale:0 1;opacity:0}2%{scale:.08 1;opacity:1}25%,92%{scale:1;opacity:1}96%{scale:1;opacity:0}}
 @keyframes onboarding-shop-sticker{0%,39%,100%{opacity:0;translate:12px 10px;scale:.8}45%{opacity:1}55%,88%{opacity:1;translate:0 0;scale:1}}
@@ -7914,7 +7908,7 @@ function entryDdtiScene(){
   var cards=row.map(function(key){
    var colors=DDTI_PROFILE_COLORS[key],parts=TYPE_CARD_LAYOUT[key].slots;
    var art=parts.filter(function(part){var y=part.matrix[5]+part.y;return y>=130&&y<280}).map(typeCardPart).join('');
-   return '<div class="entry-ddti-card" data-type="'+key+'" style="--ddti-tint:'+colors[0]+';--ddti-accent:'+colors[1]+'"><b>'+key+'</b><svg viewBox="108 134 160 150" aria-hidden="true">'+art+'</svg><span>'+esc(T[key][0])+'</span></div>';
+   return '<div class="entry-ddti-card" data-type="'+key+'" style="--ddti-tint:'+colors[0]+';--ddti-accent:'+colors[1]+'"><b>'+key+'</b><svg viewBox="108 134 160 150" aria-hidden="true">'+art+'</svg></div>';
   }).join('');
   var set='<div class="entry-ddti-set">'+cards+'</div>';
   return '<div class="entry-ddti-track">'+set+set+'</div>';
@@ -7922,7 +7916,7 @@ function entryDdtiScene(){
 }
 function entryScene(n){
  if(n===0)return entryDdtiScene();
- if(n===1)return '<div class="entry-comment-art"><div class="entry-comment-page"><div class="entry-comment-line"><span class="entry-comment-selection"></span><span class="entry-comment-sentence">달이 뜨렷다.</span><span class="entry-comment-tool">'+ic('chat')+'코멘트</span></div></div><div class="entry-comment-saved">'+ic('chat')+'<span>이 장면이 오래 기억에 남아요.</span></div></div>';
+ if(n===1)return '<div class="entry-comment-art"><div class="entry-comment-page"><div class="entry-comment-line"><span class="entry-comment-selection"></span><span class="entry-comment-sentence">달이 뜨렷다.</span></div></div><div class="entry-comment-saved">'+ic('chat')+'<span>이 장면이<span class="entry-comment-ending"> 오래 기억에 남아요.</span></span></div></div>';
  return '<div class="entry-shop-art"><div class="entry-shop-book"><div class="entry-shop-page"><span class="entry-shop-mark"></span></div><div class="entry-shop-page"><span class="entry-shop-sticker entry-shop-spark">'+ic('spark')+'</span><span class="entry-shop-sticker entry-shop-heart">'+ic('heart')+'</span></div></div><span class="entry-shop-point">P</span><span class="entry-shop-marker"></span></div>';
 }
 </script>
