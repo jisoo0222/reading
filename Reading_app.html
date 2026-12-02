@@ -4577,11 +4577,10 @@ function typeSVG(key,t,names,withRecommendations){
   +'<text class="ddti-result-name" x="'+center+'" y="110" fill="#17241C" font-size="'+nameSize+'" font-weight="800" letter-spacing="-.55">'+esc(t[0])+'</text></g>';
  var copy='<text class="ddti-result-description" text-anchor="middle" dominant-baseline="central" fill="#44554B" font-family="'+font+'" font-size="15" font-weight="500">'
   +description.map(function(line,index){return '<tspan x="'+center+'" y="'+(306+index*22)+'">'+esc(line)+'</tspan>'}).join('')+'</text>';
- var traitColors=[['#E8EDF6','#364D71'],['#F0E8F2','#66496E'],['#E6F0E9','#305B45'],['#F5EDDF','#6E531E']];
  var badges=names.map(function(name,i){
-  var x=inset+i*(badgeW+gap),colors=traitColors[i];
-  return '<rect x="'+x+'" y="'+badgeY+'" width="'+badgeW+'" height="'+badgeH+'" rx="8" fill="'+colors[0]+'"/>'
-   +'<text x="'+(x+badgeW/2)+'" y="'+(badgeY+badgeH/2)+'" fill="'+colors[1]+'" text-anchor="middle" dominant-baseline="central">'+esc(name)+'</text>';
+  var x=inset+i*(badgeW+gap);
+  return '<rect x="'+x+'" y="'+badgeY+'" width="'+badgeW+'" height="'+badgeH+'" rx="8" fill="#F3F3F3"/>'
+   +'<text x="'+(x+badgeW/2)+'" y="'+(badgeY+badgeH/2)+'" fill="#666666" text-anchor="middle" dominant-baseline="central">'+esc(name)+'</text>';
  }).join('');
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+card.w+' '+h+'" width="'+(card.w*2)+'" height="'+(h*2)+'" role="img" aria-label="'+esc(label)+'"><title>'+esc(key+' '+t[0])+'</title><desc>'+esc(label)+'</desc>'
   +(rec?'<rect x="1" y="1" width="'+(card.w-2)+'" height="'+(h-2)+'" rx="15" fill="#FFFFFF" stroke="'+accent+'" stroke-opacity=".25" stroke-width="2"/>':'')
