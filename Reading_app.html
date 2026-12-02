@@ -3576,6 +3576,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.rd #selb{width:max-content;max-width:calc(100% - 16px);flex-wrap:wrap;justify-content:center;background:#174D37;border:1px solid #174D37;border-radius:12px;padding:4px;gap:0}
 #app.rd #selb button{min-height:48px;gap:6px;padding:10px 12px;color:#FFFFFF;font-size:14px;border-radius:8px}
 #app.rd #selb .ic{width:18px;height:18px}
+@media(max-width:400px){
+ #app.rd #selb.on{display:grid;grid-template-columns:repeat(2,1fr)}
+ #app.rd #selb button{justify-content:center}
+}
+#app.rd #ov.on:has(+ #sheet .dsr){background:rgba(0,0,0,.46)}
 #app.rd :is(.rh button,#grb,#reader-settings,.crb,.cpt,#sheet button):focus-visible{outline:3px solid var(--reader-accent);outline-offset:3px}
 #app.rd.zen .rh{display:none}
 @container(max-height:760px){#app.rd .rh{min-height:80px;padding-top:10px;padding-bottom:10px}#app.rd .pgl{padding-top:24px}#app.rd .cpg{gap:8px;padding-bottom:16px}#app.rd .cpt{min-height:72px}}
@@ -6783,6 +6788,15 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
    if(isCurrent())results.innerHTML='<p class="dmt">'+(error.detail==='invalid_query'?'찾을 단어를 확인해 주세요.':'앱에서 뜻풀이를 불러오지 못했어요.')+'</p>'+fallback;
   }finally{if(isCurrent())results.removeAttribute('aria-busy')}
  }
+ function openWordDictionary(selectedText){
+  wordSearchComposing=false;
+  var query=(selectedText||'').replace(/^[\s\p{P}]+|[\s\p{P}]+$/gu,'').slice(0,40).trim();
+  so('<h3 class="dh" tabindex="-1">단어 사전</h3><form class="dsr" role="search"><input id="wi" type="text" inputmode="text" enterkeyhint="search" lang="ko" placeholder="찾을 단어를 입력해 주세요" aria-label="찾을 단어" autocomplete="off" maxlength="40"><button type="submit" aria-label="검색">'+ic("search")+'</button></form><div id="wr" aria-live="polite"></div>');
+  var input=sheet.querySelector('#wi');
+  input.value=query;
+  wsr();
+  (query?sheet.querySelector('.dh'):input).focus({preventScroll:true});
+ }
  sheet.addEventListener('compositionstart',function(e){if(e.target.id==='wi')wordSearchComposing=true});
  sheet.addEventListener('compositionend',function(e){if(e.target.id==='wi')wordSearchComposing=false});
  sheet.addEventListener('submit',function(e){
@@ -6812,7 +6826,7 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
  var pov=document.createElement("div");pov.id="pov";
  var grb=document.createElement("button");grb.id="grb";grb.setAttribute("aria-label","읽기 도구 열기");grb.innerHTML='<i></i>';
  var settings=document.createElement("button");settings.type="button";settings.id="reader-settings";settings.setAttribute("aria-label","읽기 설정");settings.setAttribute("aria-haspopup","dialog");settings.setAttribute("aria-controls","sheet");settings.innerHTML=ic("cog");
- var selb=document.createElement("div");selb.id="selb";selb.setAttribute("role","toolbar");selb.setAttribute("aria-label","선택한 문장");selb.innerHTML='<button data-s="hl">'+ic("ul")+'형광펜</button><button data-s="cm">'+ic("chat")+'코멘트</button><button data-s="sh">'+ic("share")+'공유하기</button>';
+ var selb=document.createElement("div");selb.id="selb";selb.setAttribute("role","toolbar");selb.setAttribute("aria-label","선택한 문장");selb.innerHTML='<button data-s="hl">'+ic("ul")+'형광펜</button><button data-s="cm">'+ic("chat")+'코멘트</button><button data-s="wd">'+ic("dict")+'단어 사전</button><button data-s="sh">'+ic("share")+'공유하기</button>';
  [pov,cp,grb,settings,selb,commentPopover].forEach(function(el){app.appendChild(el)});
  function cpOpen(){closeFriendComment();if(tool)tset(tool);nmx();selHide();pr();app.classList.add("cpo");cp.classList.add("on");pov.classList.add("on")}
  function cpClose(){app.classList.remove("cpo");cp.classList.remove("on");pov.classList.remove("on")}
@@ -6835,12 +6849,7 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
  cp.querySelector(".cpg").onclick=function(e){var b=e.target.closest(".cpt");if(!b)return;var a=b.dataset.a;if(a==="dn"){S.n=S.n===1?0:1;ap();b.innerHTML='<span>'+ic(S.n===1?"moon":"sun")+'</span>'+(S.n===1?"밤 모드":"낮 모드");b.setAttribute("aria-pressed",S.n===1);return}cpClose();
   if(a==="hl")hlPop();else if(a==="cm")tset(3);else if(a==="memo")memo();
    else if(a==="bm")toggleBookmark();
-  else if(a==="wd"){
-   wordSearchComposing=false;
-   so('<h3 class="dh">단어 사전</h3><form class="dsr" role="search"><input id="wi" type="text" inputmode="text" enterkeyhint="search" lang="ko" placeholder="찾을 단어를 입력해 주세요" aria-label="찾을 단어" autocomplete="off" maxlength="40"><button type="submit" aria-label="검색">'+ic("search")+'</button></form><div id="wr" aria-live="polite"></div>');
-   wsr();
-   document.getElementById("wi").focus();
-  }
+   else if(a==="wd")openWordDictionary();
    else if(a==="ch")dic();else if(a==="comments")commentList();else if(a==="sh"){bookShare(BT,BK>=0?LB[BK][1]:"",BK>=0?LB[BK][2]:"#6A4F6A")}};
  function selRange(){var s=window.getSelection();if(!s||!s.rangeCount||s.isCollapsed)return null;var r=s.getRangeAt(0);return lf.contains(r.commonAncestorContainer)&&String(s).trim()?r:null}
  function selHide(){selb.classList.remove("on")}
@@ -6964,7 +6973,9 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
  },{passive:true});
  selb.addEventListener("pointerdown",function(e){e.preventDefault()});
  selb.onclick=function(e){var b=e.target.closest("button");if(!b)return;var r=selRange();if(!r){selHide();return}
-  var txt=String(window.getSelection()).trim(),els=[].filter.call(lf.querySelectorAll(".s"),function(s){return r.intersectsNode(s)}),ids=els.map(function(s){return s.dataset.id});
+  var txt=String(window.getSelection()).trim();
+  if(b.dataset.s==="wd"){window.getSelection().removeAllRanges();selHide();openWordDictionary(txt);return}
+  var els=[].filter.call(lf.querySelectorAll(".s"),function(s){return r.intersectsNode(s)}),ids=els.map(function(s){return s.dataset.id});
   var spans=els.map(function(el){var L=el.textContent.length,a=r.comparePoint(el,0)>=0?0:hOff(el,r.startContainer,r.startOffset),z=r.comparePoint(el,el.childNodes.length)<=0?L:hOff(el,r.endContainer,r.endOffset);return[el.dataset.id,Math.max(0,a),Math.min(L,z),L]}).filter(function(x){return x[2]>x[1]});
   window.getSelection().removeAllRanges();selHide();
   if(b.dataset.s==="hl"){var all=spans.every(function(x){return hR(x[0],x[3]).some(function(q){return q[0]<=x[1]&&q[1]>=x[2]})});
