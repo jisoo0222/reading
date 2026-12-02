@@ -2435,22 +2435,23 @@ body:has(.app.hso) #pawf{display:none!important}
 #app.type-result .sc>.sh2:first-child{height:60px!important;min-height:60px!important;margin-bottom:20px!important}
 #app.type-result .sh2 h2{font-size:18px!important;font-weight:700}
 #app.type-result .tcard{margin:0;flex:none;overflow:hidden;background:var(--card);border:1px solid color-mix(in srgb,var(--ddti-card-accent) 25%,transparent);border-radius:15px}
-#app.type-result .ddti-recommendations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 12px 12px}
-#app.type-result .ddti-recommendations>.ddti-recommendation{display:grid;grid-template-rows:auto 1fr;min-width:0;padding:12px 10px;border:1px solid color-mix(in srgb,var(--ddti-card-accent) 28%,var(--ddti-card-tint));border-radius:12px;background:var(--ddti-card-tint);text-align:center}
+#app.type-result .ddti-recommendations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0 16px;padding-bottom:14px;border-top:1px solid var(--divider)}
+#app.type-result .ddti-recommendations>.ddti-recommendation{display:grid;grid-template-rows:auto 1fr;min-width:0;padding:12px 10px 4px;text-align:center}
+#app.type-result .ddti-recommendations>.ddti-recommendation+section{border-inline-start:1px solid var(--divider)}
 #app.type-result .ddti-book-list h3{margin:0 0 12px;color:var(--ink);font-size:16px;font-weight:750}
 #app.type-result .ddti-recommendation h3{margin:0 0 12px;color:var(--sub);font-size:14px;font-weight:600;line-height:24px}
 .ddti-featured-book{display:flex;align-items:center;justify-content:center;gap:10px;overflow-wrap:anywhere}
 .ddti-featured-book>i{position:relative;overflow:hidden;flex:none;width:44px;max-width:38%;aspect-ratio:3/4;border-radius:5px}
 .ddti-featured-copy{display:grid;justify-items:start;gap:5px;min-width:0;text-align:left}
 .ddti-featured-copy>b{font-size:15px;line-height:1.35;word-break:keep-all}
-.ddti-featured-book .rbp{padding:3px 7px;background:var(--card);color:var(--ddti-card-accent);font-size:17px;line-height:1.15}
+.ddti-featured-book .rbp{padding:0;background:transparent;color:var(--sub);font-size:15px;line-height:1.35}
 #app.type-result .ddti-book-list{margin-top:24px;padding:16px;border:1px solid var(--bd-card);border-radius:15px;background:var(--card)}
 #app.type-result .ddti-book-list .rbx{margin:0;padding:0}
 #app.type-result .ddti-book-list .rbk{background:none!important;border-radius:0!important}
 #app.type-result .ddti-book-list .rbk+.rbk{border-top:1px solid var(--bd-card)!important}
 .ddti-mate-recommendation{container-type:inline-size;word-break:keep-all;overflow-wrap:anywhere}
 .ddti-mate-copy{display:grid;place-content:center;justify-items:center;gap:6px;min-width:0;padding-block-end:4px;text-align:center}
-.ddti-mate-recommendation b{font-size:22px;line-height:1.2;color:var(--ddti-card-accent)}
+.ddti-mate-recommendation b{font-size:18px;line-height:1.2;color:var(--ddti-card-accent)}
 .ddti-mate-recommendation strong{font-size:min(13px,calc(100cqi / var(--ddti-mate-name-units)));line-height:1.4;color:var(--ink);white-space:nowrap}
 #app.type-result .tbt{justify-content:center;gap:12px;margin-top:16px}
 #app.type-result .tci{display:inline-flex;flex:1 1 0;min-width:0;max-width:180px;min-height:max(48px,calc(49px / var(--fz,1)));align-items:center;justify-content:center;gap:8px;padding:8px 12px;border:1px solid var(--divider);border-radius:var(--r-full);background:var(--card);color:#267B58;font-size:14px;line-height:1.35;text-align:center;word-break:keep-all}
@@ -4563,53 +4564,52 @@ function typeCardPart(p){
 }
 function typeSVG(key,t,names,withRecommendations){
  var card=TYPE_CARD_LAYOUT[key],accent=DDTI_PROFILE_COLORS[key][1],description=t[1].split('\n'),label=key+' '+t[0]+'. '+description.join(' ')+'. '+names.join(', ')+'.';
- var inset=20,gap=8,badgeY=366,badgeH=34,baseHeight=badgeY+badgeH+20,badgeW=(card.w-2*inset-gap*(names.length-1))/names.length;
+ var inset=20,gap=8,badgeY=357,badgeH=32,baseHeight=badgeY+badgeH+20,badgeW=(card.w-2*inset-gap*(names.length-1))/names.length;
  var rec=withRecommendations?ddtiRecommendationArt(key,card.w-2*inset):null,h=baseHeight+(rec?rec.height+inset:0);
  if(rec)label+=' '+rec.label;
  var center=card.w/2,font='Pretendard, Apple SD Gothic Neo, Malgun Gothic, sans-serif';
- var art=card.slots.slice(1).filter(function(p){return !/^(imgTraits|imgRecommendations|imgGroup[12]?)$/.test(p.name)}).map(function(p){
-  var image=typeCardPart(p);
-  if(p.name!=='imgTitleBlock')return image;
-  // 원본 제목 영역의 상단 라벨만 남기고 코드와 유형 이름의 글자 위계를 맞춰요.
-  return '<svg width="'+card.w+'" height="50" overflow="hidden">'+image+'</svg>'
-   +'<g text-anchor="middle" dominant-baseline="central" font-family="'+font+'">'
-   +'<text class="ddti-result-code" x="'+center+'" y="74" fill="'+accent+'" font-size="22" font-weight="700" letter-spacing="2">'+esc(key)+'</text>'
-   +'<text class="ddti-result-name" x="'+center+'" y="110" fill="#17241C" font-size="24" font-weight="800" letter-spacing="-.55">'+esc(t[0])+'</text></g>';
- }).join('');
- var copy='<text class="ddti-result-description" text-anchor="middle" dominant-baseline="central" fill="#34483B" font-family="'+font+'" font-size="16" font-weight="500">'
+ var parts=card.slots.slice(1),originalTitle=parts.find(function(p){return p.name==='imgTitleBlock'});
+ var art=parts.filter(function(p){return !/^(imgTitleBlock|imgTraits|imgRecommendations|imgGroup[12]?)$/.test(p.name)}).map(typeCardPart).join('');
+ var nameSize=Math.min(28,(card.w-2*inset)/ddtiNameUnits(t[0]));
+ var heading=(originalTitle?'<svg width="'+card.w+'" height="50" overflow="hidden">'+typeCardPart(originalTitle)+'</svg>':'')
+  +'<g text-anchor="middle" dominant-baseline="central" font-family="'+font+'">'
+  +'<text class="ddti-result-code" x="'+center+'" y="74" fill="'+accent+'" font-size="18" font-weight="700" letter-spacing="2">'+esc(key)+'</text>'
+  +'<text class="ddti-result-name" x="'+center+'" y="110" fill="#17241C" font-size="'+nameSize+'" font-weight="800" letter-spacing="-.55">'+esc(t[0])+'</text></g>';
+ var copy='<text class="ddti-result-description" text-anchor="middle" dominant-baseline="central" fill="#44554B" font-family="'+font+'" font-size="15" font-weight="500">'
   +description.map(function(line,index){return '<tspan x="'+center+'" y="'+(306+index*22)+'">'+esc(line)+'</tspan>'}).join('')+'</text>';
+ var traitColors=[['#E8EDF6','#364D71'],['#F0E8F2','#66496E'],['#E6F0E9','#305B45'],['#F5EDDF','#6E531E']];
  var badges=names.map(function(name,i){
-  var x=inset+i*(badgeW+gap);
-  return '<rect x="'+x+'" y="'+badgeY+'" width="'+badgeW+'" height="'+badgeH+'" rx="10" fill="'+accent+'" fill-opacity=".15"/>'
-   +'<text x="'+(x+badgeW/2)+'" y="'+(badgeY+badgeH/2)+'" fill="#17241C" text-anchor="middle" dominant-baseline="central">'+esc(name)+'</text>';
+  var x=inset+i*(badgeW+gap),colors=traitColors[i];
+  return '<rect x="'+x+'" y="'+badgeY+'" width="'+badgeW+'" height="'+badgeH+'" rx="8" fill="'+colors[0]+'"/>'
+   +'<text x="'+(x+badgeW/2)+'" y="'+(badgeY+badgeH/2)+'" fill="'+colors[1]+'" text-anchor="middle" dominant-baseline="central">'+esc(name)+'</text>';
  }).join('');
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+card.w+' '+h+'" width="'+(card.w*2)+'" height="'+(h*2)+'" role="img" aria-label="'+esc(label)+'"><title>'+esc(key+' '+t[0])+'</title><desc>'+esc(label)+'</desc>'
   +(rec?'<rect x="1" y="1" width="'+(card.w-2)+'" height="'+(h-2)+'" rx="15" fill="#FFFFFF" stroke="'+accent+'" stroke-opacity=".25" stroke-width="2"/>':'')
-   +art+copy+'<g class="ddti-trait-badges" font-family="'+font+'" font-size="16" font-weight="700">'+badges+'</g>'
+  +heading+'<g transform="translate('+center+' 211) scale(1.08) translate('+(-center)+' -211)">'+art+'</g>'
+  +copy+'<g class="ddti-trait-badges" font-family="'+font+'" font-size="14" font-weight="650">'+badges+'</g>'
   +(rec?'<g transform="translate('+inset+' '+baseHeight+')">'+rec.markup+'</g>':'')+'</svg>';
 }
 function ddtiRecommendationArt(key,width){
  var book=ddtiMatchBooks(key)[0],bookTitle=LB[book.k][0],mate=ddtiMateKey(key),mateName=T[mate][0],colors=DDTI_PROFILE_COLORS[key];
- var gap=10,panelWidth=(width-gap)/2,mateX=panelWidth+gap,mateCenter=mateX+panelWidth/2;
+ var panelWidth=width/2,mateCenter=panelWidth*1.5;
  var bookLines=qWrap(bookTitle,6),height=122;
  var textMetrics=document.createElement('canvas').getContext('2d');
  textMetrics.font='700 15px "Malgun Gothic", sans-serif';
  var copyWidth=Math.max(53,...bookLines.map(function(row){return textMetrics.measureText(row).width}));
- var coverX=(panelWidth-44-6-copyWidth)/2,copyX=coverX+44+6,middleY=(34+height)/2;
- var bookTop=middleY-(18*bookLines.length+28)/2,badgeY=bookTop+18*bookLines.length+4;
- var mateSize=ddtiMateNameSize(mateName,panelWidth-16),mateHeight=32+mateSize*1.4,mateTop=middleY-mateHeight/2;
+ var coverX=(panelWidth-44-10-copyWidth)/2,copyX=coverX+44+10,middleY=(34+height)/2;
+ var bookTop=middleY-(18*bookLines.length+22)/2,matchY=bookTop+18*bookLines.length+10;
+ var mateSize=ddtiMateNameSize(mateName,panelWidth-20),mateHeight=28+mateSize*1.4,mateTop=middleY-mateHeight/2;
  var cover=new DOMParser().parseFromString(coverSVG(book.k),'text/html').body.firstElementChild;
  cover.setAttribute('width','44');cover.setAttribute('height','59');
- function panel(x){return '<rect x="'+(x+.5)+'" y="0.5" width="'+(panelWidth-1)+'" height="'+(height-1)+'" rx="12" fill="'+colors[0]+'" stroke="'+colors[1]+'" stroke-opacity=".28"/>'}
  function line(text,x,y,size,color){return '<text x="'+x+'" y="'+y+'" dominant-baseline="central" font-size="'+size+'"'+(color?' fill="'+color+'"':'')+'>'+esc(text)+'</text>'}
  var markup='<g font-family="Pretendard, Apple SD Gothic Neo, Malgun Gothic, sans-serif" font-weight="700" fill="#17241C">'
-  +panel(0)+'<g text-anchor="middle" font-weight="600">'+line('추천하는 책',panelWidth/2,20,14,'#34483B')+'</g>'
+  +'<path d="M0 .5H'+width+' M'+panelWidth+' .5V'+(height-8)+'" stroke="#D0DAD3" fill="none"/>'
+  +'<g text-anchor="middle" font-weight="600">'+line('추천하는 책',panelWidth/2,20,14,'#34483B')+'</g>'
   +'<g transform="translate('+coverX+' '+(middleY-59/2)+')">'+new XMLSerializer().serializeToString(cover)+'</g>'
   +bookLines.map(function(row,i){return line(row,copyX,bookTop+9+i*18,15)}).join('')
-  +'<rect x="'+copyX+'" y="'+badgeY+'" width="53" height="24" rx="12" fill="#FFFFFF"/>'
-  +'<g text-anchor="middle">'+line(book.p+'%',copyX+26.5,badgeY+12,17,colors[1])+'</g>'
-  +panel(mateX)+'<g text-anchor="middle"><g font-weight="600">'+line('잘 맞는 DDTI',mateCenter,20,14,'#34483B')+'</g>'+line(mate,mateCenter,mateTop+13,22,colors[1])
-  +line(mateName,mateCenter,mateTop+32+mateSize*.7,mateSize)+'</g></g>';
+  +line(book.p+'%',copyX,matchY,15,'#44554B')
+  +'<g text-anchor="middle"><g font-weight="600">'+line('잘 맞는 DDTI',mateCenter,20,14,'#34483B')+'</g>'+line(mate,mateCenter,mateTop+11,18,colors[1])
+  +line(mateName,mateCenter,mateTop+28+mateSize*.7,mateSize)+'</g></g>';
  return {height:height,markup:markup,label:'추천하는 책 '+bookTitle+'. 추천 독서 메이트 '+mate+' '+mateName+'.'};
 }
 function cardPNG(svg,cb,sc){sc=sc||1.5;var i=new Image();i.onload=function(){var c=document.createElement("canvas");c.width=i.width*sc;c.height=i.height*sc;var x=c.getContext("2d");x.scale(sc,sc);x.drawImage(i,0,0);c.toBlob(cb,"image/png")};i.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)}
@@ -5004,16 +5004,16 @@ function ddtiMatchBooks(key){
  return Object.keys(RK).map(function(k){var m=[];for(var i=0;i<4;i++)if(RK[k].charAt(i)===key.charAt(i))m.push(AX[i]["FSAEDWIJ".indexOf(key.charAt(i))%2]);return{k:+k,m:m,p:Math.min(98,52+m.length*10+(k*13)%9)}}).sort(function(a,b){return b.p-a.p||a.k-b.k}).slice(0,3);
 }
 function ddtiMateKey(key){return key.slice(0,2)+(key[2]==='D'?'W':'D')+key[3]}
-function ddtiMateNameUnits(name){return Array.from(name).reduce(function(length,char){return length+(char===' '?0.35:1)},0)}
-function ddtiMateNameSize(name,width){return Math.min(13,width/ddtiMateNameUnits(name))}
+function ddtiNameUnits(name){return Array.from(name).reduce(function(length,char){return length+(char===' '?0.35:1)},0)}
+function ddtiMateNameSize(name,width){return Math.min(13,width/ddtiNameUnits(name))}
 function recBox(key){
  return'<section class="ddti-book-list"><h3>추천 책 3권</h3><div class="rbx">'+ddtiMatchBooks(key).map(function(r){var b=LB[r.k];return'<div class="rbk rbw" data-k="'+r.k+'"><i data-art="1" aria-hidden="true">'+coverSVG(r.k)+'</i><span><b>'+esc(b[0])+'<strong class="rbp">'+r.p+'%</strong></b><small>'+esc(b[1])+'</small>'+(r.m.length?'<em>'+r.m.join(" · ")+' 일치</em>':'')+'<p>'+(RWHY[r.k]||"")+'</p></span></div>'}).join("")+'</div></section>'}
 function ddtiRecommendations(key){
  var match=ddtiMatchBooks(key)[0],book=LB[match.k],mate=ddtiMateKey(key);
  return '<div class="ddti-recommendations"><section class="ddti-recommendation"><h3>추천하는 책</h3><div class="ddti-featured-book"><i aria-hidden="true">'+coverSVG(match.k)+'</i><div class="ddti-featured-copy"><b>'+esc(book[0])+'</b><strong class="rbp">'+match.p+'%</strong></div></div></section>'
-  +'<section class="ddti-recommendation ddti-mate-recommendation"><h3>잘 맞는 DDTI</h3><div class="ddti-mate-copy"><b>'+mate+'</b><strong style="--ddti-mate-name-units:'+ddtiMateNameUnits(T[mate][0])+'">'+esc(T[mate][0])+'</strong></div></section></div>';
+  +'<section class="ddti-recommendation ddti-mate-recommendation"><h3>잘 맞는 DDTI</h3><div class="ddti-mate-copy"><b>'+mate+'</b><strong style="--ddti-mate-name-units:'+ddtiNameUnits(T[mate][0])+'">'+esc(T[mate][0])+'</strong></div></section></div>';
 }
-function ddtiResultCard(c){var colors=DDTI_PROFILE_COLORS[c.key];return '<div class="tcard" style="--ddti-card-tint:'+colors[0]+';--ddti-card-accent:'+colors[1]+'">'+typeSVG(c.key,c.t,c.names)+ddtiRecommendations(c.key)+'</div>'}
+function ddtiResultCard(c){return '<div class="tcard" style="--ddti-card-accent:'+DDTI_PROFILE_COLORS[c.key][1]+'">'+typeSVG(c.key,c.t,c.names)+ddtiRecommendations(c.key)+'</div>'}
 function ddtiResultActions(key){
  return '<div class="tbt tbc"><button class="tci" id="tsv">'+ic('dl')+'<span>이미지 저장</span></button><button class="tci" id="tsh">'+ic('share')+'<span>공유하기</span></button></div>'+recBox(key);
 }
