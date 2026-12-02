@@ -3192,22 +3192,22 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 /* 시작 화면: 메인과 같은 단색 바탕, 카드, 초록색 강조를 사용해요. */
 #app.spl .spw{background:var(--bg);padding:0 20px 20px}
 #app.spl .spw h1{color:#174D37;font-size:44px;margin-top:20px}
-#app.spl .spw .dke{color:#34483B;font-size:14px;letter-spacing:.3em;margin-top:8px!important}
+#app.spl .spw .dke{color:#4C6152;font-size:12px;letter-spacing:.22em;margin-top:8px!important}
 #app.onb .obw{background:var(--bg)}
 #app.onb .obs{min-height:0;align-items:stretch}
 #app.onb .obp{padding:80px 20px 0!important;gap:0;min-height:0}
 #app.onb .obp h1{font-size:24px;line-height:1.35;font-weight:750;letter-spacing:-.04em;color:#17241C;flex:none;text-align:left;width:100%;white-space:normal}
 #app.onb .obskip{position:absolute;top:12px;right:20px;z-index:10;min-width:48px;min-height:48px;padding:8px 0 8px 12px;border:0;background:transparent;color:#C1C7C3;font:600 14px/1.5 Pretendard,sans-serif;cursor:pointer}
 #app.onb .obskip:focus-visible{outline:3px solid #174D37;outline-offset:2px;border-radius:5px}
-#app.onb .obp p{font-size:14px;line-height:1.65;color:#34483B;text-align:left;width:100%;margin:8px 0 0;flex:none}
+#app.onb .obp p{font-size:14px;line-height:1.65;color:#34483B;text-align:left;width:100%;margin:8px 0 0;flex:none;white-space:pre-line}
 #app.onb .obi{width:100%;max-width:none;height:330px;max-height:44vh;min-height:210px;flex:1;margin:32px 0 20px;background:#DAEAE1;border-radius:15px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;isolation:isolate}
 #app.onb .obf{padding:0 20px 30px!important;min-height:128px;gap:16px;justify-content:flex-end}
 #app.onb .obdt{gap:0;min-height:48px;align-items:center}
 #app.onb .obdt button{width:48px;height:48px;border:0;background:transparent;position:relative;transition:none}
 #app.onb .obdt button:after{content:'';position:absolute;width:7px;height:7px;border-radius:999px;inset:0;margin:auto;background:#789480}
 #app.onb .obdt button[aria-current=true]:after{width:24px;background:#174D37}
-#app.onb .ob-actions{display:grid;grid-template-columns:minmax(88px,1fr) minmax(0,2fr);gap:12px;width:100%}
-#app.onb .ob-actions .btn{display:flex;align-items:center;justify-content:center;min-width:0;min-height:56px;padding:0 8px;border-radius:12px;font-size:16px;font-weight:700;white-space:nowrap}
+#app.onb .ob-actions{width:100%}
+#app.onb .ob-actions .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;padding:0 8px;border-radius:12px;font-size:16px;font-weight:700;white-space:nowrap}
 #app.onb .ob-actions .ic{width:18px;height:18px;flex:none}
 #app.onb .obgo.is-start .ic{display:none}
 #app.onb .entry-books{width:250px;height:235px;position:relative}
@@ -3227,14 +3227,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.onb .entry-art-days span{flex:1;height:34px;display:grid;place-items:center;background:#EFF3EF;border-radius:8px;color:#789480}
 #app.onb .entry-art-days .done{background:#DAEAE1;color:#174D37}
 #app.onb .entry-art-days .ic{width:20px;height:20px}
-#app.onb .entry-message{position:absolute;width:210px;height:126px;border-radius:15px;padding:20px;background:#FFFFFF;color:#174D37}
-#app.onb .entry-message>.ic{width:24px;height:24px;margin-bottom:12px}
-#app.onb .entry-message i{display:block;height:5px;border-radius:3px;background:currentColor;opacity:.25;margin:8px 0;width:90%}
-#app.onb .entry-message i:last-of-type{width:65%}
-#app.onb .entry-message-back{transform:translate(-24px,-40px) rotate(-8deg)}
-#app.onb .entry-message-front{transform:translate(24px,48px) rotate(6deg);background:#174D37;color:#FFFFFF}
-#app.onb .entry-message-front>span{position:absolute;right:-10px;top:-15px;background:#FFFFFF;border-radius:12px;color:#174D37;padding:10px;display:grid;place-items:center}
-#app.onb .entry-message-front>span .ic{width:22px;height:22px}
+#app.onb .entry-art{position:absolute;inset:0;display:grid;place-items:center}
+#app.onb .entry-share-art{position:relative;width:min(254px,86%);aspect-ratio:254/184;color:#174D37}
+#app.onb .entry-share-page{position:absolute;inset:7% 26% 11% 7%;border:2px solid #174D37;border-left-width:7px;border-radius:8px;background:#FFFFFF;transform:rotate(-9deg)}
+#app.onb .entry-share-page::before{content:'';position:absolute;inset:22% 16%;background:repeating-linear-gradient(to bottom,#B6CFC0 0 3px,transparent 3px 15px)}
+#app.onb .entry-share-page::after{content:'';position:absolute;top:40%;left:13%;width:72%;height:12%;border-radius:4px;background:#FFF3A0;mix-blend-mode:multiply}
+#app.onb .entry-share-message{position:absolute;right:2%;bottom:15%;width:48%;height:42%;padding:12px;display:flex;align-items:center;gap:10px;border-radius:14px;background:#174D37;color:#FFFFFF;transform:rotate(7deg)}
+#app.onb .entry-share-message::after{content:'';position:absolute;left:20%;bottom:-6px;width:14px;height:14px;background:inherit;border-radius:3px;transform:rotate(45deg)}
+#app.onb .entry-share-message>.ic{width:24px;height:24px;flex:none}
+#app.onb .entry-share-lines{flex:1;min-width:0}
+#app.onb .entry-share-lines i{display:block;height:3px;margin:6px 0;border-radius:3px;background:currentColor;opacity:.72}
+#app.onb .entry-share-lines i+i{width:66%}
 #app.onb .entry-shop-art{position:relative;width:min(254px,86%);aspect-ratio:254/194}
 #app.onb .entry-shop-book{position:absolute;inset:17% 11% 19% 6%;display:grid;grid-template-columns:1fr 1fr;gap:1px;padding:4px 4px 7px;border-radius:10px;background:#174D37;transform:rotate(-8deg)}
 #app.onb .entry-shop-page{position:relative;border-radius:6px 3px 3px 6px;background:#FFFDF6}
@@ -3248,6 +3251,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.onb .entry-shop-point{position:absolute;top:4%;right:8%;width:18%;aspect-ratio:1;display:grid;place-items:center;border:3px solid #FFFFFF;border-radius:50%;background:#174D37;color:#FFFFFF;font-size:clamp(16px,6cqi,22px);font-weight:800;transform:rotate(9deg)}
 #app.onb .entry-shop-marker{position:absolute;right:10%;bottom:3%;width:13%;height:53%;border:2px solid #174D37;border-radius:7px;background:linear-gradient(to bottom,#174D37 0 29%,#FAFF70 29% 100%);transform:rotate(38deg)}
 #app.onb .entry-shop-marker::after{content:'';position:absolute;left:19%;top:48%;width:62%;height:23%;border-radius:3px;background:#FFFDF6}
+@media(prefers-reduced-motion:no-preference){
+ #app.onb .obp.is-arrived .entry-art{animation:onboarding-art-in .28s ease-out both}
+ #app.onb .obp.is-arrived .entry-shop-mark{transform-origin:left center;animation:onboarding-mark-in .32s ease-out .08s both}
+}
+@keyframes onboarding-art-in{from{transform:translateY(7px)}to{transform:translateY(0)}}
+@keyframes onboarding-mark-in{from{transform:scaleX(.08)}to{transform:scaleX(1)}}
 #app.onb button:focus-visible{outline:3px solid #174D37;outline-offset:3px}
 @container(max-height:760px){#app.onb .obp{padding-top:80px!important}#app.onb .obp h1{font-size:24px}#app.onb .obi{margin-top:24px;min-height:200px}#app.onb .obf{padding-bottom:24px!important}}
 
@@ -3738,7 +3747,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 @container(max-width:340px){#app.compose-page .compose-paper{padding:16px}#app.compose-page .compose-settings{grid-template-columns:1fr}}
 
 #app.onb .obp>.obi{width:100%;max-width:none;max-height:none;height:auto;min-height:210px;flex:1;margin:32px 0}
-#app.onb .ob-actions .btn.ghost:disabled{opacity:1!important;background:#E9ECEA!important;color:#58665D!important;border-color:#CFD9D2!important;cursor:default;box-shadow:none}
 @container(max-height:760px){#app.onb .obp>.obi{margin:24px 0;min-height:180px}}
 /* 홈에서는 카드 크기를 줄이지 않고 책과 글을 차례로 둘러봐요. */
 #app.hm .sc.hm{padding:18px 20px 108px!important}
@@ -7445,11 +7453,11 @@ function obScene(n){
  return h+'</svg>'}
 function onb(){
  app.className="app onb";
- var T=[["내 취향에 맞는 책을 만나요.","DDTI에 맞는 책을 찾아봐요."],["하루 몇 쪽부터 시작해요.","내가 정한 목표만큼 가볍게 읽어요."],["읽은 문장을 함께 나눠요.","좋아하는 문장과 생각을 주고받아요."],["똑독 문구점에서 책을 꾸며요.","독서로 모은 포인트로 형광펜과 스티커를 골라요."]];
- app.innerHTML='<div class="obw" role="region" aria-label="똑독 소개"><button class="obskip" id="obskip" type="button">건너뛰기</button><div class="obs" id="obs">'+T.map(function(t,i){return'<section class="obp" aria-label="'+(i+1)+' / '+T.length+'"><h1>'+t[0]+'</h1><p>'+t[1]+'</p><div class="obi">'+entryScene(i)+'</div></section>'}).join("")+'</div>'
+ var T=[["내 취향에 맞는 책을 만나요.","DDTI에 맞는 책을 찾아봐요."],["하루 몇 쪽부터 시작해요.","내가 정한 목표만큼 가볍게 읽어요."],["읽은 문장을 함께 나눠요.","좋아하는 문장과 생각을 주고받아요."],["똑독 문구점에서 책을 꾸며요.","책을 읽으면 포인트가 쌓여요.\n모은 포인트로 형광펜과 스티커를 골라요."]];
+ app.innerHTML='<div class="obw" role="region" aria-label="똑독 소개"><button class="obskip" id="obskip" type="button">건너뛰기</button><div class="obs" id="obs">'+T.map(function(t,i){return'<section class="obp" aria-label="'+(i+1)+' / '+T.length+'"><h1>'+t[0]+'</h1><p>'+t[1]+'</p><div class="obi" aria-hidden="true"><div class="entry-art">'+entryScene(i)+'</div></div></section>'}).join("")+'</div>'
   +'<div class="obf"><div class="obdt" id="obdt">'+T.map(function(_,i){return'<button type="button" aria-label="'+(i+1)+'번째 소개 보기" aria-current="'+(i===0)+'"></button>'}).join("")+'</div>'
-  +'<div class="ob-actions"><button class="btn ghost" id="obprev" type="button" disabled>'+ic('back')+'이전</button><button class="btn obgo" id="obgo" type="button"><span>다음</span>'+ic('next')+'</button></div></div></div>';
- var sc=document.getElementById("obs"),dt=document.querySelectorAll("#obdt button"),prev=document.getElementById("obprev"),go=document.getElementById("obgo"),goLabel=go.firstElementChild,skip=document.getElementById("obskip"),cur=0,drag=null,ignoreClickUntil=0,settling=false,settleTimer=null;
+  +'<div class="ob-actions"><button class="btn obgo" id="obgo" type="button"><span>다음</span>'+ic('next')+'</button></div></div></div>';
+ var sc=document.getElementById("obs"),panels=sc.querySelectorAll('.obp'),dt=document.querySelectorAll("#obdt button"),go=document.getElementById("obgo"),goLabel=go.firstElementChild,skip=document.getElementById("obskip"),cur=0,drag=null,ignoreClickUntil=0,settling=false,settleTimer=null;
  sc.tabIndex=0;sc.setAttribute("aria-label","똑독 소개.\n왼쪽과 오른쪽 방향키로 넘길 수 있어요.");
  function clamp(i){return Math.max(0,Math.min(dt.length-1,i))}
  function sync(n){
@@ -7457,12 +7465,18 @@ function onb(){
   var last=n===dt.length-1,label=last?"똑독 시작하기":"다음";
   if(goLabel.textContent!==label)goLabel.textContent=label;
   go.classList.toggle("is-start",last);
-  if((n===0&&document.activeElement===prev)||(last&&document.activeElement===skip))go.focus();
-  prev.disabled=n===0;skip.hidden=last;
+  if(last&&document.activeElement===skip)go.focus();
+  skip.hidden=last;
+ }
+ function showArt(){
+  if(drag||!sc.clientWidth)return;
+  var n=clamp(Math.round(sc.scrollLeft/sc.clientWidth));
+  if(Math.abs(sc.scrollLeft-n*sc.clientWidth)>2)return;
+  panels.forEach(function(panel,i){panel.classList.toggle('is-arrived',i===n)});
  }
  function to(i,instant){cur=clamp(i);settling=!instant;clearTimeout(settleTimer);sync(cur);sc.scrollTo({left:cur*sc.clientWidth,behavior:instant||matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});if(settling)settleTimer=setTimeout(function(){settling=false;cur=clamp(Math.round(sc.scrollLeft/sc.clientWidth));sync(cur)},450)}
  function upd(){if(!drag&&!settling){cur=clamp(Math.round(sc.scrollLeft/sc.clientWidth));sync(cur)}else if(drag&&drag.moved)sync(clamp(Math.round(sc.scrollLeft/sc.clientWidth)))}
- sc.addEventListener("scroll",upd);
+ sc.addEventListener("scroll",function(){upd();showArt()});
  dt.forEach(function(d,k){d.onclick=function(){to(k)}});
  sc.addEventListener("click",function(e){if(performance.now()<ignoreClickUntil){e.preventDefault();return}var r=sc.getBoundingClientRect();to(cur+(e.clientX<r.left+r.width/2?-1:1))});
  sc.addEventListener("pointerdown",function(e){if(e.button!==0||e.isPrimary===false)return;drag={x:e.clientX,y:e.clientY,left:sc.scrollLeft,index:clamp(Math.round(sc.scrollLeft/sc.clientWidth)),moved:false,id:e.pointerId};});
@@ -7473,9 +7487,8 @@ function onb(){
  sc.addEventListener("pointerup",function(e){end(e,false)});sc.addEventListener("pointercancel",function(e){end(e,true)});
  sc.addEventListener("keydown",function(e){if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();to(cur+(e.key==="ArrowLeft"?-1:1))}});
  var resize=new ResizeObserver(function(){if(!sc.isConnected){resize.disconnect();return}to(cur,true)});resize.observe(sc);
- sync(0);
+ sync(0);showArt();
  function finish(animated){if(!app.classList.contains('onb'))return;clearTimeout(settleTimer);resize.disconnect();if(animated)splash(home);else home()}
- prev.onclick=function(){to(cur-1)};
  go.onclick=function(){if(cur===dt.length-1)finish(true);else to(cur+1)};
  skip.onclick=function(){finish(false)};
 }
@@ -7890,7 +7903,7 @@ function entryScene(n){
  if(n===0)return '<div class="entry-books"><div class="entry-cover entry-cover-back">'+coverSVG(4,null,true,112,160)+'</div><div class="entry-cover entry-cover-front">'+coverSVG(0,null,true,125,180)+'</div><span class="entry-badge">'+ic('heart')+'</span></div>';
  if(n===1)return '<div class="entry-goal-art"><span class="entry-art-book">'+ic('book')+'</span><div class="entry-art-lines"><i></i><i></i><i></i></div><div class="entry-art-days">'+[1,1,1,0,0].map(function(v){return '<span'+(v?' class="done"':'')+'>'+ic(v?'bkck':'book')+'</span>'}).join('')+'</div></div>';
  if(n===3)return '<div class="entry-shop-art" aria-hidden="true"><div class="entry-shop-book"><div class="entry-shop-page"><span class="entry-shop-mark"></span></div><div class="entry-shop-page"><span class="entry-shop-sticker entry-shop-spark">'+ic('spark')+'</span><span class="entry-shop-sticker entry-shop-heart">'+ic('heart')+'</span></div></div><span class="entry-shop-point">P</span><span class="entry-shop-marker"></span></div>';
- return '<div class="entry-message entry-message-back">'+ic('quote')+'<i></i><i></i></div><div class="entry-message entry-message-front">'+ic('chat')+'<i></i><i></i><span>'+ic('heart')+'</span></div>';
+ return '<div class="entry-share-art"><div class="entry-share-page"></div><div class="entry-share-message">'+ic('chat')+'<span class="entry-share-lines"><i></i><i></i></span></div></div>';
 }
 </script>
 
