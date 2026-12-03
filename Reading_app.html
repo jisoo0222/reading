@@ -3588,7 +3588,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  #app.rd #selb.on{display:grid;grid-template-columns:repeat(2,1fr)}
  #app.rd #selb button{justify-content:center}
 }
-#app.rd #ov.on:has(+ #sheet .dsr){background:rgba(0,0,0,.46)}
+#app.rd #ov.on:has(+ #sheet .dsr){--dictionary-dim:rgba(0,0,0,.46)}
+#app.rd #ov.on:has(+ #sheet .dsr):not(:has(>.dictionary-dim)){background:var(--dictionary-dim)}
+#app.rd .dictionary-dim{display:block;width:100%;height:100%;pointer-events:none}
+#app.rd .dictionary-dim>rect{fill:var(--dictionary-dim)}
 #app.rd :is(.rh button,#grb,#reader-settings,.crb,.cpt,#sheet button):focus-visible{outline:3px solid var(--reader-accent);outline-offset:3px}
 #app.rd.zen .rh{display:none}
 @container(max-height:760px){#app.rd .rh{min-height:80px;padding-top:10px;padding-bottom:10px}#app.rd .pgl{padding-top:24px}#app.rd .cpg{gap:8px;padding-bottom:16px}#app.rd .cpt{min-height:72px}}
@@ -6427,14 +6430,15 @@ function reader(k){
  +'<div class="bkw" id="tx"><div class="pgl" id="un"></div><div class="pgl leaf" id="lf" role="region" aria-label="책 본문"></div></div>'
  +'<div class="prg" id="pg"></div><div id="ov"></div><div id="sheet" role="dialog"></div><div id="np" role="tooltip"></div>';
  var tx=document.getElementById("tx"),lf=document.getElementById("lf"),un=document.getElementById("un"),sheet=document.getElementById("sheet"),ov=document.getElementById("ov"),hn=document.getElementById("hn"),np=document.getElementById("np");
- var scrollFirst=0,scrollEnd=0,scrollFrame=0;
+ var scrollFirst=0,scrollEnd=0,scrollFrame=0,dictionaryRange=null;
  tx.insertAdjacentHTML("beforeend",bookmarkButton(pg,true));
  var scrollBookmark=tx.querySelector("#reader-scroll-bookmark");
  var commentPopover=document.createElement("div"),commentTrigger=null;
  commentPopover.id="reader-comment-popover";commentPopover.className="reader-comment-popover";commentPopover.hidden=true;commentPopover.tabIndex=-1;
  commentPopover.setAttribute("role","dialog");commentPopover.setAttribute("aria-label","친구 코멘트");commentPopover.setAttribute("aria-describedby","reader-comment-text");
- function so(h){closeFriendComment();sheet.innerHTML=h+'<button class="btn ghost cl">닫기</button>';sheet.classList.add("on");ov.classList.add("on")}
- function sc(){sheet.classList.remove("on");ov.classList.remove("on")}
+ function clearDictionaryDim(){if(!dictionaryRange)return;dictionaryRange=null;ov.replaceChildren()}
+ function so(h){closeFriendComment();clearDictionaryDim();sheet.innerHTML=h+'<button class="btn ghost cl">닫기</button>';sheet.classList.add("on");ov.classList.add("on")}
+ function sc(){clearDictionaryDim();sheet.classList.remove("on");ov.classList.remove("on")}
  function ap(){app.classList.toggle("night",S.n===1);app.classList.toggle("sans",S.ff===1);app.style.setProperty("--fs",[14,16,19][S.f]+"px");app.classList.toggle("ulbg",!!UL.bg);
   ["--ulc","--ulw","--bmc","--mmc","--ulh","--ulo"].forEach(function(k,j){var v=[UL.c,UL.w+"px",BMV.c,MMC,UL.c&&UL.h,UL.c&&UL.o][j];if(j===1&&!UL.c)v="";v?app.style.setProperty(k,v):app.style.removeProperty(k)});thm()}
  function showToolHint(){hn.textContent=TH[tool];hn.classList.toggle("on",!!tool)}
@@ -6799,10 +6803,25 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
    if(isCurrent())results.innerHTML='<p class="dmt">'+(error.detail==='invalid_query'?'찾을 단어를 확인해 주세요.':'앱에서 뜻풀이를 불러오지 못했어요.')+'</p>'+fallback;
   }finally{if(isCurrent())results.removeAttribute('aria-busy')}
  }
- function openWordDictionary(selectedText){
+ function updateDictionaryDim(){
+  if(!dictionaryRange)return;
+  var bounds=ov.getBoundingClientRect(),leaf=lf.getBoundingClientRect(),cutouts='';
+  if(bounds.width&&bounds.height&&!dictionaryRange.collapsed&&lf.contains(dictionaryRange.commonAncestorContainer)){
+   for(var rect of dictionaryRange.getClientRects()){
+    var left=Math.max(rect.left,leaf.left,bounds.left),top=Math.max(rect.top,leaf.top,bounds.top);
+    var right=Math.min(rect.right,leaf.right,bounds.right),bottom=Math.min(rect.bottom,leaf.bottom,bounds.bottom);
+    if(right<=left||bottom<=top)continue;
+    cutouts+='<rect x="'+(left-bounds.left)/bounds.width+'" y="'+(top-bounds.top)/bounds.height+'" width="'+(right-left)/bounds.width+'" height="'+(bottom-top)/bounds.height+'" fill="black"/>';
+   }
+  }
+  ov.innerHTML=cutouts?'<svg class="dictionary-dim" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><mask id="reader-dictionary-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1" height="1"><rect width="1" height="1" fill="white"/>'+cutouts+'</mask><rect width="1" height="1" mask="url(#reader-dictionary-mask)"/></svg>':'';
+ }
+ function openWordDictionary(selectedText,selectedRange){
   wordSearchComposing=false;
   var query=(selectedText||'').replace(/^[\s\p{P}]+|[\s\p{P}]+$/gu,'').slice(0,40).trim();
   so('<h3 class="dh" tabindex="-1">단어 사전</h3><form class="dsr" role="search"><input id="wi" type="text" inputmode="text" enterkeyhint="search" lang="ko" placeholder="찾을 단어를 입력해 주세요" aria-label="찾을 단어" autocomplete="off" maxlength="40"><button type="submit" aria-label="검색">'+ic("search")+'</button></form><div id="wr" aria-live="polite"></div>');
+  dictionaryRange=selectedRange||null;
+  updateDictionaryDim();
   var input=sheet.querySelector('#wi');
   input.value=query;
   wsr();
@@ -6966,6 +6985,7 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
  function scheduleSelectionMenu(){
   if(!lf.isConnected){window.SELH();return}
   positionFriendComment();
+  updateDictionaryDim();
   clearTimeout(selectionTimer);selectionTimer=setTimeout(selShow,120)
  }
  window.SELH=function(){
@@ -6978,14 +6998,14 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
  selectionViewport.addEventListener("resize",scheduleSelectionMenu);
  selectionViewport.addEventListener("scroll",scheduleSelectionMenu);
  lf.addEventListener("scroll",function(){
-  if(S.m!==1){positionFriendComment();selShow();return}
+  if(S.m!==1){positionFriendComment();updateDictionaryDim();selShow();return}
   if(scrollFrame)return;
-  scrollFrame=requestAnimationFrame(function(){scrollFrame=0;if(!lf.isConnected||S.m!==1)return;nmx();syncScrollPage();positionFriendComment();selShow()});
+  scrollFrame=requestAnimationFrame(function(){scrollFrame=0;if(!lf.isConnected||S.m!==1)return;nmx();syncScrollPage();positionFriendComment();updateDictionaryDim();selShow()});
  },{passive:true});
  selb.addEventListener("pointerdown",function(e){e.preventDefault()});
  selb.onclick=function(e){var b=e.target.closest("button");if(!b)return;var r=selRange();if(!r){selHide();return}
   var txt=String(window.getSelection()).trim();
-  if(b.dataset.s==="wd"){window.getSelection().removeAllRanges();selHide();openWordDictionary(txt);return}
+  if(b.dataset.s==="wd"){var selectedRange=r.cloneRange();window.getSelection().removeAllRanges();selHide();openWordDictionary(txt,selectedRange);return}
   var els=[].filter.call(lf.querySelectorAll(".s"),function(s){return r.intersectsNode(s)}),ids=els.map(function(s){return s.dataset.id});
   var spans=els.map(function(el){var L=el.textContent.length,a=r.comparePoint(el,0)>=0?0:hOff(el,r.startContainer,r.startOffset),z=r.comparePoint(el,el.childNodes.length)<=0?L:hOff(el,r.endContainer,r.endOffset);return[el.dataset.id,Math.max(0,a),Math.min(L,z),L]}).filter(function(x){return x[2]>x[1]});
   window.getSelection().removeAllRanges();selHide();
