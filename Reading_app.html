@@ -4285,10 +4285,10 @@ dialog.app-loading-screen::backdrop{background:var(--bg)}
 #app .cm-audience b{font-weight:700;color:var(--pri)}
 #app .cm-audience-note{display:block;margin-top:2px}
 #app .cm-audience[data-visibility="2"]{background:var(--soft);border-color:var(--line)}
-#app.compose-page>.compose-footer:has(#cm-audience-summary){display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:10px}
+#app.compose-page>.compose-footer:has(#cm-audience-summary){display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:10px;padding:0 20px 12px;background:transparent;border:0;pointer-events:none}
 #app.compose-page #cm-audience-summary{position:relative;max-width:100%;padding:5px 11px;border-radius:8px;background:var(--soft);color:var(--pri);font-size:13px;line-height:1.5;text-align:center;word-break:keep-all}
 #app.compose-page #cm-audience-summary::after{content:"";position:absolute;top:100%;left:50%;width:10px;height:5px;transform:translateX(-50%);background:inherit;clip-path:polygon(0 0,100% 0,50% 100%)}
-#app.compose-page #cm-compose-submit{font-size:18px}
+#app.compose-page #cm-compose-submit{font-size:18px;pointer-events:auto}
 #app .cm-live-post>.cm-audience{margin-top:8px}
 #app .cm-audience.compact{display:inline-flex;align-self:flex-start;padding:2px 8px;border-radius:999px;font-size:13px;gap:4px}
 #app .cm-audience.compact>.ic{width:14px;height:14px}
