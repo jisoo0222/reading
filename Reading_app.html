@@ -3748,12 +3748,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.compose-page .compose-book-open{width:100%;min-height:76px;display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #AFBDB3;border-radius:10px;background:var(--bg);text-align:left;color:#174D37;cursor:pointer}
 #app.compose-page .compose-form :is(select,.compose-book-open):disabled{background:#E9EDE9;color:var(--tx3);cursor:not-allowed}
 #app.compose-page .compose-book-plus{display:grid;place-items:center;flex:none;width:36px;height:48px;font-size:26px;font-weight:400;background:var(--icon-bg);color:var(--icon-ink);border-radius:6px}
-#app.compose-page #cm-book-open:has(.compose-book-plus){padding-block:10px}
-#app.compose-page #cm-book-open .compose-book-plus{height:36px;line-height:1}
 #app.compose-page .compose-book-cover{position:relative;width:36px;height:50px;flex:none;display:block;overflow:hidden;border-radius:4px}
 #app.compose-page .compose-book-cover>svg,#app.compose-page .compose-book-cover>span{display:block;width:100%;height:100%}
 #app.compose-page .bt{display:flex;flex:1;flex-direction:column;gap:4px;min-width:0;word-break:keep-all;overflow-wrap:anywhere;white-space:normal}
 #app.compose-page .bt b{font-size:16px;line-height:1.5;color:#17241C}
+#app.compose-page #cm-book-open:has(.compose-book-plus) .bt>b{margin-block:0}
 #app.compose-page .bt small{font-size:14px;line-height:1.5;color:#34483B}
 #app.compose-page .compose-book-change{font-size:14px;font-weight:600;flex:none}
 #app.compose-page .compose-poll{padding:16px;margin:0 0 16px;background:var(--bg)}
