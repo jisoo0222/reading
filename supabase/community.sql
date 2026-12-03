@@ -31,6 +31,7 @@ create table if not exists public.ddok_comments (
  author_id uuid not null references auth.users(id) on delete cascade, body text not null check(char_length(body) between 1 and 1000),
  hidden boolean not null default false, created_at timestamptz not null default now(), updated_at timestamptz not null default now()
 );
+alter table public.ddok_comments add column if not exists parent_id uuid references public.ddok_comments(id) on delete set null;
 create table if not exists public.ddok_blocks (
  user_id uuid not null references auth.users(id) on delete cascade, blocked_id uuid not null references auth.users(id) on delete cascade,
  created_at timestamptz not null default now(), primary key(user_id,blocked_id), check(user_id<>blocked_id)
@@ -63,6 +64,7 @@ create table if not exists public.ddok_moderation_log (
 );
 create index if not exists ddok_posts_feed on public.ddok_posts(created_at desc);
 create index if not exists ddok_comments_post on public.ddok_comments(post_id,created_at);
+create index if not exists ddok_comments_parent on public.ddok_comments(parent_id) where parent_id is not null;
 create index if not exists ddok_reports_pending on public.ddok_reports(status,created_at);
 alter table public.profiles enable row level security;
 alter table public.member_settings enable row level security;
@@ -115,7 +117,7 @@ $$;
 
 create or replace function public.ddok_community(p_action text,p_data jsonb default '{}') returns jsonb
 language plpgsql security definer set search_path='' as $$
-declare u uuid:=auth.uid(); p uuid; c uuid; target uuid; subject uuid; rowp public.ddok_posts%rowtype;
+declare u uuid:=auth.uid(); p uuid; c uuid; parent_comment uuid; target uuid; subject uuid; rowp public.ddok_posts%rowtype;
  report public.ddok_reports%rowtype; v_kind text; v_body text; result jsonb; flag boolean; v_action text;
 begin
  if p_action='feed' then
@@ -130,11 +132,16 @@ begin
  elsif p_action='detail' then
   p:=(p_data->>'id')::uuid;
   if not public.ddok_post_visible(p,u) then raise exception 'content_unavailable' using errcode='42501'; end if;
-  select coalesce(jsonb_agg(to_jsonb(x)||jsonb_build_object('nickname',coalesce(nullif(a.nickname,''),'독자'),'mine',x.author_id=u) order by x.created_at),'[]') into result
-  from public.ddok_comments x left join public.profiles a on a.id=x.author_id
-  where x.post_id=p and not x.hidden and not public.ddok_pair_blocked(u,x.author_id)
-  and not exists(select 1 from public.ddok_restrictions r where r.user_id=x.author_id and r.banned);
-  return jsonb_build_object('post',public.ddok_post_json(p,u),'comments',result);
+  with visible_comments as (
+   select x.* from public.ddok_comments x
+   where x.post_id=p and not x.hidden and not public.ddok_pair_blocked(u,x.author_id)
+   and not exists(select 1 from public.ddok_restrictions r where r.user_id=x.author_id and r.banned)
+  )
+  select coalesce(jsonb_agg(to_jsonb(x)||jsonb_build_object(
+   'nickname',coalesce(nullif(a.nickname,''),'독자'),'mine',x.author_id=u,
+   'parent_id',parent.id,'is_reply',x.parent_id is not null) order by x.created_at,x.id),'[]') into result
+  from visible_comments x left join visible_comments parent on parent.id=x.parent_id left join public.profiles a on a.id=x.author_id;
+  return jsonb_build_object('post',public.ddok_post_json(p,u),'comments',result,'replies_supported',true);
  end if;
  if u is null or not exists(select 1 from auth.users where id=u) then raise exception 'login_required' using errcode='42501'; end if;
  if exists(select 1 from public.ddok_account_closures where user_id=u) then raise exception 'account_deleting' using errcode='42501'; end if;
@@ -227,7 +234,17 @@ begin
  elsif p_action in ('create_comment','edit_comment') then
   v_body:=trim(coalesce(p_data->>'body',''));p:=(p_data->>'post_id')::uuid;
   if not public.ddok_post_visible(p,u) then raise exception 'content_unavailable' using errcode='42501';end if;
-  if p_action='create_comment' then insert into public.ddok_comments(post_id,author_id,body) values(p,u,v_body) returning id into c;
+  if p_action='create_comment' then
+   parent_comment:=(p_data->>'parent_id')::uuid;
+   if parent_comment is not null then
+    perform 1 from public.ddok_comments x where x.id=parent_comment and x.post_id=p and x.parent_id is null
+     and not x.hidden and not public.ddok_pair_blocked(u,x.author_id)
+     and not exists(select 1 from public.ddok_restrictions r where r.user_id=x.author_id and r.banned)
+     and not exists(select 1 from public.ddok_account_closures d where d.user_id=x.author_id)
+    for share;
+    if not found then raise exception 'reply_unavailable' using errcode='22023';end if;
+   end if;
+   insert into public.ddok_comments(post_id,author_id,body,parent_id) values(p,u,v_body,parent_comment) returning id into c;
   else c:=(p_data->>'id')::uuid;update public.ddok_comments set body=v_body,updated_at=now() where id=c and post_id=p and author_id=u and not hidden;
    if not found then raise exception 'owner_required' using errcode='42501';end if;
   end if;return jsonb_build_object('id',c);

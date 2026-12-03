@@ -223,7 +223,7 @@ html,body{height:100%;overflow:hidden}
 #dlg h3{font-size:18px;margin-bottom:8px}#dlg p{font-size:15px;line-height:1.6;color:var(--sub)}
 .dbt{display:flex;gap:10px;margin-top:18px}.dbt .btn{flex:1}
 
-.app{--px:16px;max-width:412px;height:min(100dvh,917px);border:0;border-radius:0;box-shadow:none}
+.app{--px:16px;max-width:412px;height:min(100dvh,893px);border:0;border-radius:0;box-shadow:none}
 .sc{padding:16px var(--px)}
 .sc.hm{padding:0 var(--px) 60px}
 .sc.rdc{padding:0}
@@ -1347,8 +1347,8 @@ nav.tab.nvb button:nth-child(3)[aria-current="page"] .nvh circle{fill:var(--nvh1
 nav.tab.nvb{gap:0!important;justify-content:space-between!important;padding-left:max(4px,calc((100% - 358px)/2))!important;padding-right:max(4px,calc((100% - 358px)/2))!important}
 nav.tab.nvb button{min-width:0;letter-spacing:-.02em}
 
-/* 412×917 비율 고정: 창이 작으면 같은 비율로 줄여서 보여요 (휴대폰 앱에서는 전체 화면) */
-@media (min-width:501px){html:not(.and) .app{width:412px!important;max-width:412px!important;height:917px!important;min-height:0!important;zoom:var(--fz,1)}}
+/* 미리보기는 9:19.5 화면을 창 높이에 맞춰 보여 줘요. */
+@media (min-width:501px){html:not(.and) .app{width:412px!important;max-width:412px!important;height:893px!important;min-height:0!important;zoom:var(--fz,1)}}
 
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--emp:#F6F6F6}}:root[data-theme="dark"]{--emp:#F6F6F6}.app.dk{--emp:#F6F6F6}
 /* 디자인 시스템: 모서리·그림자 */
@@ -3992,7 +3992,7 @@ body{font-size:var(--font-body)}
 #app .popular-carousel .av,#app .popular-carousel .dst2{display:none}
 #app :is(.popular-carousel,.rkp,.rkl) .reader-count{display:inline-block;max-width:100%;color:#527963;font:500 12px/1.35 Pretendard,sans-serif;white-space:normal;word-break:keep-all}
 #app .rkl .rank-stats{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-top:4px}
-#app .popular-carousel .rbg{inset:-3px -4px auto auto;color:var(--three-books-yellow)}
+#app .popular-carousel .rbg{inset:2px -4px auto auto;color:var(--three-books-yellow)}
 #app .popular-carousel :is(.rbg,.rbg .rib){width:var(--rank-badge-size);height:var(--rank-badge-size)}
 #app .popular-carousel .rbg circle{fill:#FFFFFF;stroke:currentColor;stroke-width:4}
 #app .popular-carousel .rbg b{font-size:16px;font-weight:750;color:#17241C}
@@ -4284,10 +4284,22 @@ dialog.app-loading-screen::backdrop{background:var(--bg)}
 #app .cm-new-comment #cm-comment-send>.ic{width:20px;height:20px}
 #app .cm-new-comment .cm-status{grid-column:1/-1;margin:0;color:var(--state-error,#A02D40)}
 #app .cm-new-comment .cm-status:empty{display:none}
+#app .cm-reply-target{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 8px 0 12px;border-radius:10px;background:var(--soft);color:var(--pri);font-size:14px;overflow-wrap:anywhere}
+#app .cm-reply-target[hidden]{display:none}
+#app .cm-reply-target button{width:48px;flex:none;display:grid;place-items:center;padding:0;border:0;background:transparent;color:inherit}
+#app .cm-reply-target .ic{width:16px;height:16px}
 #app .cm-live-comments .cmr>div{min-width:0;width:100%}
 #app .cm-live-comments .cmr p{white-space:pre-line;overflow-wrap:anywhere}
+#app .cm-comment-replies{margin-inline-start:16px;padding-inline-start:12px;border-inline-start:2px solid var(--line)}
 #app .cm-comment-actions{display:flex;flex-wrap:wrap;gap:8px}
 #app .cm-comment-actions button{min-width:48px;min-height:48px;border:0;background:transparent;color:var(--pri);font:600 14px/1.5 Pretendard,sans-serif}
+#app #dlg.cm-post-menu>h3{margin:0 0 8px;padding:0;border:0}
+#app .cm-post-options{margin-bottom:12px}
+#app .cm-post-options>button{display:flex;align-items:center;gap:12px;width:100%;padding:0 4px;border:0;background:none;color:var(--ink);font:600 16px/1.5 Pretendard,sans-serif;text-align:start}
+#app .cm-post-options>button+button{border-top:1px solid var(--line)}
+#app .cm-post-options .ic{width:20px;height:20px;flex:none}
+#app .cm-post-options>#cm-delete-post{color:var(--state-error,#A02D40)}
+#app #cm-menu-close{width:100%}
 #app .cm-block-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}
 #app .cm-report-card{margin:16px 0;padding:20px;border-radius:15px}
 #app .cm-report-content{white-space:pre-line;overflow-wrap:anywhere;margin:12px 0}
@@ -5106,6 +5118,7 @@ function friend(i,pf){
 }
 I.check="M5 12l5 5 9-10";
 I.close="M6 6l12 12M18 6L6 18";
+I.trash="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7";
 var MYT=["#슬로우리더","#논리·분석","#재미형"],MYX=["#소설","#에세이","#새벽독서"],ME="",MEP="",PRIV=0,SHB=[0,1,2,3,4,5,6],SHMAX=24;
 var DEFAULT_PROFILE_NAME="User";
 function profileNickname(){return typeof ME==="string"&&ME.trim()?ME:""}
@@ -7595,8 +7608,8 @@ function navSkin(){app.querySelectorAll("nav.tab:not([data-sk])").forEach(functi
  n.querySelectorAll("button").forEach(function(b,i){if(i>4)return;b.innerHTML=navItemHTML(i);b.setAttribute('aria-label',['도서관','문구점','홈','커뮤니티','마이페이지'][i])})})}
 new MutationObserver(navSkin).observe(app,{childList:true,subtree:true});navSkin();
 
-/* 화면 비율 412×917 유지 */
-function fitZ(){if(document.documentElement.classList.contains("and"))return;var z=innerWidth<501?1:Math.min(1,innerWidth/412,innerHeight/917);document.documentElement.style.setProperty("--fz",z.toFixed(4))}
+/* 화면 비율 412×893 유지 */
+function fitZ(){if(document.documentElement.classList.contains("and"))return;var z=innerWidth<501?1:Math.min(1,innerWidth/412,innerHeight/893);document.documentElement.style.setProperty("--fz",z.toFixed(4))}
 fitZ();addEventListener("resize",function(){fitZ();if(app.classList.contains("hm")&&typeof hFit==="function")hFit()});
 
 /* ===== 홈 책장: 위에는 첫째 줄, 시트를 내리면 3단 책장 전체 (피그마 1153:1321 · 1153:1461) ===== */
@@ -8070,11 +8083,11 @@ function cmDemoCall(action,data){
  var state=CM_DEMO||(CM_DEMO={terms:false,posts:[],comments:[],nextId:0});
  var own={nickname:ME||'독자',author_id:'demo',mine:true,created_at:new Date().toISOString()};
  function result(post){return {...post,comment_count:state.comments.filter(function(c){return c.post_id===post.id}).length}}
- if(action==='feed'||action==='my_posts')return state.posts.map(result);
+ if(action==='feed'||action==='my_posts')return state.posts.filter(function(p){return action==='feed'||p.mine}).map(result);
  if(action==='status')return {terms:state.terms,age:true,restricted:false,moderator:false};
  if(action==='accept_terms'){state.terms=true;return {accepted:true}}
  var post=state.posts.find(function(p){return p.id===(data.post_id||data.id)});
- if(action==='detail'&&post)return {post:result(post),comments:state.comments.filter(function(c){return c.post_id===post.id})};
+ if(action==='detail'&&post)return {post:result(post),comments:state.comments.filter(function(c){return c.post_id===post.id}),replies_supported:true};
  if(state.terms){
   if(action==='create_post'){
    var id='demo-'+(++state.nextId);
@@ -8082,21 +8095,26 @@ function cmDemoCall(action,data){
    return {id:id}
   }
   if(action==='delete_comment'){
+   if(!state.comments.some(function(c){return c.id===data.id&&c.mine}))throw Object.assign(Error(),{detail:'owner_required'});
    state.comments=state.comments.filter(function(c){return c.id!==data.id});
+   state.comments.forEach(function(c){if(c.parent_id===data.id)c.parent_id=null});
    return {id:data.id}
   }
   if(post){
    switch(action){
     case 'edit_post':
+     if(!post.mine)throw Object.assign(Error(),{detail:'owner_required'});
      Object.assign(post,{body:data.body,visibility:data.visibility,options:data.options});
      return {id:post.id};
     case 'delete_post':
+     if(!post.mine)throw Object.assign(Error(),{detail:'owner_required'});
      state.posts=state.posts.filter(function(p){return p!==post});
      state.comments=state.comments.filter(function(c){return c.post_id!==post.id});
      return {id:post.id};
     case 'create_comment':
+     if(data.parent_id&&!state.comments.some(function(c){return c.id===data.parent_id&&c.post_id===post.id&&!c.parent_id}))throw Object.assign(Error(),{detail:'reply_unavailable'});
      var commentId='demo-'+(++state.nextId);
-     state.comments.push({...own,id:commentId,post_id:post.id,body:data.body});
+     state.comments.push({...own,id:commentId,post_id:post.id,body:data.body,parent_id:data.parent_id||null});
      return {id:commentId};
     case 'like':
      post.liked=!post.liked;post.likes=Number(post.liked);
@@ -8257,10 +8275,25 @@ async function cmLiveCommunity(){
  var moderation=app.querySelector('#cm-moderation');if(SB_SESSION&&AUTH_SESSION.signedIn)cmCall('status',null,true).then(function(s){CM_LIVE.status=s;if(moderation.isConnected&&s.moderator){moderation.hidden=false;moderation.querySelector('button').onclick=cmAdmin}}).catch(function(){});
  await reload();
 }
+function cmCommentMarkup(c,canReply){
+ var reply=canReply&&!c.parent_id&&!c.is_reply?'<button type="button" data-comment-reply="'+esc(c.id)+'">답글</button>':'';
+ var actions=c.mine?'<button type="button" data-comment-delete="'+esc(c.id)+'">삭제</button>':'<button type="button" data-comment-report="'+esc(c.id)+'">신고</button><button type="button" data-comment-block="'+esc(c.author_id)+'">사용자 차단</button>';
+ return '<article class="cmr" id="cm-comment-'+esc(c.id)+'"><div><div class="cmn"><b>'+esc(c.nickname)+'</b><small>'+cmDate(c.created_at)+'</small></div><p>'+esc(c.body)+'</p><div class="cm-comment-actions">'+reply+actions+'</div></div></article>';
+}
 async function cmDetail(id,back){
- var composer='<form class="fx cm-new-comment" hidden aria-label="댓글 쓰기"><label class="sr" for="cm-comment-body">댓글</label><p class="cm-status" id="cm-comment-error" role="status"></p><textarea id="cm-comment-body" maxlength="1000" rows="1" placeholder="댓글을 남겨 보세요."></textarea><button id="cm-comment-send" type="submit" aria-label="댓글 보내기" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg></button></form>';
+ var composer='<form class="fx cm-new-comment" hidden aria-label="댓글 쓰기"><div class="cm-reply-target" hidden><span id="cm-reply-label"></span><button type="button" aria-label="답글 쓰기 취소">'+ic('close')+'</button></div><label class="sr" for="cm-comment-body">댓글</label><p class="cm-status" id="cm-comment-error" role="status"></p><textarea id="cm-comment-body" maxlength="1000" rows="1" placeholder="댓글을 남겨 보세요."></textarea><button id="cm-comment-send" type="submit" aria-label="댓글 보내기" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg></button></form>';
  cmShell('게시글','<div id="cm-detail"></div>'+composer,'community-thread',back);
- var host=app.querySelector('#cm-detail'),form=app.querySelector('.cm-new-comment'),input=form.querySelector('textarea'),send=form.querySelector('button'),error=form.querySelector('#cm-comment-error'),sending=false;
+ var host=app.querySelector('#cm-detail'),form=app.querySelector('.cm-new-comment'),input=form.querySelector('textarea'),send=form.querySelector('#cm-comment-send'),error=form.querySelector('#cm-comment-error'),target=form.querySelector('.cm-reply-target'),sending=false,reply=null;
+ function selectReply(comment){
+  reply=comment;
+  target.hidden=!reply;
+  target.querySelector('span').textContent=reply?reply.nickname+'님에게 답글 쓰기':'';
+  input.placeholder=reply?'답글을 남겨 보세요.':'댓글을 남겨 보세요.';
+  send.setAttribute('aria-label',reply?'답글 보내기':'댓글 보내기');
+  if(reply)input.setAttribute('aria-describedby','cm-reply-label');
+  else input.removeAttribute('aria-describedby');
+ }
+ target.querySelector('button').onclick=function(){if(!sending){selectReply(null);input.focus()}};
  function updateSend(){send.disabled=sending||!input.value.trim()}
  input.oninput=updateSend;
  form.onsubmit=async function(e){
@@ -8270,21 +8303,44 @@ async function cmDetail(id,back){
   sending=true;updateSend();error.textContent='';
   try{
    if(!await cmReady()||!form.isConnected)return;
-   await cmCall('create_comment',{post_id:id,body:text});
+   var saved=await cmCall('create_comment',{post_id:id,body:text,parent_id:reply?.id||null});
    if(input.value===draft)input.value='';
+   selectReply(null);
    await draw();
-   host.querySelector('.cm-live-comments .cmr:last-child')?.scrollIntoView({block:'nearest'});
-  }catch(err){error.textContent=cmError(err)}
+   document.getElementById('cm-comment-'+saved.id)?.scrollIntoView({block:'nearest'});
+  }catch(err){
+   if(err.message==='reply_unavailable'||err.detail==='reply_unavailable'){
+    await draw();error.textContent='이 댓글에는 답글을 쓸 수 없어요.';
+   }else error.textContent=cmError(err);
+  }
   finally{sending=false;updateSend()}
  };
  async function draw(){try{var data=await cmCall('detail',{id:id});if(!host.isConnected)return;var p=data.post;
- host.innerHTML=cmPost(p,true)+'<h3 class="cmh">댓글 '+data.comments.length+'</h3><div class="cm-live-comments">'+(data.comments.length?data.comments.map(function(c){return '<article class="cmr"><div><div class="cmn"><b>'+esc(c.nickname)+'</b><small>'+cmDate(c.created_at)+'</small></div><p>'+esc(c.body)+'</p><div class="cm-comment-actions">'+(c.mine?'<button data-comment-delete="'+c.id+'">삭제</button>':'<button data-comment-report="'+c.id+'">신고</button><button data-comment-block="'+c.author_id+'">사용자 차단</button>')+'</div></div></article>'}).join(''):'<p class="cm-thread-empty">아직 댓글이 없어요.</p>')+'</div>';
+ var comments=data.comments,byId=new Map(comments.map(function(c){return [c.id,c]})),replies=new Map();
+ comments.forEach(function(c){
+  if(!byId.has(c.parent_id))return;
+  if(!replies.has(c.parent_id))replies.set(c.parent_id,[]);
+  replies.get(c.parent_id).push(c);
+ });
+ var rows=comments.filter(function(c){return !byId.has(c.parent_id)}).map(function(c){
+  var children=replies.get(c.id);
+  return cmCommentMarkup(c,data.replies_supported)+(children?'<div class="cm-comment-replies">'+children.map(function(child){return cmCommentMarkup(child,false)}).join('')+'</div>':'');
+ }).join('');
+ host.innerHTML=cmPost(p,true)+'<h3 class="cmh">댓글 '+comments.length+'</h3><div class="cm-live-comments">'+(rows||'<p class="cm-thread-empty">아직 댓글이 없어요.</p>')+'</div>';
+ if(reply&&!byId.has(reply.id))selectReply(null);
+ host.querySelectorAll('[data-comment-reply]').forEach(function(b){b.onclick=function(e){
+  e.stopPropagation();if(sending)return;selectReply(byId.get(b.dataset.commentReply));error.textContent='';input.focus();
+ }});
  cmBind(host,draw,[p],back);host.querySelectorAll('[data-comment-delete]').forEach(function(b){b.onclick=function(e){e.stopPropagation();cmDelete('comment',b.dataset.commentDelete,draw)}});host.querySelectorAll('[data-comment-report]').forEach(function(b){b.onclick=function(e){e.stopPropagation();cmReport('comment',b.dataset.commentReport)}});host.querySelectorAll('[data-comment-block]').forEach(function(b){b.onclick=function(e){e.stopPropagation();cmBlock(b.dataset.commentBlock,community)}});
  form.hidden=false;
  }catch(e){if(host.isConnected){form.hidden=true;host.innerHTML='<p class="cm-status" role="alert">'+esc(cmError(e))+'</p>'}}}
  await draw();
 }
-function cmPostMenu(p,back){if(!p)return;var after=back||community;var close=pop('<h3>글 메뉴</h3>'+(p.mine?'<button class="drow" id="cm-edit-post">글 수정</button><button class="drow" id="cm-delete-post">글 삭제</button>':'<button class="drow" id="cm-report-post">게시글 신고</button><button class="drow" id="cm-report-user">사용자 신고</button><button class="drow" id="cm-block-user">사용자 차단</button>')+'<button class="btn ghost" id="cm-menu-close">닫기</button>');document.getElementById('cm-menu-close').onclick=close;
+function cmPostMenu(p,back){if(!p)return;var after=back||community;
+ var options=p.mine?[['cm-edit-post','pen','글 수정'],['cm-delete-post','trash','글 삭제']]:[['cm-report-post','book','게시글 신고'],['cm-report-user','person','사용자 신고'],['cm-block-user','close','사용자 차단']];
+ var close=pop('<h3>글 메뉴</h3><div class="cm-post-options">'+options.map(function(o){return '<button type="button" id="'+o[0]+'">'+ic(o[1])+o[2]+'</button>'}).join('')+'</div><button class="btn ghost" id="cm-menu-close" type="button">닫기</button>');
+ document.getElementById('dlg').classList.add('cm-post-menu');
+ document.getElementById('cm-menu-close').onclick=close;
  if(p.mine){document.getElementById('cm-edit-post').onclick=function(){close();cmCompose(p,null,back)};document.getElementById('cm-delete-post').onclick=function(){close();cmDelete('post',p.id,after)}}
  else{document.getElementById('cm-report-post').onclick=function(){close();cmReport('post',p.id)};document.getElementById('cm-report-user').onclick=function(){close();cmReport('user',p.author_id)};document.getElementById('cm-block-user').onclick=function(){close();cmBlock(p.author_id,after)}}}
 function cmDelete(type,id,after){var close=pop('<h3>'+(type==='post'?'글을':'댓글을')+' 삭제할까요?</h3><p>삭제한 내용은 되돌릴 수 없어요.</p><p class="cm-status" id="cm-delete-error" role="status"></p><div class="dbt"><button class="btn ghost" id="cm-delete-cancel">취소</button><button class="btn" id="cm-delete-confirm">삭제</button></div>');document.getElementById('cm-delete-cancel').onclick=close;document.getElementById('cm-delete-confirm').onclick=async function(){var b=this;b.disabled=true;try{await cmCall('delete_'+type,{id:id});close();await after()}catch(e){document.getElementById('cm-delete-error').textContent=cmError(e);b.disabled=false}}}
