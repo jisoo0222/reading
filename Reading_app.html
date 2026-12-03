@@ -3604,8 +3604,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 /* 문장을 고를 때는 연초록으로 또렷하게 표시해요. */
 ::selection{background:#C6EED0;color:#174D37}
-#app::selection,#app *::selection,#app.rd .pgl::selection,#app.rd .pgl ::selection{background:#C6EED0;color:#174D37;text-shadow:none}
-#app.rd.night .pgl::selection,#app.rd.night .pgl ::selection{background:#3A6248;color:#FFFFFF}
+#app::selection,#app *::selection{background:#C6EED0;color:#174D37;text-shadow:none}
+#app.rd{--reader-selection-bg:#C6EED0;--reader-selection-text:#174D37}
+#app.rd.night{--reader-selection-bg:#3A6248;--reader-selection-text:#FFFFFF}
+#app.rd .pgl::selection,#app.rd .pgl ::selection{background:var(--reader-selection-bg);color:var(--reader-selection-text);text-shadow:none}
+#app.rd .pgl::highlight(dictionary-selection),#app.rd .pgl ::highlight(dictionary-selection){background-color:var(--reader-selection-bg);color:var(--reader-selection-text);text-shadow:none}
 /* 시작 로고는 표지가 열리고, 로딩 로고는 책장까지 넘어가요. */
 #app.spl .spw>.entry-logo-motion{width:120px;margin:0 auto;animation:entry-logo-arrive .55s ease-out both}
 #app.spl .entry-logo-cover{position:absolute;inset:0;clip-path:inset(0 31.25% 0 0);transform-origin:left center;animation:entry-cover-open .9s cubic-bezier(.22,.8,.25,1) .12s both}
@@ -6431,12 +6434,18 @@ function reader(k){
  +'<div class="prg" id="pg"></div><div id="ov"></div><div id="sheet" role="dialog"></div><div id="np" role="tooltip"></div>';
  var tx=document.getElementById("tx"),lf=document.getElementById("lf"),un=document.getElementById("un"),sheet=document.getElementById("sheet"),ov=document.getElementById("ov"),hn=document.getElementById("hn"),np=document.getElementById("np");
  var scrollFirst=0,scrollEnd=0,scrollFrame=0,dictionaryRange=null;
+ var dictionaryHighlights=typeof Highlight==="function"?CSS.highlights:null;
  tx.insertAdjacentHTML("beforeend",bookmarkButton(pg,true));
  var scrollBookmark=tx.querySelector("#reader-scroll-bookmark");
  var commentPopover=document.createElement("div"),commentTrigger=null;
  commentPopover.id="reader-comment-popover";commentPopover.className="reader-comment-popover";commentPopover.hidden=true;commentPopover.tabIndex=-1;
  commentPopover.setAttribute("role","dialog");commentPopover.setAttribute("aria-label","친구 코멘트");commentPopover.setAttribute("aria-describedby","reader-comment-text");
- function clearDictionaryDim(){if(!dictionaryRange)return;dictionaryRange=null;ov.replaceChildren()}
+ function clearDictionaryDim(){
+  if(!dictionaryRange)return;
+  dictionaryRange=null;ov.replaceChildren();
+  if(dictionaryHighlights)dictionaryHighlights.delete("dictionary-selection");
+  else if(selRange())window.getSelection().removeAllRanges();
+ }
  function so(h){closeFriendComment();clearDictionaryDim();sheet.innerHTML=h+'<button class="btn ghost cl">닫기</button>';sheet.classList.add("on");ov.classList.add("on")}
  function sc(){clearDictionaryDim();sheet.classList.remove("on");ov.classList.remove("on")}
  function ap(){app.classList.toggle("night",S.n===1);app.classList.toggle("sans",S.ff===1);app.style.setProperty("--fs",[14,16,19][S.f]+"px");app.classList.toggle("ulbg",!!UL.bg);
@@ -6821,6 +6830,10 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
   var query=(selectedText||'').replace(/^[\s\p{P}]+|[\s\p{P}]+$/gu,'').slice(0,40).trim();
   so('<h3 class="dh" tabindex="-1">단어 사전</h3><form class="dsr" role="search"><input id="wi" type="text" inputmode="text" enterkeyhint="search" lang="ko" placeholder="찾을 단어를 입력해 주세요" aria-label="찾을 단어" autocomplete="off" maxlength="40"><button type="submit" aria-label="검색">'+ic("search")+'</button></form><div id="wr" aria-live="polite"></div>');
   dictionaryRange=selectedRange||null;
+  if(dictionaryRange&&dictionaryHighlights){
+   dictionaryHighlights.set("dictionary-selection",new Highlight(dictionaryRange));
+   window.getSelection().removeAllRanges();
+  }
   updateDictionaryDim();
   var input=sheet.querySelector('#wi');
   input.value=query;
@@ -6989,6 +7002,7 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
   clearTimeout(selectionTimer);selectionTimer=setTimeout(selShow,120)
  }
  window.SELH=function(){
+  clearDictionaryDim();
   clearTimeout(selectionTimer);
   document.removeEventListener("selectionchange",scheduleSelectionMenu);
   selectionViewport.removeEventListener("resize",scheduleSelectionMenu);
@@ -7005,7 +7019,7 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
  selb.addEventListener("pointerdown",function(e){e.preventDefault()});
  selb.onclick=function(e){var b=e.target.closest("button");if(!b)return;var r=selRange();if(!r){selHide();return}
   var txt=String(window.getSelection()).trim();
-  if(b.dataset.s==="wd"){var selectedRange=r.cloneRange();window.getSelection().removeAllRanges();selHide();openWordDictionary(txt,selectedRange);return}
+  if(b.dataset.s==="wd"){selHide();openWordDictionary(txt,r.cloneRange());return}
   var els=[].filter.call(lf.querySelectorAll(".s"),function(s){return r.intersectsNode(s)}),ids=els.map(function(s){return s.dataset.id});
   var spans=els.map(function(el){var L=el.textContent.length,a=r.comparePoint(el,0)>=0?0:hOff(el,r.startContainer,r.startOffset),z=r.comparePoint(el,el.childNodes.length)<=0?L:hOff(el,r.endContainer,r.endOffset);return[el.dataset.id,Math.max(0,a),Math.min(L,z),L]}).filter(function(x){return x[2]>x[1]});
   window.getSelection().removeAllRanges();selHide();
