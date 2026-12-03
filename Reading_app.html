@@ -4262,15 +4262,28 @@ dialog.app-loading-screen::backdrop{background:var(--bg)}
 #app .cm-field,.consent-popup .cm-field{display:block;width:100%;min-width:0;font-size:16px;font-weight:600;line-height:1.5;margin:16px 0}
 #app .cm-field :is(input,select,textarea),.consent-popup .cm-field :is(input,select,textarea){display:block;width:100%;min-width:0;min-height:48px;margin-top:8px;padding:12px;border:1px solid #526A5B;border-radius:10px;background:var(--card);color:var(--ink);font:400 16px/1.5 Pretendard,sans-serif}
 #app .cm-optional{margin-left:8px;font-size:14px;font-weight:400;color:var(--sub)}
-#app .cm-live-post .pt2{white-space:pre-line}
+#app .cm-live-post .pt2{margin-top:12px!important;white-space:pre-line}
 #app .cm-live-post .pav2{background:var(--soft);color:var(--pri)}
 #app .cm-live-post .pn{flex:1;min-width:0}
 #app .cm-live-post .pn small{display:block;color:var(--sub);font-size:14px}
+#app .cm-live-post [data-cm-menu]{--icon-control:20px}
+#app .cm-live-post .bkl{gap:10px}
+#app .cm-book-cover{position:relative;display:grid;place-items:center;flex:none;width:35px;height:50px;overflow:hidden;border-radius:3px;color:var(--sub)}
+#app .cm-book-cover>.ic{width:20px;height:20px}
 #app .cm-poll{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
 #app .cm-poll button{min-width:0;white-space:normal;overflow-wrap:anywhere}
-#app .cm-new-comment{margin-top:16px;padding:16px;border:1px solid var(--line);border-radius:15px;background:var(--card)}
-#app .cm-new-comment textarea{display:block;width:100%;min-width:0;margin:8px 0;padding:12px;border:1px solid #526A5B;border-radius:10px;font:inherit;background:var(--card);color:var(--ink)}
-#app .cm-new-comment .btn{width:100%}
+#app.community-thread{display:grid;grid-template-rows:minmax(0,1fr) auto auto}
+#app.app.community.community-thread:not(.rd):has(>.cm-new-comment)>.sc{position:relative;inset:auto;min-height:0;padding-bottom:16px!important}
+#app.app.community-thread>nav.tab.concept-nav{position:relative!important;inset:auto!important}
+#app .cm-thread-empty{margin:12px 0;color:var(--sub);font-size:14px}
+#app .cm-new-comment[hidden]{display:none}
+#app .cm-new-comment:not([hidden]){position:relative;inset:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px;padding:10px 20px;border-top:1px solid var(--line);background:var(--card);pointer-events:auto}
+#app .cm-new-comment textarea{width:100%;min-width:0;max-height:110px;field-sizing:content;resize:none;padding:12px 16px;border:1px solid var(--line);border-radius:24px;font:inherit;line-height:1.5;background:var(--bg);color:var(--ink)}
+#app .cm-new-comment #cm-comment-send{width:48px;min-width:48px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:var(--pri);color:#FFF}
+#app .cm-new-comment #cm-comment-send:disabled{background:var(--icon-bg);color:var(--sub)}
+#app .cm-new-comment #cm-comment-send>.ic{width:20px;height:20px}
+#app .cm-new-comment .cm-status{grid-column:1/-1;margin:0;color:var(--state-error,#A02D40)}
+#app .cm-new-comment .cm-status:empty{display:none}
 #app .cm-live-comments .cmr>div{min-width:0;width:100%}
 #app .cm-live-comments .cmr p{white-space:pre-line;overflow-wrap:anywhere}
 #app .cm-comment-actions{display:flex;flex-wrap:wrap;gap:8px}
@@ -8169,7 +8182,10 @@ function cmCommentCount(p){return Number.isInteger(p.serverComments)?p.serverCom
 function cmLegacy(p,i){var obj={id:100000+i,t:p.kind,u:p.nickname,mine:p.mine,tm:cmDate(p.created_at),v:p.visibility,x:p.body,l:p.likes||0,c:[],serverComments:p.comment_count||0,sid:p.id};if(p.book_id!==null&&LB[p.book_id]){obj.b=p.book_id;obj.bt=LB[p.book_id].slice(0,3).concat([p.book_id])}else if(p.book_title)obj.bt=[p.book_title,p.book_author||'', '#DAEAE1'];if(p.image)obj.img=p.image;if(p.options){obj.o=p.options;obj.n=p.votes||[0,0]}return obj}
 function cmApplyFeed(posts){CM_LIVE.posts=posts;CM_LIVE.ids={};PO=posts.map(function(p,i){var q=cmLegacy(p,i);CM_LIVE.ids[q.id]=p.id;return q})}
 function cmPost(p,full){var content='<article class="po cm-live-post" data-post="'+esc(p.id)+'"><div class="ph2"><button class="pav2" data-cm-user="'+esc(p.author_id)+'" aria-label="'+esc(p.nickname)+' 프로필 보기">'+esc((p.nickname||'독자').charAt(0))+'</button><div class="pn"><b>'+esc(p.nickname||'독자')+'</b><small>'+cmDate(p.created_at)+'</small></div><button class="ib" data-cm-menu="'+esc(p.id)+'" aria-label="글 메뉴">'+ic('more')+'</button></div><span class="tg2">'+esc(TN[p.kind]||p.kind)+'</span>'+(p.mine?cmAudienceMarkup(p.visibility,full):'')+'<p class="pt2'+(full?' open':'')+'">'+esc(p.body)+'</p>';
- if(p.book_title)content+='<button class="bkl" data-cm-book="'+esc(p.id)+'">'+ic('book')+'<span class="bt"><b>'+esc(p.book_title)+'</b><small>'+esc(p.book_author||'')+'</small></span></button>';
+ if(p.book_title){
+  var cover=p.book_id!=null&&LB[p.book_id]?coverSVG(p.book_id,0,true,35,50):ic('book');
+  content+='<button class="bkl" data-cm-book="'+esc(p.id)+'"><span class="cm-book-cover" aria-hidden="true">'+cover+'</span><span class="bt"><b>'+esc(p.book_title)+'</b><small>'+esc(p.book_author||'')+'</small></span></button>';
+ }
  if(p.image&&/^data:image\/(png|jpeg|webp);base64,/.test(p.image))content+='<img class="pim" src="'+esc(p.image)+'" alt="공유한 그림">';
  if(p.options)content+='<div class="cm-poll">'+p.options.map(function(t,i){return '<button class="btn ghost" data-cm-vote="'+esc(p.id)+'" data-choice="'+i+'" aria-pressed="'+(p.choice===i)+'">'+esc(t)+(p.choice!==null?' · '+Number((p.votes||[])[i]||0)+'표':'')+'</button>'}).join('')+'</div>';
  content+='<div class="pa"><button data-cm-like="'+esc(p.id)+'" aria-pressed="'+!!p.liked+'" aria-label="좋아요 '+Number(p.likes||0)+'개">'+ic('heart')+Number(p.likes||0)+'</button><button data-cm-open="'+esc(p.id)+'" aria-label="댓글 '+Number(p.comment_count||0)+'개">'+ic('chat')+Number(p.comment_count||0)+'</button></div></article>';return content}
@@ -8242,12 +8258,30 @@ async function cmLiveCommunity(){
  await reload();
 }
 async function cmDetail(id,back){
- cmShell('게시글','<div id="cm-detail"></div>','',back);var host=app.querySelector('#cm-detail');
+ var composer='<form class="fx cm-new-comment" hidden aria-label="댓글 쓰기"><label class="sr" for="cm-comment-body">댓글</label><p class="cm-status" id="cm-comment-error" role="status"></p><textarea id="cm-comment-body" maxlength="1000" rows="1" placeholder="댓글을 남겨 보세요."></textarea><button id="cm-comment-send" type="submit" aria-label="댓글 보내기" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg></button></form>';
+ cmShell('게시글','<div id="cm-detail"></div>'+composer,'community-thread',back);
+ var host=app.querySelector('#cm-detail'),form=app.querySelector('.cm-new-comment'),input=form.querySelector('textarea'),send=form.querySelector('button'),error=form.querySelector('#cm-comment-error'),sending=false;
+ function updateSend(){send.disabled=sending||!input.value.trim()}
+ input.oninput=updateSend;
+ form.onsubmit=async function(e){
+  e.preventDefault();
+  var draft=input.value,text=draft.trim();
+  if(sending||!text)return;
+  sending=true;updateSend();error.textContent='';
+  try{
+   if(!await cmReady()||!form.isConnected)return;
+   await cmCall('create_comment',{post_id:id,body:text});
+   if(input.value===draft)input.value='';
+   await draw();
+   host.querySelector('.cm-live-comments .cmr:last-child')?.scrollIntoView({block:'nearest'});
+  }catch(err){error.textContent=cmError(err)}
+  finally{sending=false;updateSend()}
+ };
  async function draw(){try{var data=await cmCall('detail',{id:id});if(!host.isConnected)return;var p=data.post;
- host.innerHTML=cmPost(p,true)+'<h3 class="cmh">댓글 '+data.comments.length+'</h3><div class="cm-live-comments">'+data.comments.map(function(c){return '<article class="cmr"><div><div class="cmn"><b>'+esc(c.nickname)+'</b><small>'+cmDate(c.created_at)+'</small></div><p>'+esc(c.body)+'</p><div class="cm-comment-actions">'+(c.mine?'<button data-comment-delete="'+c.id+'">삭제</button>':'<button data-comment-report="'+c.id+'">신고</button><button data-comment-block="'+c.author_id+'">사용자 차단</button>')+'</div></div></article>'}).join('')+'</div><form class="cm-new-comment"><label for="cm-comment-body">댓글</label><textarea id="cm-comment-body" maxlength="1000" rows="3" placeholder="생각을 나눠 주세요."></textarea><p class="cm-status" id="cm-comment-error" role="status"></p><button class="btn" type="submit">등록</button></form>';
+ host.innerHTML=cmPost(p,true)+'<h3 class="cmh">댓글 '+data.comments.length+'</h3><div class="cm-live-comments">'+(data.comments.length?data.comments.map(function(c){return '<article class="cmr"><div><div class="cmn"><b>'+esc(c.nickname)+'</b><small>'+cmDate(c.created_at)+'</small></div><p>'+esc(c.body)+'</p><div class="cm-comment-actions">'+(c.mine?'<button data-comment-delete="'+c.id+'">삭제</button>':'<button data-comment-report="'+c.id+'">신고</button><button data-comment-block="'+c.author_id+'">사용자 차단</button>')+'</div></div></article>'}).join(''):'<p class="cm-thread-empty">아직 댓글이 없어요.</p>')+'</div>';
  cmBind(host,draw,[p],back);host.querySelectorAll('[data-comment-delete]').forEach(function(b){b.onclick=function(e){e.stopPropagation();cmDelete('comment',b.dataset.commentDelete,draw)}});host.querySelectorAll('[data-comment-report]').forEach(function(b){b.onclick=function(e){e.stopPropagation();cmReport('comment',b.dataset.commentReport)}});host.querySelectorAll('[data-comment-block]').forEach(function(b){b.onclick=function(e){e.stopPropagation();cmBlock(b.dataset.commentBlock,community)}});
- host.querySelector('form').onsubmit=async function(e){e.preventDefault();var text=host.querySelector('textarea').value.trim(),button=this.querySelector('button');if(!text)return;button.disabled=true;if(!await cmReady()){if(button.isConnected)button.disabled=false;return}try{await cmCall('create_comment',{post_id:id,body:text});await draw()}catch(err){var error=host.querySelector('#cm-comment-error');if(error)error.textContent=cmError(err)}finally{if(button.isConnected)button.disabled=false}};
- }catch(e){if(host.isConnected)host.innerHTML='<p class="cm-status" role="alert">'+esc(cmError(e))+'</p>'}}
+ form.hidden=false;
+ }catch(e){if(host.isConnected){form.hidden=true;host.innerHTML='<p class="cm-status" role="alert">'+esc(cmError(e))+'</p>'}}}
  await draw();
 }
 function cmPostMenu(p,back){if(!p)return;var after=back||community;var close=pop('<h3>글 메뉴</h3>'+(p.mine?'<button class="drow" id="cm-edit-post">글 수정</button><button class="drow" id="cm-delete-post">글 삭제</button>':'<button class="drow" id="cm-report-post">게시글 신고</button><button class="drow" id="cm-report-user">사용자 신고</button><button class="drow" id="cm-block-user">사용자 차단</button>')+'<button class="btn ghost" id="cm-menu-close">닫기</button>');document.getElementById('cm-menu-close').onclick=close;
