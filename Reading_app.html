@@ -4285,9 +4285,10 @@ dialog.app-loading-screen::backdrop{background:var(--bg)}
 #app .cm-audience b{font-weight:700;color:var(--pri)}
 #app .cm-audience-note{display:block;margin-top:2px}
 #app .cm-audience[data-visibility="2"]{background:var(--soft);border-color:var(--line)}
-#app.compose-page>.compose-footer:has(#cm-audience-summary){display:grid;grid-template-columns:auto minmax(96px,1fr);align-items:center;gap:12px}
-#app .compose-footer .cm-audience{align-items:center;padding:8px 10px;font-size:14px}
-#app .compose-footer .cm-audience>.ic{margin-top:0}
+#app.compose-page>.compose-footer:has(#cm-audience-summary){display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:10px}
+#app.compose-page #cm-audience-summary{position:relative;max-width:100%;padding:5px 11px;border-radius:8px;background:var(--soft);color:var(--pri);font-size:13px;line-height:1.5;text-align:center;word-break:keep-all}
+#app.compose-page #cm-audience-summary::after{content:"";position:absolute;top:100%;left:50%;width:10px;height:5px;transform:translateX(-50%);background:inherit;clip-path:polygon(0 0,100% 0,50% 100%)}
+#app.compose-page #cm-compose-submit{--target-min:72px;min-height:var(--target-min);font-size:18px}
 #app .cm-live-post>.cm-audience{margin-top:8px}
 #app .cm-audience.compact{display:inline-flex;align-self:flex-start;padding:2px 8px;border-radius:999px;font-size:13px;gap:4px}
 #app .cm-audience.compact>.ic{width:14px;height:14px}
@@ -8154,9 +8155,9 @@ function cmShell(title,body,extra,goBack){
  app.querySelectorAll('[data-cmnav]').forEach(function(b){b.onclick=function(){CU='';CMN=0;[library,shop,home,community,profile][+b.dataset.cmnav]()}});
 }
 var CM_AUDIENCES=[
- {label:'전체 공개',icon:'globe',note:'다른 사람도 이 글을 볼 수 있어요.'},
- {label:'친구 공개',icon:'users',note:'연결된 친구와 나만 이 글을 볼 수 있어요.'},
- {label:'나만 보기',icon:'lock',note:'이 글은 나만 볼 수 있어요.'}
+ {label:'전체 공개',icon:'globe',note:'다른 사람도 이 글을 볼 수 있어요.',saveNote:'다른 독자에게 공개돼요.'},
+ {label:'친구 공개',icon:'users',note:'연결된 친구와 나만 이 글을 볼 수 있어요.',saveNote:'친구에게만 공개돼요.'},
+ {label:'나만 보기',icon:'lock',note:'이 글은 나만 볼 수 있어요.',saveNote:'나만 보기로 저장돼요.'}
 ];
 function cmAudienceMarkup(visibility,showNote){
  var audience=CM_AUDIENCES[visibility];
@@ -8296,7 +8297,7 @@ async function cmCompose(existing,image,back){
   if(Number.isInteger(draft.book)&&LB[draft.book])setBook(draft.book);
   optionFields.forEach(function(field,i){field.value=draft.options?.[i]||''});
  }
- audienceField.onchange=function(){audienceSummary.innerHTML=cmAudienceMarkup(audienceField.value,false)};
+ audienceField.onchange=function(){audienceSummary.textContent=CM_AUDIENCES[audienceField.value].saveNote};
  audienceField.onchange();
  function update(){options.hidden=type.value!=='밸런스'}type.onchange=update;update();
  function saveDraft(){
