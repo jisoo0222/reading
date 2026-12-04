@@ -2952,10 +2952,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.lib .gnt{color:#17241C;font-weight:600}
 #app.exhibit .exhibit-row::after{background:#5D7162;height:9px;border-radius:2px}
 /* 문구점: 내용의 실제 색은 유지하고 바탕과 카드만 정리해요. */
-#app.shp .mpt3{height:auto!important;min-height:96px!important;padding:14px 16px!important;border:1px solid #A9BDB0;border-radius:15px!important;background:#EEF5EE!important}
+#app.shp .mpt3{height:auto!important;min-height:96px!important;padding:14px 16px!important;border:1px solid #A9BDB0;border-radius:15px!important;background:#FFFFFF!important;box-shadow:0 6px 18px #174D371A,0 2px 5px #174D370D}
 #app.pf .ptc2::before{content:'';position:absolute;inset:0;z-index:-1;background-image:radial-gradient(circle,#3E9370 1px,transparent 1.2px);background-size:15px 15px;opacity:.35;mask-image:linear-gradient(#000,transparent 90%);pointer-events:none}
-#app.shp .shop-wallet{display:flex;align-items:center;gap:10px;min-width:0}
-#app.shp .shop-wallet-mark{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;background:#D7EBDE;color:#174D37;font-size:18px;font-weight:750}
 #app.shp .mpl3>small{font-size:14px!important;font-weight:600;color:#34483B}
 #app.shp .pt3 b{font-size:28px!important;font-weight:750;font-variant-numeric:tabular-nums;color:#17241C}
 #app.shp .vl3{margin:0;background:#FFFFFF!important;color:#174D37;border:1px solid #A9BDB0;border-radius:10px;min-height:48px;padding:0 10px;font-size:14px;font-weight:650}
@@ -5538,7 +5536,7 @@ function shopPreview(c,i){var art={0:'shop_imgRectangle34627078',1:'shop_imgElli
 function shop(){
  app.className="app shp";
  var tabs=[["book","도서관"],["basket","똑독 문구점"],["home","홈"],["chat","커뮤니티"],["person","마이페이지"]].map(function(t){return'<button'+(t[0]==="basket"?' aria-current="page"':'')+'>'+ic(t[0])+t[1]+'</button>'}).join("");
- app.innerHTML='<nav class="sh2 shopnav" aria-label="똑독 문구점 상단 메뉴"><span class="sp3" aria-hidden="true"></span><h2>똑독 문구점</h2><span class="sp3"></span></nav><section class="mpt3" aria-labelledby="shop-balance-label"><div class="shop-wallet"><span class="shop-wallet-mark" aria-hidden="true">P</span><div class="mpl3"><small id="shop-balance-label">보유 포인트</small><span class="pt3"><b id="ptx"></b></span></div></div><button class="vl3" id="vlt">포인트 내역 '+ic("next")+'</button></section><div id="gr"></div><nav class="tab" aria-label="주요 메뉴">'+tabs+'</nav><div id="ov"></div><div id="sheet" role="dialog"></div>';
+ app.innerHTML='<nav class="sh2 shopnav" aria-label="똑독 문구점 상단 메뉴"><span class="sp3" aria-hidden="true"></span><h2>똑독 문구점</h2><span class="sp3"></span></nav><section class="mpt3" aria-labelledby="shop-balance-label"><div class="mpl3"><small id="shop-balance-label">보유 포인트</small><span class="pt3"><b id="ptx"></b></span></div><button class="vl3" id="vlt">포인트 내역 '+ic("next")+'</button></section><div id="gr"></div><nav class="tab" aria-label="주요 메뉴">'+tabs+'</nav><div id="ov"></div><div id="sheet" role="dialog"></div>';
  app.firstChild.style.paddingBottom="76px";
  var sheet=document.getElementById("sheet"),ov=document.getElementById("ov"),g=document.getElementById("gr");
  function cl(){sheet.classList.remove("on");ov.classList.remove("on")}
