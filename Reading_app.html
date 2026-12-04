@@ -3233,7 +3233,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.onb .obdt button[aria-current=true]:after{width:24px;background:#174D37}
 #app.onb .ob-actions{width:100%}
 #app.onb .ob-actions:has(#obprev:not([hidden])){display:grid;grid-template-columns:minmax(88px,1fr) minmax(0,2fr);gap:12px}
-#app.onb .ob-actions .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;padding:0 8px;border-radius:12px;font-size:16px;font-weight:700;white-space:nowrap}
+#app.onb .ob-actions .btn,
+#app.signup-intro .tin>#tig{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;padding:0 8px;border-radius:12px;font-size:16px;font-weight:700;white-space:nowrap}
 #app.onb #obprev[hidden]{display:none}
 #app.onb .ob-actions .ic{width:18px;height:18px;flex:none}
 #app.onb .obgo.is-start .ic{display:none}
@@ -3401,7 +3402,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.signup-intro .ddti-art .entry-ddti-card>svg{width:clamp(74px,32cqi,104px);height:auto;aspect-ratio:160/150;margin:0}
 #app.signup-intro .tin h1{font-size:clamp(24px,7.4cqi,28px);font-weight:800;line-height:1.35;letter-spacing:-.035em;color:#17241C}
 #app.signup-intro .tin .hint{margin:8px 0 0;color:#34483B;font-size:14px;line-height:1.65}
-#app.signup-intro .tin>#tig{display:grid;place-items:center;width:min(240px,100%);min-height:56px}
+#app.signup-intro .tin>#tig{flex:none;min-height:var(--h-btn)!important}
 #app.signup-intro .tin>.btn:focus-visible{outline:3px solid #174D37;outline-offset:3px}
 #app.signup-intro .foot{align-items:center;justify-content:space-between;padding-top:16px}
 #app.signup-intro .tsk{min-height:48px;padding:6px 10px;border:0;background:none;color:var(--tx3);font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
