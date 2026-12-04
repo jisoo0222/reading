@@ -4288,7 +4288,7 @@ dialog.app-loading-screen::backdrop{background:var(--bg)}
 #app .cm-poll-option{display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px;border:1px solid #809485;border-radius:10px;background:var(--card);color:var(--ink);font:600 16px/1.45 Pretendard,sans-serif;text-align:start;cursor:pointer}
 #app .cm-poll-letter{display:grid;place-items:center;flex:0 0 26px;height:26px;border-radius:6px;background:var(--soft);color:var(--pri);font-size:14px;font-weight:700}
 #app .cm-poll-label{flex:1;min-width:0;word-break:keep-all;overflow-wrap:anywhere}
-#app .cm-poll-count{flex:none;color:var(--sub);font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+#app .cm-poll-percent{flex:none;color:var(--sub);font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 #app .cm-poll-option[aria-pressed=true]{border-color:var(--pri);background:var(--soft)}
 #app .cm-poll-option[aria-pressed=true] .cm-poll-letter{background:var(--pri);color:var(--onpri)}
 #app .cm-poll-option>.ic{flex:none;width:16px;height:16px;color:var(--pri)}
@@ -8479,11 +8479,15 @@ function cmPost(p,full){var content='<article class="po cm-live-post" data-post=
   content+='<button class="bkl" data-cm-book="'+esc(p.id)+'"><span class="cm-book-cover" aria-hidden="true">'+cover+'</span><span class="bt"><b>'+esc(p.book_title)+'</b><small>'+esc(p.book_author||'')+'</small></span></button>';
  }
  if(p.image&&/^data:image\/(png|jpeg|webp);base64,/.test(p.image))content+='<img class="pim" src="'+esc(p.image)+'" alt="공유한 그림">';
- if(p.options)content+='<div class="cm-poll" role="group" aria-label="선택지">'+p.options.map(function(t,i){
-  var selected=p.choice===i;
-  return '<button class="cm-poll-option" type="button" data-cm-vote="'+esc(p.id)+'" data-choice="'+i+'" aria-pressed="'+selected+'"><span class="cm-poll-letter">'+(i===0?'A':'B')+'</span><span class="cm-poll-label">'+esc(t)+'</span>'
-   +(selected?ic('check'):'')+(p.choice!==null?'<span class="cm-poll-count">'+Number((p.votes||[])[i]||0)+'표</span>':'')+'</button>';
- }).join('')+'</div>';
+ if(p.options){
+  var votes=p.votes||[],first=Number(votes[0])||0,total=first+(Number(votes[1])||0);
+  var firstPercent=total?Math.round(first*100/total):0,percents=[firstPercent,total?100-firstPercent:0];
+  content+='<div class="cm-poll" role="group" aria-label="선택지">'+p.options.map(function(t,i){
+   var selected=p.choice===i;
+   return '<button class="cm-poll-option" type="button" data-cm-vote="'+esc(p.id)+'" data-choice="'+i+'" aria-pressed="'+selected+'"><span class="cm-poll-letter">'+(i===0?'A':'B')+'</span><span class="cm-poll-label">'+esc(t)+'</span>'
+    +(selected?ic('check'):'')+(p.choice!=null?'<span class="cm-poll-percent">'+percents[i]+'%</span>':'')+'</button>';
+  }).join('')+'</div>';
+ }
  content+='<div class="pa"><button data-cm-like="'+esc(p.id)+'" aria-pressed="'+!!p.liked+'" aria-label="좋아요 '+Number(p.likes||0)+'개">'+ic('heart')+Number(p.likes||0)+'</button><button data-cm-open="'+esc(p.id)+'" aria-label="댓글 '+Number(p.comment_count||0)+'개">'+ic('chat')+Number(p.comment_count||0)+'</button></div></article>';return content}
 function cmBind(host,refresh,posts,back){function open(id){cmDetail(id,back)}host.onclick=async function(e){var b=e.target.closest('button');if(!b){var art=e.target.closest('[data-post]');if(art)open(art.dataset.post);return}var id=b.dataset.cmLike||b.dataset.cmVote;
  if(id){b.disabled=true;if(!await cmReady()){if(b.isConnected)b.disabled=false;return}try{await cmCall(b.dataset.cmLike?'like':'vote',{post_id:id,choice:Number(b.dataset.choice)});await refresh()}catch(err){cmNote(err)}finally{if(b.isConnected)b.disabled=false}return}
@@ -8791,17 +8795,18 @@ function privacyNotice(){var close=pop('<h3>개인정보 처리 안내</h3><p><b
   if(!sameAccount)authNotice('다른 계정으로 로그인했어요.\n탈퇴할 계정으로 다시 로그인해 주세요.')
  };
  var previousCheckpoint=sbCheckpoint;sbCheckpoint=function(){if(!ACCOUNT_DELETING)return previousCheckpoint.apply(this,arguments)};
- var appTour=null,appTourFinished=new Set();
+ var appTour=null,appTourFinished=new Set(),demoTourFinished=new WeakSet();
  function appTourKey(){
   if(!AUTH_SESSION.signedIn)return null;
+  if(cmIsDemo())return AUTH_SESSION;
   var account=AUTH_SESSION.provider==='supabase'?SB_SESSION?.user?.id:AUTH_SESSION.provider;
   return account?'ddokdok.app-tour-v1:'+account:null;
  }
  function showAppTour(){
-  if(appTour){appTour.update();return}
-  var key=appTourKey();
-  if(!key||appTourFinished.has(key)||!app.classList.contains('hm')||app.querySelector('dialog[open],#dlg,#cx-book-picker'))return;
-  try{if(localStorage.getItem(key)==='1')return}catch(e){}
+  if(appTour){appTour.update();if(appTour)return}
+  var key=appTourKey(),demo=cmIsDemo(),finished=demo?demoTourFinished:appTourFinished;
+  if(!key||finished.has(key)||!app.classList.contains('hm')||app.querySelector('dialog[open],#dlg,#cx-book-picker'))return;
+  if(!demo)try{if(localStorage.getItem(key)==='1')return}catch(e){}
   var reading=app.querySelector('.cx-state'),readingCopy='마음에 드는 책을 골라 여기에서 바로 펼쳐요.';
   if(!reading)return;
   if(reading.classList.contains('cx-state-assessment'))readingCopy='DDTI에 답하면 취향에 맞는 책을 추천받아요.\n도서관에서 먼저 책을 골라도 괜찮아요.';
@@ -8873,8 +8878,8 @@ function privacyNotice(){var close=pop('<h3>개인정보 처리 안내</h3><p><b
    var step=steps[index],previous=target,refresh=appTour?.refreshHome;
    unmount();appTour=null;
    if(remember){
-    appTourFinished.add(key);
-    try{localStorage.setItem(key,'1')}catch(e){}
+    finished.add(key);
+    if(!demo)try{localStorage.setItem(key,'1')}catch(e){}
    }
    if(refresh)refresh();
    if(restoreFocus){
