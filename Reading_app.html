@@ -4985,7 +4985,7 @@ async function sbSyncRefresh(){
 function archiveStorageKey(){return SB_SESSION&&SB_SESSION.user?'ddok_archive_v1:'+SB_SESSION.user.id:'ddok_archive_v1'}
 var AUTH_SESSION={signedIn:false,provider:null},AUTH_NEXT=null;
 // 이메일·Google 미리보기는 로컬에서만 유지하고 배포 화면에서는 Supabase 세션을 확인해요.
-try{var previewAuth=sessionStorage.getItem('ddok_preview_auth');if(!sbCloudPage()&&(previewAuth==='email'||previewAuth==='google')){AUTH_SESSION.signedIn=true;AUTH_SESSION.provider=previewAuth}}catch(e){}
+try{if(!sbCloudPage()&&sessionStorage.getItem('ddok_preview_auth')==='google'){AUTH_SESSION.signedIn=true;AUTH_SESSION.provider='google'}}catch(e){}
 var ARCH={quotes:[],points:[]};
 function archiveSave(){if(!AUTH_SESSION.signedIn||AUTH_SESSION.provider==='demo')return;try{localStorage.setItem(archiveStorageKey(),JSON.stringify({version:1,quotes:ARCH.quotes,points:ARCH.points,balance:PT,day:PS,owned:OWN,colors:CS}));sbCheckpoint()}catch(e){ptToast('이 기기에 기록을 저장하지 못했어요.\n저장 공간을 확인해 주세요.',"error")}}
 function archiveLoad(){try{var a=JSON.parse(localStorage.getItem(archiveStorageKey())||'null');if(!a||a.version!==1)return;
@@ -7372,7 +7372,11 @@ function signupAccount(){
  code.oninput=function(){code.value=code.value.replace(/[^0-9]/g,'');update()};
  confirm.onclick=function(){if(!expected||issuedEmail!==email.value.trim()||code.value!==expected){status.textContent='인증번호가 맞지 않아요.\n화면에 표시된 번호를 다시 확인해 주세요.';status.classList.add('account-error');return}verified=true;status.textContent='미리보기 이메일 확인을 마쳤어요.';status.classList.remove('account-error');confirm.textContent='확인 완료';pw.disabled=again.disabled=false;document.getElementById('password-help').textContent='같은 비밀번호를 두 번 입력해 주세요.';update();pw.focus()};
  pw.oninput=again.oninput=update;
- document.getElementById('account-form').onsubmit=function(e){e.preventDefault();update();if(!valid())return;if(!sbPreviewAllowed()){sbPreviewNotice();return}pw.value=again.value='';expected='';beginSignup()};
+ document.getElementById('account-form').onsubmit=function(e){
+  e.preventDefault();update();if(!valid())return;
+  pw.value=again.value='';update();
+  authNotice('이메일 가입 화면의 미리보기예요.\n카카오나 구글로 가입해 주세요.');
+ };
  document.getElementById('account-back').onclick=loginPage;
  document.getElementById('signup-kakao').onclick=function(){snsConsent('kakao',kakaoStart)};
  document.getElementById('signup-google').onclick=function(){
@@ -7419,15 +7423,14 @@ function loginPage(){
    if(attempt!=='1234'){authNotice('이메일과 비밀번호를 다시 확인해 주세요.');return}
    password.value='';startTestAccount();return
   }
-  if(sbPreviewAllowed()){loginComplete('email');return}
-  if(!sbCloudPage()){authNotice('인터넷에 연결한 뒤 앱을 다시 열어 주세요.');return}
+  if(!sbCloudPage()){authNotice('이 화면에서는 계정 정보를 확인할 수 없어요.\n배포된 똑독에서 로그인해 주세요.');return}
   WEB_SIGN_IN=true;update();submit.setAttribute('aria-busy','true');
   var finishLoading=uiLoadingBegin('연결하고 있어요.');
   try{
    sbRemember(await sbRequest('/auth/v1/token?grant_type=password',{body:{email:address,password:attempt}}));
    password.value='';await sbAdoptMember()
   }catch(e){
-   var message=e.code==='email_not_confirmed'?'이메일 인증을 먼저 마쳐 주세요.':e.code==='invalid_credentials'?'이메일과 비밀번호를 다시 확인해 주세요.':e.message;
+   var message=e.code==='email_not_confirmed'?'이메일 인증을 먼저 마쳐 주세요.':['invalid_credentials','user_not_found'].includes(e.code)?'계정 정보를 찾을 수 없어요.\n이메일과 비밀번호를 다시 확인해 주세요.':e.message;
    authNotice(message||'로그인을 마치지 못했어요.\n다시 시도해 주세요.')
   }finally{finishLoading();WEB_SIGN_IN=false;submit.removeAttribute('aria-busy');update()}
  }
@@ -8221,7 +8224,7 @@ async function completeSignupHome(){
   if(!SKT&&!ans.every(Number.isInteger)){tiIntro();return}
   TEST_ACCOUNT_PENDING=false;SIGNUP_AGE_CONFIRMED=false;loginComplete('demo');NEW_ACCOUNT=false;return
  }
- if(!SB_SESSION){if(!sbPreviewAllowed()){sbPreviewNotice();return}SIGNUP_AGE_CONFIRMED=false;loginComplete('email');return}SB_ONBOARDING_SAVING=true;
+ if(!SB_SESSION){if(!sbPreviewAllowed()){sbPreviewNotice();return}SIGNUP_AGE_CONFIRMED=false;loginComplete('google');return}SB_ONBOARDING_SAVING=true;
  var button=document.getElementById('go');if(button){button.disabled=true;button.setAttribute('aria-busy','true')}
  var finishLoading=uiLoadingBegin('연결하고 있어요.');
  try{await cmConfirmSignupAge();await sbSaveMember();SIGNUP_AGE_CONFIRMED=false;SB_ONBOARDING_PENDING=false;NEW_ACCOUNT=false;LOGIN_STATE=null;await sbSyncStart();loginComplete('supabase')}
@@ -8302,7 +8305,7 @@ function requireLogin(reason,after){
 function loginComplete(provider){
  REAL_SOCIAL={status:'idle',authenticated:false,friends:[],incoming:[],pending:null,at:0};
  AUTH_SESSION.signedIn=true;AUTH_SESSION.provider=provider;
- try{if(provider==='email'||provider==='google')sessionStorage.setItem('ddok_preview_auth',provider);else sessionStorage.removeItem('ddok_preview_auth')}catch(e){}
+ try{if(provider==='google')sessionStorage.setItem('ddok_preview_auth',provider);else sessionStorage.removeItem('ddok_preview_auth')}catch(e){}
  if(NEW_ACCOUNT)LOGIN_STATE=null;archiveSave();var next=AUTH_NEXT;AUTH_NEXT=null;if(next)next();else home();
 }
 (function(){
