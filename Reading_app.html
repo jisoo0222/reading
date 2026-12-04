@@ -3401,8 +3401,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.signup-intro .ddti-art .entry-ddti-card>svg{width:clamp(74px,32cqi,104px);height:auto;aspect-ratio:160/150;margin:0}
 #app.signup-intro .tin h1{font-size:clamp(24px,7.4cqi,28px);font-weight:800;line-height:1.35;letter-spacing:-.035em;color:#17241C}
 #app.signup-intro .tin .hint{margin:8px 0 0;color:#34483B;font-size:14px;line-height:1.65}
-#app.signup-intro .tin>#tig{display:flex;align-items:center;justify-content:center;gap:8px;width:min(240px,100%);min-height:56px}
-#app.signup-intro .tin>.btn .ic{width:18px;height:18px;margin:0}
+#app.signup-intro .tin>#tig{display:grid;place-items:center;width:min(240px,100%);min-height:56px}
 #app.signup-intro .tin>.btn:focus-visible{outline:3px solid #174D37;outline-offset:3px}
 #app.signup-intro .foot{align-items:center;justify-content:space-between;padding-top:16px}
 #app.signup-intro .tsk{min-height:48px;padding:6px 10px;border:0;background:none;color:var(--tx3);font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
@@ -4629,7 +4628,7 @@ function tiIntro(){
  app.className="app signup signup-intro";
  var art='<div class="ddti-art" aria-hidden="true">'+entryDdtiScene(1)+'</div>';
  app.innerHTML=signupHeader()+ost(3)+'<div class="tin">'+art+'<div><h1>나의 DDTI 알아보기</h1><p class="hint tis">네 가지 질문에 답하면<br>취향에 맞는 책을 추천해요.</p></div>'
- +'<button class="btn" id="tig" type="button">시작하기'+ic('next')+'</button></div>'
+ +'<button class="btn" id="tig" type="button">시작하기</button></div>'
  +'<div class="foot"><button class="btn ghost" id="tib" type="button">이전</button><button class="tsk" id="tsk" type="button">검사 건너뛰기</button></div>';
  document.getElementById("tib").onclick=goal;document.getElementById("tig").onclick=function(){SKT=0;step=0;ask()};
  document.getElementById("tsk").onclick=function(){var x=pop('<h3>정말 건너뛸까요?</h3><p style="word-break:keep-all">지금 건너뛰어도 괜찮아요.<br>홈에서 언제든 검사할 수 있어요.</p><div class="dbt"><button class="btn ghost" id="skn">취소</button><button class="btn" id="sky">건너뛰기</button></div>');document.getElementById("skn").onclick=x;document.getElementById("sky").onclick=function(){x();SKT=1;completeSignupHome()}}}
