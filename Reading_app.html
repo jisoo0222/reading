@@ -4300,20 +4300,25 @@ dialog.app-loading-screen::backdrop{background:var(--bg)}
 #app .cm-new-comment[hidden]{display:none}
 #app .cm-new-comment:not([hidden]){position:relative;inset:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px;padding:10px 20px;border-top:1px solid var(--line);background:var(--card);pointer-events:auto}
 #app .cm-new-comment textarea{width:100%;min-width:0;max-height:110px;field-sizing:content;resize:none;padding:12px 16px;border:1px solid var(--line);border-radius:24px;font:inherit;line-height:1.5;background:var(--bg);color:var(--ink)}
-#app .cm-new-comment #cm-comment-send{width:48px;min-width:48px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:var(--pri);color:#FFF}
+#app .cm-new-comment #cm-comment-send{min-width:64px;padding:0 12px;display:grid;place-items:center;border:0;border-radius:24px;background:var(--pri);color:#FFF;font:700 14px/1.4 Pretendard,sans-serif}
 #app .cm-new-comment #cm-comment-send:disabled{background:var(--icon-bg);color:var(--sub)}
-#app .cm-new-comment #cm-comment-send>.ic{width:20px;height:20px}
 #app .cm-new-comment .cm-status{grid-column:1/-1;margin:0;color:var(--state-error,#A02D40)}
 #app .cm-new-comment .cm-status:empty{display:none}
-#app .cm-reply-target{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 8px 0 12px;border-radius:10px;background:var(--soft);color:var(--pri);font-size:14px;overflow-wrap:anywhere}
+#app .cm-reply-target{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:2px 6px 2px 12px;border-inline-start:3px solid var(--pri);border-radius:10px;background:var(--soft);color:var(--pri);font-size:14px}
 #app .cm-reply-target[hidden]{display:none}
-#app .cm-reply-target button{width:48px;flex:none;display:grid;place-items:center;padding:0;border:0;background:transparent;color:inherit}
-#app .cm-reply-target .ic{width:16px;height:16px}
+#app .cm-reply-target b{overflow-wrap:anywhere}
+#app .cm-reply-target blockquote{margin:2px 0 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--sub)}
+#app .cm-reply-target button{min-width:48px;min-height:48px;padding:0 6px;border:0;background:transparent;color:inherit;font:600 14px/1.4 Pretendard,sans-serif}
+#app .cm-live-comments{display:grid;gap:10px}
+#app .cm-live-comments .cmr{padding:12px 14px 4px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
 #app .cm-live-comments .cmr>div{min-width:0;width:100%}
-#app .cm-live-comments .cmr p{white-space:pre-line;overflow-wrap:anywhere}
-#app .cm-comment-replies{margin-inline-start:16px;padding-inline-start:12px;border-inline-start:2px solid var(--line)}
-#app .cm-comment-actions{display:flex;flex-wrap:wrap;gap:8px}
-#app .cm-comment-actions button{min-width:48px;min-height:48px;border:0;background:transparent;color:var(--pri);font:600 14px/1.5 Pretendard,sans-serif}
+#app .cm-live-comments .cmn{flex-wrap:wrap;row-gap:2px}
+#app .cm-live-comments .cmn small{font-size:14px;color:var(--sub)}
+#app .cm-live-comments .cmr p{margin-top:6px;white-space:pre-line;overflow-wrap:anywhere}
+#app .cm-comment-replies{display:grid;gap:8px;margin-inline-start:12px;padding-inline-start:10px;border-inline-start:2px solid var(--line)}
+#app .cm-comment-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+#app .cm-comment-actions button{min-width:48px;min-height:48px;border:0;background:transparent;color:var(--sub);font:600 14px/1.5 Pretendard,sans-serif}
+#app .cm-comment-actions [data-comment-reply]{color:var(--pri)}
 #app #dlg.cm-post-menu>h3{margin:0 0 8px;padding:0;border:0}
 #app .cm-post-options{margin-bottom:12px}
 #app .cm-post-options>button{display:flex;align-items:center;gap:12px;width:100%;padding:0 4px;border:0;background:none;color:var(--ink);font:600 16px/1.5 Pretendard,sans-serif;text-align:start}
@@ -8352,13 +8357,16 @@ function cmCommentMarkup(c,canReply){
  return '<article class="cmr" id="cm-comment-'+esc(c.id)+'"><div><div class="cmn"><b>'+esc(c.nickname)+'</b><small>'+cmDate(c.created_at)+'</small></div><p>'+esc(c.body)+'</p><div class="cm-comment-actions">'+reply+actions+'</div></div></article>';
 }
 async function cmDetail(id,back){
- var composer='<form class="fx cm-new-comment" hidden aria-label="댓글 쓰기"><div class="cm-reply-target" hidden><span id="cm-reply-label"></span><button type="button" aria-label="답글 쓰기 취소">'+ic('close')+'</button></div><label class="sr" for="cm-comment-body">댓글</label><p class="cm-status" id="cm-comment-error" role="status"></p><textarea id="cm-comment-body" maxlength="1000" rows="1" placeholder="댓글을 남겨 보세요."></textarea><button id="cm-comment-send" type="submit" aria-label="댓글 보내기" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg></button></form>';
+ var composer='<form class="fx cm-new-comment" hidden aria-label="댓글 쓰기"><div class="cm-reply-target" hidden><div><b id="cm-reply-label"></b><blockquote id="cm-reply-preview"></blockquote></div><button type="button" aria-label="답글 쓰기 취소">취소</button></div><label class="sr" for="cm-comment-body">댓글</label><p class="cm-status" id="cm-comment-error" role="status"></p><textarea id="cm-comment-body" maxlength="1000" rows="1" placeholder="댓글을 남겨 보세요."></textarea><button id="cm-comment-send" type="submit" aria-label="댓글 보내기" disabled>보내기</button></form>';
  cmShell('게시글','<div id="cm-detail"></div>'+composer,'community-thread',back);
  var host=app.querySelector('#cm-detail'),form=app.querySelector('.cm-new-comment'),input=form.querySelector('textarea'),send=form.querySelector('#cm-comment-send'),error=form.querySelector('#cm-comment-error'),target=form.querySelector('.cm-reply-target'),sending=false,reply=null;
  function selectReply(comment){
   reply=comment;
   target.hidden=!reply;
-  target.querySelector('span').textContent=reply?reply.nickname+'님에게 답글 쓰기':'';
+  target.querySelector('#cm-reply-label').textContent=reply?reply.nickname+'님에게 답글':'';
+  target.querySelector('#cm-reply-preview').textContent=reply?reply.body:'';
+  form.setAttribute('aria-label',reply?'답글 쓰기':'댓글 쓰기');
+  form.querySelector('label').textContent=reply?'답글':'댓글';
   input.placeholder=reply?'답글을 남겨 보세요.':'댓글을 남겨 보세요.';
   send.setAttribute('aria-label',reply?'답글 보내기':'댓글 보내기');
   if(reply)input.setAttribute('aria-describedby','cm-reply-label');
