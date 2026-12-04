@@ -3469,19 +3469,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .reader-coach-card[data-side="above"]::before{bottom:-7px}
 .reader-coach-card[data-side="below"]::before{top:-7px}
 .reader-coach-content{padding:16px;border-radius:inherit;overflow-y:auto;overscroll-behavior:contain}
-.reader-coach-header,.reader-coach-progress,.reader-coach-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.reader-coach-header,.reader-coach-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .reader-coach-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--reader-soft);color:var(--reader-accent)}
 .reader-coach-icon>.ic{width:20px;height:20px}
-.reader-coach-progress{gap:5px}
-.reader-coach-progress i{display:block;width:12px;height:4px;border-radius:3px;background:var(--reader-line)}
-.reader-coach-progress i.is-complete,.reader-coach-progress i.is-current{background:var(--reader-accent)}
-.reader-coach-progress i.is-current{width:22px}
+.reader-coach-progress{font-size:14px;font-weight:650;color:var(--reader-muted);font-variant-numeric:tabular-nums}
 .reader-coach-content h2{margin:10px 0 4px;font-size:18px;line-height:1.4;color:var(--reader-ink)}
 .reader-coach-content p{font-size:14px;line-height:1.55;white-space:pre-line;color:var(--reader-muted)}
-.reader-coach-actions{margin-top:13px}
-.reader-coach-actions button{min-height:48px;padding:0 14px;font:700 14px/1.4 Pretendard,sans-serif;border:0;border-radius:10px;cursor:pointer}
+.reader-coach-actions{margin-top:13px;flex-wrap:wrap}
+.reader-coach-actions button{min-width:48px;min-height:48px;padding:4px 9px;font:700 14px/1.4 Pretendard,sans-serif;border:0;border-radius:10px;cursor:pointer}
 .reader-coach-skip{background:transparent;color:var(--reader-muted)}
-.reader-coach-next{background:var(--reader-accent);color:var(--reader-surface)}
+.reader-coach-prev{background:var(--reader-soft);color:var(--reader-ink)}
+.reader-coach-next{margin-inline-start:auto;background:var(--reader-accent);color:var(--reader-surface)}
+#app.rd #reader-guide{width:100%;margin-top:12px;flex:none}
 #app.rd #tut button:focus-visible{outline:2px solid var(--reader-accent);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){#ptt{transition:none}#app.rd #cp{transition:none}}
 
@@ -6628,7 +6627,7 @@ function reader(k){
   setTimeout(fin,620)}
  function sg(l,k,o){return'<div class="sg"><b>'+l+'</b><div role="group" aria-label="'+l+'">'+o.map(function(t,i){return'<button type="button" data-k="'+k+'" data-i="'+i+'" aria-pressed="'+(S[k]===i)+'">'+t+'</button>'}).join("")+'</div></div>'}
  function spoilerSwitch(id,on,help){return'<div class="reader-switch-row"><div><b>스포 방지</b><small id="'+id+'-help">'+help+'</small></div>'+switchControl(id,'스포 방지',on,id+'-help')+'</div>'}
- function st(){so('<h3>읽기 설정</h3>'+sg("화면 모드","n",["낮","밤"])+sg("읽기 모드","m",["넘김","스크롤"])+sg("글자 크기","f",["작게","보통","크게"])+sg("글씨체","ff",["명조체","고딕"])+spoilerSwitch('reader-spoiler',S.s===0,'스포일러가 있는 코멘트를 가려요.'))}
+ function st(){so('<h3>읽기 설정</h3>'+sg("화면 모드","n",["낮","밤"])+sg("읽기 모드","m",["넘김","스크롤"])+sg("글자 크기","f",["작게","보통","크게"])+sg("글씨체","ff",["명조체","고딕"])+spoilerSwitch('reader-spoiler',S.s===0,'스포일러가 있는 코멘트를 가려요.')+'<button class="btn ghost" id="reader-guide" type="button">읽기 안내 다시 보기</button>')}
  function commentEditor(quote){csp=false;so((quote?'<p class="sm lgq" style="margin:0 0 10px">“'+esc(quote)+'”</p>':'')+'<textarea id="ta" rows="3" placeholder="이 문장에 남길 코멘트" aria-label="코멘트"></textarea>'+spoilerSwitch('comment-spoiler',false,'이 쪽을 아직 읽지 않은 메이트에게 코멘트를 가려요.')+'<button class="btn" id="sv" style="width:100%">저장</button>')}
   function commentList(){
    var rows=[];
@@ -6781,6 +6780,7 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
  tx.addEventListener("contextmenu",function(e){e.preventDefault()});
  tx.addEventListener("keydown",function(e){var n=e.target.closest(".nm");if(n&&e.key==="Enter")nm(n);if(e.key==="Escape")nmx()});
  app.onkeydown=function(e){
+  if(e.target.closest("#tut"))return;
   if(e.key==="Escape"&&commentTrigger){e.preventDefault();closeFriendComment(true);return}
   if(e.isComposing||e.keyCode===229||e.target.closest('input,textarea,select,[contenteditable]')||!document.getElementById("lf"))return;
   if(e.key==="ArrowRight")fl(cur+1);
@@ -6810,6 +6810,7 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
  sheet.addEventListener("click",function(e){
   var b=e.target.closest("button");if(!b)return;
   if(b.classList.contains("cl"))sc();
+  else if(b.id==="reader-guide"){sc();tut(settings)}
    else if(b.dataset.commentSentence)jumpToComment(b.dataset.commentSentence);
   else if(b.dataset.ed!==undefined)addc(+b.dataset.ed);
   else if(b.dataset.del!==undefined){CH.splice(+b.dataset.del,1);rt();dic()}
@@ -6944,17 +6945,23 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
   var y=above>=top?above:below+menu.height<=bottom?below:y1-top>bottom-y2?top:bottom-menu.height;
   selb.style.left=(x-appRect.left)/sx-app.clientLeft+app.scrollLeft+"px";selb.style.top=(y-appRect.top)/sy-app.clientTop+app.scrollTop+"px";
  }
- if(!window.TUTD)setTimeout(tut,400);
- function tut(){
-  if(window.TUTD||!lf.isConnected||app.querySelector("#tut,#sheet.on,#dlg"))return;
+ var readerGuideKey="ddokdok.reader-guide-v2",readerGuideSeen=!!window.TUTD;
+ try{readerGuideSeen=readerGuideSeen||localStorage.getItem(readerGuideKey)==="1"}catch(e){}
+ if(!readerGuideSeen)setTimeout(tut,400);
+ function tut(returnTo){
+  if(!lf.isConnected||app.querySelector("#tut,#sheet.on,#dlg,dialog[open]"))return;
+  if(activeViewHandoff){activeViewHandoff.done.then(function(){if(returnTo||!readerGuideSeen)tut(returnTo)});return}
   var steps=[
-   {target:grb,icon:'book',title:'읽기 도구 열기',copy:'아래 손잡이를 누르거나 위로 밀어 보세요.'},
-   {target:cp.querySelector('.cpg'),icon:'ul',title:'읽기 도구',copy:'형광펜과 스티커를 쓰거나 사전을 열 수 있어요.\n아래 막대를 밀어 원하는 쪽으로 가요.'},
-   {target:lf.querySelector('.pp:not(.phd) .s')||lf.querySelector('.s')||lf,icon:'quote',title:'문장 고르기',copy:'문장을 길게 눌러 골라요.\n형광펜으로 표시하거나 코멘트를 남기고 공유할 수 있어요.'},
-   {target:settings,icon:'cog',title:'읽기 설정',copy:'오른쪽 톱니바퀴에서 글자 크기와 화면 모드를 바꿔요.'}
+   S.m===1
+    ?{target:tx,icon:'book',title:'본문 이어 읽기',copy:'책 본문을 위로 밀어 이어서 읽어요.'}
+    :{target:tx,icon:'next',title:'쪽 넘기기',copy:'본문을 왼쪽으로 밀거나 오른쪽 가장자리를 누르면 다음 쪽으로 가요.\n키보드에서는 오른쪽 방향키를 써요.'},
+   {target:grb,icon:'book',title:'읽기 도구 열기',copy:'화면 아래 손잡이를 누르거나 위로 밀어 보세요.',next:'도구 열기'},
+   {target:cp,icon:'ul',title:'읽기 도구 둘러보기',copy:'형광펜이나 스티커를 고르고, 궁금한 단어는 사전에서 찾아봐요.\n맨 아래 막대로 원하는 쪽에 갈 수 있어요.'},
+   {target:lf,icon:'quote',title:'마음에 남는 문장 고르기',copy:'문장을 길게 누르거나 마우스로 끌어 골라요.\n형광펜으로 표시하거나 코멘트를 남기고 공유할 수 있어요.'},
+   {target:settings,icon:'cog',title:'내게 맞게 바꾸기',copy:'오른쪽 톱니바퀴에서 글자 크기와 화면 모드를 바꿔요.\n읽기 안내도 여기에서 다시 볼 수 있어요.',next:'읽기 시작'}
   ];
   var coach=document.createElement("dialog"),index=0,frame=null,closed=false,gestureStart=null;
-  coach.id="tut";coach.setAttribute("aria-modal","true");coach.setAttribute("aria-labelledby","tut-title");coach.setAttribute("aria-describedby","tut-copy");
+  coach.id="tut";coach.setAttribute("aria-modal","true");coach.setAttribute("aria-labelledby","tut-title");coach.setAttribute("aria-describedby","tut-progress tut-copy");
   coach.innerHTML='<div class="reader-coach-gesture" aria-hidden="true"></div><div class="reader-coach-spot" aria-hidden="true"></div><section class="reader-coach-card"><div class="reader-coach-content"></div></section>';
   var background=Array.from(app.children).filter(function(el){return el.id!=="ptt"&&!el.inert});
   var card=coach.querySelector(".reader-coach-card"),content=card.firstElementChild,spot=coach.querySelector(".reader-coach-spot"),gesture=coach.firstElementChild;
@@ -6965,6 +6972,16 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
   function position(){
    if(!active())return;
    var bounds=coach.getBoundingClientRect(),target=steps[index].target.getBoundingClientRect(),width=coach.offsetWidth,height=coach.offsetHeight;
+   if(index===0){
+    var areaTop=target.top+target.height*.36,areaLeft=S.m===1?target.left+target.width*.18:target.left+target.width*.7;
+    target={left:areaLeft,right:S.m===1?target.right-target.width*.18:target.right,top:areaTop,bottom:areaTop+target.height*.25};
+   }else if(index===3){
+    var page=tx.getBoundingClientRect(),sentences=lf.querySelectorAll('.pp:not(.phd) .s[data-id^="'+cur+'-"]');
+    for(var sentence of sentences){
+     var rect=sentence.getBoundingClientRect();
+     if(rect.top>=page.top&&rect.bottom<=page.bottom){target=rect;break}
+    }
+   }
    var sx=bounds.width/width||1,sy=bounds.height/height||1,edge=16,pad=5,gap=16;
    var left=Math.max(4,(target.left-bounds.left)/sx-pad),right=Math.min(width-4,(target.right-bounds.left)/sx+pad);
    var top=Math.max(4,(target.top-bounds.top)/sy-pad),bottom=Math.min(height-4,(target.bottom-bounds.top)/sy+pad);
@@ -6991,25 +7008,36 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
    var pending=app.querySelector("#ptt");
    if(pending&&pending._pending){showToast(pending);return true}
   }
-  function done(){if(!active())return;var resumed=cleanup();window.TUTD=1;cpClose();grb.focus({preventScroll:true});if(!resumed)toast("이제 편하게 읽어 보세요.")}
-  function stepForward(){
+  function done(){
    if(!active())return;
-   if(index===steps.length-1){done();return}
-   if(index===0)cpOpen();else cpClose();
-   index++;render()
+   readerGuideSeen=window.TUTD=true;
+   try{localStorage.setItem(readerGuideKey,"1")}catch(e){}
+   var resumed=cleanup();cpClose();(returnTo||grb).focus({preventScroll:true});if(!resumed)toast("이제 편하게 읽어 보세요.")
+  }
+  function goTo(next){
+   if(!active())return;
+   if(next===steps.length){done();return}
+   if(next===2)cpOpen();else cpClose();
+   index=next;render()
   }
   function render(){
-   var step=steps[index],progress=steps.map(function(_,i){return '<i class="'+(i<index?'is-complete':i===index?'is-current':'')+'"></i>'}).join("");
+   var step=steps[index];
    coach.dataset.step=index+1;
-   content.innerHTML='<div class="reader-coach-header"><span class="reader-coach-icon" aria-hidden="true">'+ic(step.icon)+'</span><span class="sr">전체 '+steps.length+'단계 중 '+(index+1)+'단계</span><span class="reader-coach-progress" aria-hidden="true">'+progress+'</span></div><h2 id="tut-title">'+step.title+'</h2><p id="tut-copy">'+step.copy+'</p><div class="reader-coach-actions"><button class="reader-coach-skip" type="button">건너뛰기</button><button class="reader-coach-next" type="button">'+(index===0?'도구 열기':index===steps.length-1?'읽기 시작':'다음')+'</button></div>';
-   var next=content.querySelector(".reader-coach-next");next.onclick=stepForward;content.querySelector(".reader-coach-skip").onclick=done;
-   position();schedule();next.focus({preventScroll:true})
+   content.innerHTML='<div class="reader-coach-header"><span class="reader-coach-icon" aria-hidden="true">'+ic(step.icon)+'</span><span class="sr" id="tut-progress">전체 '+steps.length+'단계 중 '+(index+1)+'단계</span><span class="reader-coach-progress" aria-hidden="true">'+(index+1)+' / '+steps.length+'</span></div><h2 id="tut-title" tabindex="-1" aria-describedby="tut-progress tut-copy">'+step.title+'</h2><p id="tut-copy">'+step.copy+'</p><div class="reader-coach-actions"><button class="reader-coach-skip" type="button">건너뛰기</button>'+(index?'<button class="reader-coach-prev" type="button">이전</button>':'')+'<button class="reader-coach-next" type="button">'+(step.next||'다음')+'</button></div>';
+   content.querySelector(".reader-coach-next").onclick=function(){goTo(index+1)};
+   var previous=content.querySelector(".reader-coach-prev");if(previous)previous.onclick=function(){goTo(index-1)};
+   content.querySelector(".reader-coach-skip").onclick=done;
+   content.scrollTop=0;position();schedule();content.querySelector("h2").focus({preventScroll:true})
   }
-  gesture.onpointerdown=function(e){if(index!==0)return;gestureStart=e.clientY;gesture.setPointerCapture(e.pointerId)};
+  gesture.onpointerdown=function(e){
+   var rect=spot.getBoundingClientRect();
+   if(index!==1||e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)return;
+   gestureStart=e.clientY;gesture.setPointerCapture(e.pointerId)
+  };
   gesture.onpointerup=function(e){
    var rect=spot.getBoundingClientRect();
-   if(index===0&&gestureStart!==null&&(gestureStart-e.clientY>32||
-    Math.abs(gestureStart-e.clientY)<8&&e.clientX>=rect.left&&e.clientX<=rect.right&&e.clientY>=rect.top&&e.clientY<=rect.bottom))stepForward();
+   if(index===1&&gestureStart!==null&&(gestureStart-e.clientY>32||
+    Math.abs(gestureStart-e.clientY)<8&&e.clientX>=rect.left&&e.clientX<=rect.right&&e.clientY>=rect.top&&e.clientY<=rect.bottom))goTo(2);
    gestureStart=null
   };
   gesture.onpointercancel=function(){gestureStart=null};
@@ -7017,7 +7045,7 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
   coach.onkeydown=function(e){
    if(e.key==="Escape"){e.preventDefault();done();return}if(e.key!=="Tab")return;
    var first=content.querySelector(".reader-coach-skip"),last=content.querySelector(".reader-coach-next");
-   if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+   if(e.shiftKey&&(document.activeElement===first||document.activeElement.id==="tut-title")){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
   };
   render();
  }
