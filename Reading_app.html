@@ -8785,16 +8785,10 @@ function privacyNotice(){var close=pop('<h3>개인정보 처리 안내</h3><p><b
   if(reading.classList.contains('cx-state-assessment'))readingCopy='DDTI에 답하면 취향에 맞는 책을 추천받아요.\n도서관에서 먼저 책을 골라도 괜찮아요.';
   if(reading.classList.contains('cx-state-reading'))readingCopy='여기에서 읽던 책을 이어서 펼쳐요.\n새 책은 도서관에서 골라 볼 수 있어요.';
   var steps=[
-   {screen:'.hm',target:'.cx-state',title:'책을 골라 읽어 봐요.',copy:readingCopy},
-   {screen:'.hm',target:'.cx-points',title:'읽으면 포인트가 쌓여요.',copy:'오늘 첫 쪽을 읽거나 하루 목표를 채우면 포인트를 받아요.\n독서 미션에서 받을 수 있는 포인트를 볼 수 있어요.'},
-   {screen:'.hm',tab:0,title:'도서관으로 가 볼까요?',copy:'아래 도서관 탭을 눌러 보세요.',action:'도서관 열기'},
-   {screen:'.lib',target:'.lsrow',title:'도서관에서 책을 찾아요.',copy:'책 제목이나 작가 이름으로 찾아볼 수 있어요.\n인기 책이나 좋아하는 장르를 둘러봐도 괜찮아요.'},
-   {screen:'.lib',tab:1,title:'문구점도 둘러볼까요?',copy:'아래 문구점 탭을 눌러 보세요.',action:'문구점 열기'},
-   {screen:'.shp',target:'.mpt3',title:'포인트로 책을 꾸며요.',copy:'모은 포인트로 형광펜이나 스티커를 골라요.\n보유 포인트와 포인트 내역은 여기에서 확인해요.'},
-   {screen:'.shp',tab:3,title:'커뮤니티에 가 볼까요?',copy:'아래 커뮤니티 탭을 눌러 보세요.',action:'커뮤니티 열기'},
-   {screen:'.community:has(#cm-feed)',target:'#cm-kinds',title:'읽고 난 생각을 나눠요.',copy:'인상 깊었던 문장이나 생각을 글로 남겨요.\n다른 독자의 글에 댓글이나 답글을 쓸 수 있어요.'},
-   {screen:'.community:has(#cm-feed)',tab:4,title:'마이페이지를 열어 볼까요?',copy:'아래 마이페이지 탭을 눌러 보세요.',action:'마이페이지 열기'},
-   {screen:'.pf:has(.profile-archives)',target:'.profile-archives',title:'나의 독서 기록을 모아 봐요.',copy:'찜한 책, 남긴 문장과 글을 다시 찾아볼 수 있어요.\n읽고 있는 책과 다 읽은 책도 한곳에서 확인해요.',action:'홈으로 돌아가기'}
+   {screen:'.hm',target:'.cx-state',title:'책을 골라 읽어 봐요.',copy:readingCopy,nextTab:0,action:'도서관 열기'},
+   {screen:'.lib',target:'.lsrow',title:'도서관에서 책을 찾아요.',copy:'책 제목이나 작가 이름으로 찾아볼 수 있어요.\n인기 책이나 좋아하는 장르를 둘러봐도 괜찮아요.',nextTab:1,action:'문구점 열기'},
+   {screen:'.shp',target:'.cats',title:'문구점에서 책을 꾸며요.',copy:'모은 포인트로 형광펜이나 스티커를 골라요.\n고른 문구는 읽는 책에 쓸 수 있어요.',nextTab:3,action:'커뮤니티 열기'},
+   {screen:'.community:has(#cm-feed)',target:'#cm-kinds',title:'커뮤니티에서 생각을 나눠요.',copy:'인상 깊었던 문장이나 생각을 글로 남겨요.\n다른 독자의 글에 댓글이나 답글을 쓸 수 있어요.',nextTab:2,action:'홈으로 돌아가기'}
   ];
   var guide=document.createElement('aside'),index=0,renderedIndex=-1,target=null,sc=null,closed=false;
   guide.id='home-guide';guide.setAttribute('aria-labelledby','home-guide-title');
@@ -8809,7 +8803,7 @@ function privacyNotice(){var close=pop('<h3>개인정보 처리 안내</h3><p><b
    var w=guide.offsetWidth,h=guide.offsetHeight,sx=bounds.width/w||1,sy=bounds.height/h||1,edge=12,gap=10;
    var left=Math.max(5,(rect.left-bounds.left)/sx-3),right=Math.min(w-5,(rect.right-bounds.left)/sx+3);
    var top=Math.max(5,(rect.top-bounds.top)/sy-3);
-   var limit=steps[index].tab===undefined&&bar?Math.min(h,(bar.top-bounds.top)/sy):h;
+   var limit=bar?Math.min(h,(bar.top-bounds.top)/sy):h;
    var bottom=Math.min(limit-5,(rect.bottom-bounds.top)/sy+3),center=(left+right)/2;
    spot.hidden=bottom<=top||right<=left;
    Object.assign(spot.style,{left:left+'px',top:top+'px',width:Math.max(0,right-left)+'px',height:Math.max(0,bottom-top)+'px'});
@@ -8837,18 +8831,18 @@ function privacyNotice(){var close=pop('<h3>개인정보 처리 안내</h3><p><b
     if(target)unmount();
     return;
    }
-   var anchor=step.tab===undefined?app.querySelector(step.target):navButton(step.tab);
-   if(step.tab===undefined&&(!anchor||anchor.hidden))anchor=app.querySelector('.sh2');
+   var anchor=app.querySelector(step.target);
+   if(!anchor||anchor.hidden)anchor=app.querySelector('.sh2');
    if(!anchor)return;
    if(anchor===target&&renderedIndex===index&&guide.isConnected)return;
    unmount();target=anchor;renderedIndex=index;sc=app.querySelector('.sc');
    guide.dataset.step=index+1;title.textContent=step.title;guide.querySelector('p').textContent=step.copy;
    guide.querySelector('.home-guide-progress').textContent=(index+1)+' / '+steps.length;
-   next.textContent=step.action||'다음';content.scrollTop=0;
+   next.textContent=step.action;content.scrollTop=0;
    app.appendChild(guide);
    if(sc)sc.addEventListener('scroll',position,{passive:true});
    resize.observe(app);resize.observe(target);
-   if(step.tab===undefined)target.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+   target.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
    position();title.focus({preventScroll:true})
   }
   function finish(remember,restoreFocus){
@@ -8862,7 +8856,7 @@ function privacyNotice(){var close=pop('<h3>개인정보 처리 안내</h3><p><b
    }
    if(refresh)refresh();
    if(restoreFocus){
-    var live=step.tab===undefined?app.querySelector(step.target):navButton(step.tab);
+    var live=app.querySelector(step.target);
     var returnTo=live||previous;
     if(returnTo&&!returnTo.matches('button,input,a[href]'))returnTo=returnTo.querySelector('button,input,a[href]');
     returnTo?.focus({preventScroll:true});
@@ -8870,25 +8864,17 @@ function privacyNotice(){var close=pop('<h3>개인정보 처리 안내</h3><p><b
   }
   function followNavigation(event){
    if(!guide.isConnected)return;
-   var step=steps[index],following=steps[index+1],last=!following;
-   var tab=last?2:step.tab??following.tab;
-   var destination=tab===undefined?null:navButton(tab);
-   if(destination?.contains(event.target)){
-    if(last){finish(true,false);return}
-    index+=step.tab===undefined?2:1;
+   if(navButton(steps[index].nextTab)?.contains(event.target)){
+    if(index===steps.length-1){finish(true,false);return}
+    index++;
    }
    queueMicrotask(update);
   }
   guide.querySelector('.home-guide-skip').onclick=function(){finish(true,true)};
   next.onclick=function(){
-   var step=steps[index];
-   if(step.tab!==undefined){navButton(step.tab)?.click();return}
-   if(index===steps.length-1){
-    var back=navButton(2);
-    if(back)back.click();else{finish(true,false);home()}
-    return;
-   }
-   index++;update();
+   var button=navButton(steps[index].nextTab);
+   if(button)button.click();
+   else if(index===steps.length-1){finish(true,false);home()}
   };
   guide.addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDefault();finish(true,true)}});
   appTour={update:update,refreshHome:null};
