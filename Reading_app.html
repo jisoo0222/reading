@@ -6983,10 +6983,15 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
     var areaTop=target.top+target.height*.36,areaLeft=S.m===1?target.left+target.width*.18:target.left+target.width*.7;
     target={left:areaLeft,right:S.m===1?target.right-target.width*.18:target.right,top:areaTop,bottom:areaTop+target.height*.25};
    }else if(index===3){
-    var page=tx.getBoundingClientRect(),sentences=lf.querySelectorAll('.pp:not(.phd) .s[data-id^="'+cur+'-"]');
+    var page=tx.getBoundingClientRect(),atPage='.s[data-id^="'+cur+'-"]';
+    var sentences=lf.querySelectorAll('.pp:not(.phd) '+atPage);
+    if(!sentences.length)sentences=lf.querySelectorAll(atPage);
     for(var sentence of sentences){
      var rect=sentence.getBoundingClientRect();
-     if(rect.top>=page.top&&rect.bottom<=page.bottom){target=rect;break}
+     if(rect.height&&rect.bottom>page.top&&rect.top<page.bottom){
+      target={left:rect.left,right:rect.right,top:Math.max(page.top,rect.top),bottom:Math.min(page.bottom,rect.bottom)};
+      break
+     }
     }
    }
    var sx=bounds.width/width||1,sy=bounds.height/height||1,edge=16,pad=5,gap=16;
