@@ -2128,15 +2128,21 @@ body:has(.app.hso) #pawf{display:none!important}
 .signup-heading h2{flex:1;text-align:center}
 .consent-popup{position:fixed;inset:0;margin:auto;width:calc(100% - 40px);max-width:372px;max-height:calc(100dvh - 48px);padding:24px;border:0;border-radius:20px;background:var(--card);color:var(--ink);font:inherit;word-break:keep-all;overflow-y:auto;box-shadow:0 16px 48px rgba(0,0,0,.18)}
 .consent-popup::backdrop{background:rgba(0,0,0,.4)}
-#home-guide{width:min(356px,calc(100% - 32px));padding:24px;overscroll-behavior:contain}
-#home-guide h2{margin:0 0 18px;font-size:20px;line-height:1.45;font-weight:750;letter-spacing:-.02em}
-#home-guide ul{display:grid;gap:14px;list-style:none;margin:0 0 22px;padding:0}
-#home-guide li{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:start;gap:12px}
-#home-guide li>span{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--soft);color:var(--pri)}
-#home-guide .ic{width:20px;height:20px}
-#home-guide b{display:block;font-size:16px;line-height:1.4}
-#home-guide p{margin:3px 0 0;font-size:14px;line-height:1.55;color:var(--sub)}
-#home-guide .btn{width:100%;min-height:48px}
+#app.hm #home-guide{position:absolute;inset:0;z-index:40;pointer-events:none;color:#17241C}
+.home-guide-spot{position:absolute;border-radius:12px;box-shadow:0 0 0 2px #5AA781,0 0 0 5px #94D7AD66}
+.home-guide-card{position:absolute;pointer-events:auto;width:min(288px,calc(100% - 24px));background:#FFFFFF;border-radius:14px;box-shadow:0 6px 22px #17241C36;isolation:isolate}
+.home-guide-card[data-side]::before{content:"";position:absolute;left:var(--home-guide-arrow);width:12px;height:12px;background:#FFFFFF;transform:translateX(-50%) rotate(45deg);z-index:-1}
+.home-guide-card[data-side="above"]::before{bottom:-6px}
+.home-guide-card[data-side="below"]::before{top:-6px}
+.home-guide-copy{padding:14px 16px;border-radius:inherit;overflow-y:auto;overscroll-behavior:contain;word-break:keep-all}
+.home-guide-head,.home-guide-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#home-guide h2{margin:0;font-size:16px;line-height:1.4;font-weight:750}
+#home-guide p,.home-guide-progress{font-size:14px;line-height:1.5;color:#34483B}
+#home-guide p{margin:4px 0 4px}
+.home-guide-actions button{min-height:48px;min-width:48px;padding:4px 12px;border:0;border-radius:9px;font:700 14px/1.4 Pretendard,sans-serif;cursor:pointer}
+.home-guide-skip{background:transparent;color:#34483B}
+.home-guide-next{margin-inline-start:auto;background:#174D37;color:#FFFFFF}
+#home-guide button:focus-visible{outline:2px solid #174D37;outline-offset:2px}
 .consent-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
 .consent-heading h2{font-size:16px;font-weight:600}
 .consent-heading .ib{width:32px;height:32px}
@@ -8566,35 +8572,72 @@ function privacyNotice(){var close=pop('<h3>개인정보 처리 안내</h3><p><b
   if(!sameAccount)authNotice('다른 계정으로 로그인했어요.\n탈퇴할 계정으로 다시 로그인해 주세요.')
  };
  var previousCheckpoint=sbCheckpoint;sbCheckpoint=function(){if(!ACCOUNT_DELETING)return previousCheckpoint.apply(this,arguments)};
- var homeGuideKey='ddokdok.home-guide-v1',homeGuideSeen=false,homeGuideRefresh=null;
+ var homeGuideKey='ddokdok.home-guide-v2',homeGuideSeen=false;
  function showHomeGuide(){
   if(homeGuideSeen||!app.classList.contains('hm')||app.querySelector('dialog[open],#dlg,#cx-book-picker'))return;
   try{if(localStorage.getItem(homeGuideKey)==='1')return}catch(e){}
-  var guide=document.createElement('dialog');
-  guide.id='home-guide';guide.className='consent-popup';guide.setAttribute('aria-labelledby','home-guide-title');
-  var tips=[
-   ['book','도서관','오늘 읽고 싶은 책을 골라요.'],
-   ['ul','책 읽기','마음에 남는 문장에 표시하고, 읽던 쪽부터 다시 펼쳐요.'],
-   ['chat','커뮤니티','읽은 책과 떠오른 생각을 다른 독자와 나눠요.']
+  var reading=app.querySelector('.cx-state'),steps=[
+   {target:'.cx-continue',title:'홈에서 읽기 시작하기',copy:reading.classList.contains('cx-state-guest')?'로그인하면 내 취향에 맞는 책을 추천받을 수 있어요.':reading.classList.contains('cx-state-assessment')?'DDTI 질문에 답하고 내 취향에 맞는 책을 찾아봐요.':reading.classList.contains('cx-state-reading')?'읽던 책을 여기에서 다시 펼쳐요.':'추천받은 책 중 마음에 드는 책을 골라 읽어요.'},
+   {target:'[data-nav="0"]',title:'도서관에서 책 고르기',copy:'아래 도서관에서 장르별로 오늘 읽고 싶은 책을 찾아봐요.'},
+   {target:'[data-nav="3"]',title:'커뮤니티에서 생각 나누기',copy:'읽은 책과 떠오른 생각을 다른 독자와 나눠요.'}
   ];
-  guide.innerHTML='<h2 id="home-guide-title" tabindex="-1" autofocus>똑독 둘러보기</h2><ul aria-label="똑독에서 할 수 있는 일">'+tips.map(function(tip){
-   return '<li><span aria-hidden="true">'+ic(tip[0])+'</span><div><b>'+tip[1]+'</b><p>'+tip[2]+'</p></div></li>';
-  }).join('')+'</ul><button class="btn" type="button">홈 둘러보기</button>';
-  function dismiss(){
-   guide.close();guide.remove();
-   var refresh=homeGuideRefresh;homeGuideRefresh=null;if(refresh)refresh();
-   app.querySelector('.cx-continue')?.focus({preventScroll:true});
+  var guide=document.createElement('aside'),index=0,disposed=false;
+  guide.id='home-guide';guide.setAttribute('aria-labelledby','home-guide-title');
+  guide.innerHTML='<div class="home-guide-spot" aria-hidden="true"></div><div class="home-guide-card"><div class="home-guide-copy"><div class="home-guide-head"><h2 id="home-guide-title" tabindex="-1" aria-describedby="home-guide-progress home-guide-text"></h2><span class="home-guide-progress" id="home-guide-progress"></span></div><p id="home-guide-text"></p><div class="home-guide-actions"><button class="home-guide-skip" type="button">건너뛰기</button><button class="home-guide-next" type="button">다음</button></div></div></div>';
+  var spot=guide.firstElementChild,card=spot.nextElementSibling,content=card.firstElementChild,title=guide.querySelector('h2');
+  var next=guide.querySelector('.home-guide-next'),sc=app.querySelector('.sc');
+  function position(){
+   if(!guide.isConnected)return;
+   var bounds=guide.getBoundingClientRect(),target=app.querySelector(steps[index].target).getBoundingClientRect();
+   var w=guide.offsetWidth,h=guide.offsetHeight,sx=bounds.width/w||1,sy=bounds.height/h||1,edge=12,gap=10;
+   var left=Math.max(5,(target.left-bounds.left)/sx-3),right=Math.min(w-5,(target.right-bounds.left)/sx+3);
+   var top=Math.max(5,(target.top-bounds.top)/sy-3);
+   var limit=index===0?Math.min(h,app.querySelector('nav.concept-nav').offsetTop):h;
+   var bottom=Math.min(limit-5,(target.bottom-bounds.top)/sy+3),center=(left+right)/2;
+   spot.hidden=bottom<=top||right<=left;
+   Object.assign(spot.style,{left:left+'px',top:top+'px',width:Math.max(0,right-left)+'px',height:Math.max(0,bottom-top)+'px'});
+   content.style.maxHeight='';
+   var cw=card.offsetWidth,ch=card.offsetHeight,above=top-gap-edge,below=h-bottom-gap-edge;
+   var under=above<ch&&below>above,space=under?below:above;
+   content.style.maxHeight=Math.min(h-edge*2,Math.max(120,space))+'px';
+   ch=card.offsetHeight;
+   var x=Math.max(edge,Math.min(w-edge-cw,center-cw/2));
+   card.style.left=x+'px';card.style.top=Math.max(edge,Math.min(h-edge-ch,under?bottom+gap:top-gap-ch))+'px';
+   card.style.setProperty('--home-guide-arrow',Math.max(14,Math.min(cw-14,center-x))+'px');
+   if(!spot.hidden&&space>=ch)card.dataset.side=under?'below':'above';else delete card.dataset.side;
   }
-  guide.querySelector('button').onclick=dismiss;
-  guide.addEventListener('cancel',function(e){e.preventDefault();dismiss()});
-  app.appendChild(guide);guide.showModal();homeGuideSeen=true;
+  function render(){
+   var step=steps[index];
+   guide.dataset.step=index+1;title.textContent=step.title;guide.querySelector('p').textContent=step.copy;
+   guide.querySelector('.home-guide-progress').textContent=(index+1)+' / '+steps.length;
+   next.textContent=index===steps.length-1?'마치기':'다음';
+   app.querySelector(step.target).scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+   position();title.focus({preventScroll:true})
+  }
+  function dismiss(restoreFocus){
+   if(disposed)return;disposed=true;observer.disconnect();resize.disconnect();sc.removeEventListener('scroll',position);guide.remove();
+   if(restoreFocus){
+    guide.dispatchEvent(new Event('home-guide-dismiss'));
+    app.querySelector(steps[index].target)?.focus({preventScroll:true});
+   }
+  }
+  guide.querySelector('.home-guide-skip').onclick=function(){dismiss(true)};
+  next.onclick=function(){if(index===steps.length-1)dismiss(true);else{index++;render()}};
+  guide.addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDefault();dismiss(true)}});
+  var observer=new MutationObserver(function(){
+   if(!guide.isConnected||app.querySelector('dialog[open],#dlg,#cx-book-picker'))dismiss(false);
+  });
+  var resize=new ResizeObserver(position);resize.observe(app);resize.observe(reading);
+  app.appendChild(guide);observer.observe(app,{childList:true});sc.addEventListener('scroll',position,{passive:true});
+  render();homeGuideSeen=true;
   try{localStorage.setItem(homeGuideKey,'1')}catch(e){}
  }
  var previousHome=home;home=function(){
   var args=arguments,out=previousHome.apply(this,args);
   if(activeViewHandoff)activeViewHandoff.done.then(showHomeGuide);else showHomeGuide();
   function refresh(){
-   if(app.querySelector('#home-guide[open]')){homeGuideRefresh=refresh;return}
+   var guide=app.querySelector('#home-guide');
+   if(guide){guide.addEventListener('home-guide-dismiss',refresh,{once:true});return}
    if(!app.classList.contains('hm')||app.querySelector('#dlg,dialog[open],#cx-book-picker')||document.querySelector('.cx-reading-transition'))return;
    if(activeViewHandoff){activeViewHandoff.done.then(refresh);return}
    var sc=app.querySelector('.sc'),top=sc?sc.scrollTop:0,focus=app.querySelector('#cx-detail:focus,.cx-continue:focus')?.id;
