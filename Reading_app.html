@@ -3191,9 +3191,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .profile-settings-status{margin:0;font-size:14px;white-space:pre-line;color:var(--sub)}
 .profile-settings-status.is-error{color:var(--state-error,#A02D40)}
 .profile-settings-card .profile-settings-submit{width:100%;margin-top:10px}
-.profile-provider-list{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;padding:0;list-style:none}
-.profile-provider-list li{padding:4px 10px;border-radius:20px;background:var(--soft);color:var(--pri);font-size:14px;font-weight:650}
-.profile-account-email{margin:0 0 8px;color:var(--ink);font-size:16px;overflow-wrap:anywhere}
+.profile-provider-list{display:grid;gap:8px;margin:0 0 12px;padding:0;list-style:none}
+.profile-provider-list li{display:flex;align-items:center;gap:12px;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;color:var(--ink)}
+.profile-provider-icon{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:8px;background:var(--soft);color:var(--pri);overflow:hidden}
+.profile-provider-icon img{display:block;width:100%;height:100%;object-fit:contain}
+.profile-provider-icon .ic{width:20px;height:20px}
+.profile-provider-list li>div{min-width:0}
+.profile-provider-name{display:block;font-size:16px;font-weight:650;line-height:1.4}
+.profile-account-email{display:block;margin-top:2px;font-size:14px;color:var(--sub);overflow-wrap:anywhere}
 .profile-account-help{margin:0 0 10px;color:var(--sub);font-size:14px;white-space:pre-line}
 .profile-account-action{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:48px;padding:8px 0;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);font:600 14px/1.5 Pretendard,sans-serif;text-align:start}
 .profile-account-action .ic{width:16px;height:16px;flex:none}
@@ -5386,9 +5391,19 @@ function meEdit(draft,message){
   var demo=cmIsDemo(),live=AUTH_SESSION.provider==='supabase'&&!!SB_SESSION,providers=profileAccountProviders(user),labels={email:'이메일',kakao:'카카오',google:'구글'};
   var editable=live&&providers.includes('email')&&!!user.email;
   var focusId=account.contains(document.activeElement)?document.activeElement.id:'';
+  var identities=Array.isArray(user?.identities)?user.identities:[];
+  var connected=demo?[{provider:'demo',label:'테스트 계정',address:'ddokdok-test@example.invalid'}]:providers.map(function(provider){
+   var identity=identities.find(function(item){return item.provider===provider});
+   var accountEmail=provider==='email'||providers.length===1||user.app_metadata?.provider===provider?user.email:'';
+   return {provider:provider,label:labels[provider],address:(provider==='email'&&user.email)||identity?.identity_data?.email||accountEmail};
+  });
   account.innerHTML='<h3 id="profile-account-title">연결된 로그인</h3>'
-   +((demo||providers.length)?'<ul class="profile-provider-list">'+(demo?'<li>테스트 계정</li>':providers.map(function(provider){return '<li>'+labels[provider]+'</li>'}).join(''))+'</ul>':'<p class="profile-account-help">연결된 로그인 방법을 확인하지 못했어요.</p>')
-   +(demo||user?.email?'<p class="profile-account-email">'+esc(demo?'ddokdok-test@example.invalid':user.email)+'</p>':'')
+   +(connected.length?'<ul class="profile-provider-list">'+connected.map(function(entry){
+    var badge={kakao:FIGMA_ASSETS.login_img,google:FIGMA_ASSETS.login_img1}[entry.provider];
+    var icon=badge?'<img src="'+badge+'" alt="">':ic(entry.provider==='email'?'mail':'person');
+    return '<li><span class="profile-provider-icon" aria-hidden="true">'+icon+'</span><div><b class="profile-provider-name">'+entry.label+'</b>'
+     +(entry.address?'<span class="profile-account-email">'+esc(entry.address)+'</span>':'')+'</div></li>';
+   }).join('')+'</ul>':'<p class="profile-account-help">연결된 로그인 방법을 확인하지 못했어요.</p>'+(user?.email?'<p class="profile-account-email">'+esc(user.email)+'</p>':''))
    +(editable&&user.new_email?'<p class="profile-account-help">'+esc(user.new_email)+' 이메일의 확인을 기다리고 있어요.</p>':'')
    +(demo?'<p class="profile-account-help">테스트 계정의 이메일과 비밀번호는 고정돼 있어요.</p>':live&&providers.length&&!editable?'<p class="profile-account-help">로그인 이메일과 비밀번호는 연결된 계정에서 바꿀 수 있어요.</p>':'')
    +(editable?profileAccountAction('profile-email-edit','로그인 이메일 바꾸기')+profileAccountAction('profile-password-edit','비밀번호 바꾸기'):'')
