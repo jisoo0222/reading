@@ -8561,7 +8561,7 @@ function privacyNotice(){var close=pop('<h3>개인정보 처리 안내</h3><p><b
   if(!sameAccount)authNotice('다른 계정으로 로그인했어요.\n탈퇴할 계정으로 다시 로그인해 주세요.')
  };
  var previousCheckpoint=sbCheckpoint;sbCheckpoint=function(){if(!ACCOUNT_DELETING)return previousCheckpoint.apply(this,arguments)};
- var homeGuideKey='ddokdok.home-guide-v1',homeGuideSeen=false;
+ var homeGuideKey='ddokdok.home-guide-v1',homeGuideSeen=false,homeGuideRefresh=null;
  function showHomeGuide(){
   if(homeGuideSeen||!app.classList.contains('hm')||app.querySelector('dialog[open],#dlg,#cx-book-picker'))return;
   try{if(localStorage.getItem(homeGuideKey)==='1')return}catch(e){}
@@ -8575,8 +8575,13 @@ function privacyNotice(){var close=pop('<h3>개인정보 처리 안내</h3><p><b
   guide.innerHTML='<h2 id="home-guide-title" tabindex="-1" autofocus>똑독 둘러보기</h2><ul aria-label="똑독에서 할 수 있는 일">'+tips.map(function(tip){
    return '<li><span aria-hidden="true">'+ic(tip[0])+'</span><div><b>'+tip[1]+'</b><p>'+tip[2]+'</p></div></li>';
   }).join('')+'</ul><button class="btn" type="button">홈 둘러보기</button>';
-  guide.querySelector('button').onclick=function(){guide.close()};
-  guide.addEventListener('close',function(){guide.remove();app.querySelector('.cx-continue')?.focus({preventScroll:true})},{once:true});
+  function dismiss(){
+   guide.close();guide.remove();
+   var refresh=homeGuideRefresh;homeGuideRefresh=null;if(refresh)refresh();
+   app.querySelector('.cx-continue')?.focus({preventScroll:true});
+  }
+  guide.querySelector('button').onclick=dismiss;
+  guide.addEventListener('cancel',function(e){e.preventDefault();dismiss()});
   app.appendChild(guide);guide.showModal();homeGuideSeen=true;
   try{localStorage.setItem(homeGuideKey,'1')}catch(e){}
  }
@@ -8584,8 +8589,7 @@ function privacyNotice(){var close=pop('<h3>개인정보 처리 안내</h3><p><b
   var args=arguments,out=previousHome.apply(this,args);
   if(activeViewHandoff)activeViewHandoff.done.then(showHomeGuide);else showHomeGuide();
   function refresh(){
-   var guide=app.querySelector('#home-guide[open]');
-   if(guide){guide.addEventListener('close',refresh,{once:true});return}
+   if(app.querySelector('#home-guide[open]')){homeGuideRefresh=refresh;return}
    if(!app.classList.contains('hm')||app.querySelector('#dlg,dialog[open],#cx-book-picker')||document.querySelector('.cx-reading-transition'))return;
    if(activeViewHandoff){activeViewHandoff.done.then(refresh);return}
    var sc=app.querySelector('.sc'),top=sc?sc.scrollTop:0,focus=app.querySelector('#cx-detail:focus,.cx-continue:focus')?.id;
