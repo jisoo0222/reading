@@ -4217,12 +4217,10 @@ dialog.app-loading-screen::backdrop{background:var(--bg)}
 /* 원형 유형 카드가 한 줄로 지나가다가 결과 카드에서 멈춰요. */
 #app .center.type-loading{display:flex;flex-direction:column;align-items:center;justify-content:center;align-self:center;width:100%;max-width:360px;margin:auto 0;padding:32px 0;min-height:320px;background:transparent;border-radius:0;text-align:center}
 #app .type-loading h1{font-size:22px;line-height:1.5;color:var(--ink);word-break:keep-all}
-.ddti-reel{width:100%;min-width:0;overflow:hidden;margin-bottom:20px;padding:8px 0;container-type:inline-size;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
-.ddti-reel-track{position:relative;display:flex;align-items:center;width:max-content;gap:12px}
-.ddti-reel .entry-ddti-card{flex:none;grid-template-columns:minmax(0,1fr);align-content:center;gap:2px;width:clamp(132px,56cqw,164px);padding:6px;border-radius:50%;aspect-ratio:1;box-shadow:0 3px 8px #174D3725}
-.ddti-reel .entry-ddti-card>b{font-size:14px;line-height:1.2}
-.ddti-reel .entry-ddti-card>svg{width:clamp(84px,41cqw,126px);height:auto;aspect-ratio:160/150}
-.ddti-reel[data-phase="settled"] [data-ddti-result]{outline:2px solid var(--ddti-accent);outline-offset:3px}
+.ddti-reel{display:grid;align-items:center;width:100%;min-width:0;min-height:156px;overflow:hidden;margin-bottom:20px;padding:8px 0;container-type:inline-size;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.ddti-reel-track{position:relative;display:flex;align-items:center;width:max-content;gap:16px}
+.ddti-reel-card{flex:none;width:clamp(96px,42cqw,128px);aspect-ratio:1}
+.ddti-reel-card>svg{display:block;width:100%;height:100%}
 .type-loading-dots{display:flex;gap:8px;margin-top:24px;min-height:8px;align-items:center}
 .type-loading-dots i{width:6px;height:6px;border-radius:50%;background:var(--pri);animation:type-dot-breathe 1.2s ease-in-out infinite}
 .type-loading-dots i:nth-child(2){animation-delay:.15s}
@@ -4459,7 +4457,7 @@ function personalityLoadingMarkup(){
  var key=calcType().key,types=Object.keys(T),at=types.indexOf(key);
  var order=types.slice(at+1).concat(types.slice(0,at+1)),cards=[key].concat(order,order.slice(0,2));
  return '<div class="center type-loading" role="status" aria-live="polite"><div class="ddti-reel" aria-hidden="true"><div class="ddti-reel-track">'+cards.map(function(type,i){
-  return entryDdtiCard(type,i===order.length);
+  return ddtiReelCard(type,i===order.length);
  }).join('')+'</div></div><h1>DDTI를 알아보고 있어요.</h1></div>';
 }
 function load(){
@@ -4641,14 +4639,23 @@ function typeCardPart(p){
  if(p.kind==='rect')return '<rect'+transform+bounds+' rx="'+p.radius+'" fill="'+p.fill+'" fill-opacity="'+p.fillOpacity+'" stroke="'+p.stroke+'" stroke-width="'+p.strokeWidth+'"/>';
  return '<image'+transform+bounds+' data-type-asset="'+p.name+'" data-figma-node="'+p.node+'" href="'+TYPE_CARD_ASSETS[p.asset]+'"/>';
 }
+function ddtiGraphicParts(card){
+ return card.slots.slice(1).filter(function(part){return !/^(imgTitleBlock|imgTraits|imgRecommendations|imgGroup[12]?)$/.test(part.name)});
+}
+function ddtiReelCard(key,result){
+ var parts=ddtiGraphicParts(TYPE_CARD_LAYOUT[key]),emblem=parts.find(function(part){return part.name==='imgBookEmblem'});
+ var x=emblem.x+emblem.w/2,y=emblem.y+emblem.h/2,m=emblem.matrix;
+ var viewBox=[m[0]*x+m[2]*y+m[4]-80,m[1]*x+m[3]*y+m[5]-80,160,160].join(' ');
+ return '<div class="ddti-reel-card" data-type="'+key+'"'+(result?' data-ddti-result':'')+'><svg viewBox="'+viewBox+'" aria-hidden="true">'+parts.map(typeCardPart).join('')+'</svg></div>';
+}
 function typeSVG(key,t,names,withRecommendations){
  var card=TYPE_CARD_LAYOUT[key],accent=DDTI_PROFILE_COLORS[key][1],description=t[1].split('\n'),label=key+' '+t[0]+'. '+description.join(' ')+'. '+names.join(', ')+'.';
  var inset=20,gap=8,badgeY=357,badgeH=32,baseHeight=badgeY+badgeH+20,badgeW=(card.w-2*inset-gap*(names.length-1))/names.length;
  var rec=withRecommendations?ddtiRecommendationArt(key,card.w-2*inset):null,h=baseHeight+(rec?rec.height+inset:0);
  if(rec)label+=' '+rec.label;
  var center=card.w/2,font='Pretendard, Apple SD Gothic Neo, Malgun Gothic, sans-serif';
- var parts=card.slots.slice(1),originalTitle=parts.find(function(p){return p.name==='imgTitleBlock'});
- var art=parts.filter(function(p){return !/^(imgTitleBlock|imgTraits|imgRecommendations|imgGroup[12]?)$/.test(p.name)}).map(typeCardPart).join('');
+ var originalTitle=card.slots.find(function(part){return part.name==='imgTitleBlock'});
+ var art=ddtiGraphicParts(card).map(typeCardPart).join('');
  var nameSize=Math.min(28,(card.w-2*inset)/ddtiNameUnits(t[0]));
  var heading=(originalTitle?'<svg width="'+card.w+'" height="50" overflow="hidden">'+typeCardPart(originalTitle)+'</svg>':'')
   +'<g text-anchor="middle" dominant-baseline="central" font-family="'+font+'">'
@@ -8234,10 +8241,10 @@ function genreIconSource(i){
 }
 </script>
 <script>
-function entryDdtiCard(key,result){
+function entryDdtiCard(key){
  var colors=DDTI_PROFILE_COLORS[key],parts=TYPE_CARD_LAYOUT[key].slots;
  var art=parts.filter(function(part){var y=part.matrix[5]+part.y;return y>=130&&y<280}).map(typeCardPart).join('');
- return '<div class="entry-ddti-card" data-type="'+key+'"'+(result?' data-ddti-result':'')+' style="--ddti-tint:'+colors[0]+';--ddti-accent:'+colors[1]+'"><b>'+key+'</b><svg viewBox="108 134 160 150" aria-hidden="true">'+art+'</svg></div>';
+ return '<div class="entry-ddti-card" data-type="'+key+'" style="--ddti-tint:'+colors[0]+';--ddti-accent:'+colors[1]+'"><b>'+key+'</b><svg viewBox="108 134 160 150" aria-hidden="true">'+art+'</svg></div>';
 }
 function entryDdtiScene(rows=2){
  var keys=Object.keys(T),half=Math.ceil(keys.length/2),types=rows===1?[keys]:[keys.slice(0,half),keys.slice(half)];
