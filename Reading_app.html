@@ -3945,6 +3945,8 @@ body{font-size:var(--font-body)}
 #app.pf #rbl .rbk{display:grid;grid-template-columns:auto minmax(0,1fr) auto}
 #app.pf :is(#rbl,#rbl .rbk,#rbl .rbk>i,#rbl .rbk>i>svg){border-radius:0!important}
 #app.pf #rbl .rbk>i .cva rect:first-of-type{rx:0;ry:0}
+#app.pf #rbl .rbk>i,#app.read-records .rbl .rbk>i{width:clamp(58px,16cqw,66px)!important;height:auto!important;aspect-ratio:5/7}
+#app.read-records .rbl .rbk{display:grid;grid-template-columns:auto minmax(0,1fr) auto}
 #app.pf #rbl .rbs{display:inline-flex;align-items:center;justify-content:center;height:auto!important;min-height:27px;max-width:100%;white-space:normal;text-align:center;line-height:1.5}
 #app.app nav.concept-nav .nvl{white-space:normal!important;overflow-wrap:anywhere;min-width:0;line-height:1.2}
 #app.hm .cx-sectionhead{flex-wrap:wrap;gap:8px}
@@ -5217,7 +5219,7 @@ function readPg(srt,flt){flt=flt||0;
  if(srt){var G={},O=[];L.slice().sort(function(x,y){return x.t.localeCompare(y.t,"ko")}).forEach(function(b){var k=ini(b.t);if(!G[k]){G[k]=[];O.push(k)}G[k].push(b)});
   h=O.map(function(k){return'<h4 class="rgh">'+k+'</h4><div class="rbl">'+G[k].map(row).join("")+'</div>'}).join("")}
  else h='<div class="rbl">'+L.map(row).join("")+'</div>';
- app.className="app";
+ app.className="app read-records";
  app.innerHTML='<div class="sh2"><button class="ib" id="rp0" aria-label="뒤로">'+ic("back")+'</button><h2>읽은 책 '+A.length+'권</h2><span class="sp3"></span></div>'
  +'<div class="ctb" role="tablist">'+[["전체",A.length],["읽는 중",A.filter(function(b){return!b.done}).length],["완독",A.filter(function(b){return b.done}).length]].map(function(f,i){return'<button role="tab" aria-selected="'+(i===flt)+'" data-f="'+i+'">'+f[0]+' '+f[1]+'</button>'}).join("")+'</div>'
  +'<div class="rso" role="group" aria-label="정렬">'+[["1","가나다 순"],["0","최근 읽은 순"]].map(function(o){return'<button aria-pressed="'+(+o[0]===+!!srt)+'" data-s="'+o[0]+'">'+o[1]+'</button>'}).join("")+'</div>'
