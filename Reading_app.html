@@ -4467,19 +4467,26 @@ function load(){
 }
 function scheduleTypeResult(render){
  if(!viewMotionEnabled()){render();return}
- var reel=app.querySelector('.ddti-reel'),track=reel.firstElementChild,winner=track.querySelector('[data-ddti-result]'),duration=2400,finished=false;
+ var reel=app.querySelector('.ddti-reel'),track=reel.firstElementChild,winner=track.querySelector('[data-ddti-result]'),duration=2400,hold=650,finished=false;
  function align(card){return 'translateX('+(reel.clientWidth/2-card.offsetLeft-card.offsetWidth/2)+'px)'}
  function frames(){return [{transform:align(track.children[1])},{transform:align(winner)}]}
  var spin=track.animate(frames(),{duration:duration,easing:'cubic-bezier(.16,.55,.28,1)',fill:'both'});
- var resize=new ResizeObserver(function(){if(reel.isConnected)spin.effect.setKeyframes(frames())});
+ var resize=new ResizeObserver(function(){
+  if(!reel.isConnected)return;
+  if(finished)track.style.transform=align(winner);
+  else spin.effect.setKeyframes(frames());
+ });
  resize.observe(reel);
  var timer=setTimeout(finish,duration+90);
  spin.finished.then(finish,function(){});
  function finish(){
-  if(finished)return;finished=true;clearTimeout(timer);resize.disconnect();
-  if(!reel.isConnected){spin.cancel();return}
+  if(finished)return;finished=true;clearTimeout(timer);
+  if(!reel.isConnected){resize.disconnect();spin.cancel();return}
   track.style.transform=align(winner);spin.cancel();reel.dataset.phase='settled';
-  setTimeout(function(){if(reel.isConnected)revealDdtiResult(render,reel,winner)},90);
+  setTimeout(function(){
+   resize.disconnect();
+   if(reel.isConnected)revealDdtiResult(render,reel,winner);
+  },hold);
  }
 }
 function revealDdtiResult(render,reel,winner){
@@ -4494,15 +4501,18 @@ function revealDdtiResult(render,reel,winner){
  if(!matrix||!from.width||!from.height)return;
  var start=new DOMPoint(crop.x,crop.y).matrixTransform(matrix),end=new DOMPoint(crop.x+crop.width,crop.y+crop.height).matrixTransform(matrix);
  var to={left:start.x,top:start.y,width:end.x-start.x,height:end.y-start.y};
- viewHandoff(result,'ddti-result',function(layer,bounds,rect,play){
+ var started=viewHandoff(result,'ddti-result',function(layer,bounds,rect,play){
   var veil=document.createElement('div');veil.className='view-handoff-veil';veil.style.background=surface;layer.appendChild(veil);
   var oldReel=handoffPiece(layer,bounds,reelBounds,snapshot),image=handoffPiece(layer,bounds,to,drawing);
-  var duration=980,timing={duration:duration,easing:'cubic-bezier(.28,.1,.28,1)',fill:'both'};
-  play(veil,[{opacity:1},{opacity:1,offset:.18},{opacity:0}],timing);
-  play(oldReel,[{opacity:1},{opacity:0,offset:.48},{opacity:0}],timing);
-  play(result,[{opacity:0},{opacity:0,offset:.55},{opacity:1}],timing);
-  play(image,[{transform:handoffPose(from,to,0),opacity:1,easing:'cubic-bezier(.28,.1,.28,1)'},{transform:'none',opacity:1,offset:.9},{transform:'none',opacity:0}],{duration:duration,fill:'both'});
+  var travel=980,easing='cubic-bezier(.28,.1,.28,1)';
+  play(oldReel,[{opacity:1},{opacity:0}],{duration:460,easing:easing,fill:'both'});
+  play(image,[{transform:handoffPose(from,to,0)},{transform:'none'}],{duration:travel,easing:easing,fill:'both'});
+  play(veil,[{opacity:1},{opacity:0}],{duration:260,delay:travel,easing:'ease-out',fill:'both'});
  });
+ if(started){
+  app.inert=true;
+  activeViewHandoff.done.then(function(){app.inert=false});
+ }
 }
 function calcType(){
  var V=[-2,-1,1,2],sum=[0,0,0,0],last=[0,0,0,0],key="",names=[],rows="";
