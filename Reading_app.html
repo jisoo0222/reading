@@ -3276,7 +3276,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.onb .entry-shop-marker::after{content:'';position:absolute;left:19%;top:48%;width:62%;height:23%;border-radius:3px;background:#FFFDF6}
 @media(prefers-reduced-motion:no-preference){
  #app.onb .obs:not(.is-dragging) .obp.is-arrived .entry-ddti-track,#app.signup-intro .entry-ddti-track{animation:onboarding-ddti-flow 24s linear infinite}
- #app.onb .obs:not(.is-dragging) .obp.is-arrived .entry-ddti-track+.entry-ddti-track,#app.signup-intro .entry-ddti-track+.entry-ddti-track{animation-direction:reverse}
+ #app.onb .obs:not(.is-dragging) .obp.is-arrived .entry-ddti-track+.entry-ddti-track{animation-direction:reverse}
+ #app.signup-intro .entry-ddti-track{animation-duration:40s}
  #app.onb .obs:not(.is-dragging) .obp.is-arrived .entry-comment-tool{animation:onboarding-comment-tool 3.4s ease-out infinite}
  #app.onb .obs:not(.is-dragging) .obp.is-arrived .entry-comment-saved{animation:onboarding-comment-bubble 3.4s ease-out infinite}
  #app.onb :is(.entry-shop-mark,.entry-shop-sticker){opacity:0}
@@ -3394,7 +3395,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 /* 가입 화면에도 온보딩의 유형 카드 움직임을 써요. */
 #app.signup-intro .tin{margin:0;padding:24px 20px;background:var(--icon-bg);border-radius:15px;flex:1 0 auto;min-height:320px;justify-content:center}
-#app.signup-intro .tin>.ddti-art{display:grid;place-items:center;width:100%;height:clamp(176px,26cqh,224px);min-width:0;flex:none;margin:0 0 20px;container-type:size}
+#app.signup-intro .tin>.ddti-art{width:100%;min-width:0;flex:none;margin:0 0 20px;padding:8px 0;container-type:inline-size}
+#app.signup-intro .ddti-art .entry-ddti-card{width:clamp(104px,42cqi,132px);padding:8px 6px}
+#app.signup-intro .ddti-art .entry-ddti-card>svg{width:clamp(74px,34cqi,104px);height:auto;aspect-ratio:160/150}
 #app.signup-intro .tin h1{font-size:24px;font-weight:750;line-height:1.4;letter-spacing:-.035em;color:#17241C}
 #app.signup-intro .tin .hint{margin-top:12px;color:#34483B;font-size:14px;line-height:1.65}
 #app.signup-intro .tin>.btn{flex:none;width:100%;max-width:240px;min-height:56px;margin-top:20px}
@@ -4212,7 +4215,7 @@ dialog.app-loading-screen::backdrop{background:var(--bg)}
 /* DDTI 결과를 기다리는 동안 유형 카드 한 줄이 왼쪽으로 움직여요. */
 #app .center.type-loading{display:flex;flex-direction:column;align-items:center;justify-content:center;align-self:center;width:100%;max-width:360px;margin:auto 0;padding:32px 0;min-height:320px;background:transparent;border-radius:0;text-align:center}
 #app .type-loading h1{font-size:22px;line-height:1.5;color:var(--ink);word-break:keep-all}
-.ddti-reel{width:100%;min-width:0;overflow:hidden;margin-top:24px;padding:6px 0;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.ddti-reel{width:100%;min-width:0;overflow:hidden;margin-bottom:20px;padding:6px 0;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
 .ddti-reel-track{position:relative;display:flex;width:max-content;gap:10px}
 .ddti-reel .entry-ddti-card{flex:none;width:126px;padding:8px 6px}
 .ddti-reel .entry-ddti-card>svg{width:92px;height:86px}
@@ -4452,10 +4455,9 @@ function ask(){
 function personalityLoadingMarkup(){
  var key=calcType().key,types=Object.keys(T),at=types.indexOf(key);
  var turn=types.slice(at+1).concat(types.slice(0,at+1)),cards=[key].concat(turn,turn.slice(0,2));
- return '<div class="center type-loading" role="status" aria-live="polite"><h1>DDTI를 분석하고 있어요.</h1>'
-  +'<div class="ddti-reel" aria-hidden="true"><div class="ddti-reel-track">'+cards.map(function(type,i){
+ return '<div class="center type-loading" role="status" aria-live="polite"><div class="ddti-reel" aria-hidden="true"><div class="ddti-reel-track">'+cards.map(function(type,i){
    return entryDdtiCard(type,i===turn.length);
-  }).join('')+'</div></div></div>';
+  }).join('')+'</div></div><h1>DDTI를 알아보고 있어요.</h1></div>';
 }
 function load(){
  app.className="app signup signup-loading";app.innerHTML=signupHeader()+ost(3)+bar(Q.length)+personalityLoadingMarkup();
@@ -4478,10 +4480,29 @@ function scheduleTypeResult(render){
   track.style.transform=center(winner);animation.cancel();reel.classList.add('is-settled');
   setTimeout(function(){
    if(!reel.isConnected)return;
-   render();
-   if(viewMotionEnabled())app.querySelector('.tcard')?.animate([{opacity:.4,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'});
+   revealDdtiResult(render,reel,winner);
   },180);
  }
+}
+function revealDdtiResult(render,reel,winner){
+ if(!viewMotionEnabled()){render();return}
+ var art=winner.querySelector('svg'),from=art.getBoundingClientRect(),crop=art.viewBox.baseVal,reelBounds=reel.getBoundingClientRect();
+ var drawing=art.cloneNode(true),strip=reel.cloneNode(true),surface=getComputedStyle(app).backgroundColor;
+ strip.style.margin='0';strip.querySelector('[data-ddti-result] svg').style.visibility='hidden';
+ render();
+ var result=app.querySelector('.tcard>svg'),matrix=result?.querySelector('.ddti-result-art')?.getScreenCTM();
+ if(!matrix||!from.width||!from.height)return;
+ var start=new DOMPoint(crop.x,crop.y).matrixTransform(matrix),end=new DOMPoint(crop.x+crop.width,crop.y+crop.height).matrixTransform(matrix);
+ var to={left:start.x,top:start.y,width:end.x-start.x,height:end.y-start.y};
+ viewHandoff(result,'ddti-result',function(layer,bounds,rect,play){
+  var veil=document.createElement('div');veil.className='view-handoff-veil';veil.style.background=surface;layer.appendChild(veil);
+  var oldReel=handoffPiece(layer,bounds,reelBounds,strip),image=handoffPiece(layer,bounds,to,drawing);
+  var duration=560,timing={duration:duration,easing:'cubic-bezier(.22,.68,.25,1)',fill:'both'};
+  play(veil,[{opacity:1},{opacity:1,offset:.18},{opacity:0}],timing);
+  play(oldReel,[{opacity:1},{opacity:0,offset:.48},{opacity:0}],timing);
+  play(result,[{opacity:0},{opacity:0,offset:.55},{opacity:1}],timing);
+  play(image,[{transform:handoffPose(from,to,0),opacity:1},{transform:'none',opacity:1,offset:.8},{transform:'none',opacity:0}],timing);
+ });
 }
 function calcType(){
  var V=[-2,-1,1,2],sum=[0,0,0,0],last=[0,0,0,0],key="",names=[],rows="";
@@ -4604,7 +4625,7 @@ function goal(){
 }
 function tiIntro(){
  app.className="app signup signup-intro";
- var art='<div class="ddti-art" aria-hidden="true">'+entryDdtiScene()+'</div>';
+ var art='<div class="ddti-art" aria-hidden="true">'+entryDdtiScene(1)+'</div>';
  app.innerHTML=signupHeader()+ost(3)+'<div class="tin">'+art
  +'<h1>나의 DDTI 알아보기</h1><p class="hint tis"><span>네 가지 질문에 답하면</span><span>취향에 맞는 책을 추천해요.</span></p><button class="btn" id="tig" type="button">시작하기</button></div>'
  +'<div class="foot"><button class="btn ghost" id="tib" type="button">이전</button><button class="tsk" id="tsk" type="button">검사 건너뛰기</button></div>';
@@ -4641,7 +4662,7 @@ function typeSVG(key,t,names,withRecommendations){
  }).join('');
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+card.w+' '+h+'" width="'+(card.w*2)+'" height="'+(h*2)+'" role="img" aria-label="'+esc(label)+'"><title>'+esc(key+' '+t[0])+'</title><desc>'+esc(label)+'</desc>'
   +(rec?'<rect x="1" y="1" width="'+(card.w-2)+'" height="'+(h-2)+'" rx="15" fill="#FFFFFF" stroke="'+accent+'" stroke-opacity=".25" stroke-width="2"/>':'')
-  +heading+'<g transform="translate('+center+' 211) scale(1.08) translate('+(-center)+' -211)">'+art+'</g>'
+  +heading+'<g class="ddti-result-art" transform="translate('+center+' 211) scale(1.08) translate('+(-center)+' -211)">'+art+'</g>'
   +copy+'<g class="ddti-trait-badges" font-family="'+font+'" font-size="14" font-weight="650">'+badges+'</g>'
   +(rec?'<g transform="translate('+inset+' '+baseHeight+')">'+rec.markup+'</g>':'')+'</svg>';
 }
@@ -8217,9 +8238,9 @@ function entryDdtiCard(key,result){
  var art=parts.filter(function(part){var y=part.matrix[5]+part.y;return y>=130&&y<280}).map(typeCardPart).join('');
  return '<div class="entry-ddti-card" data-type="'+key+'"'+(result?' data-ddti-result':'')+' style="--ddti-tint:'+colors[0]+';--ddti-accent:'+colors[1]+'"><b>'+key+'</b><svg viewBox="108 134 160 150" aria-hidden="true">'+art+'</svg></div>';
 }
-function entryDdtiScene(){
- var keys=Object.keys(T),half=Math.ceil(keys.length/2);
- return '<div class="entry-ddti">'+[keys.slice(0,half),keys.slice(half)].map(function(row){
+function entryDdtiScene(rows=2){
+ var keys=Object.keys(T),half=Math.ceil(keys.length/2),types=rows===1?[keys]:[keys.slice(0,half),keys.slice(half)];
+ return '<div class="entry-ddti">'+types.map(function(row){
   var cards=row.map(function(key){return entryDdtiCard(key)}).join('');
   var set='<div class="entry-ddti-set">'+cards+'</div>';
   return '<div class="entry-ddti-track">'+set+set+'</div>';
