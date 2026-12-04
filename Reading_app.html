@@ -3394,13 +3394,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.signup-goal .goal-error:empty{margin:0}
 
 /* 가입 화면에도 온보딩의 유형 카드 움직임을 써요. */
-#app.signup-intro .tin{margin:0;padding:24px 20px;background:var(--icon-bg);border-radius:15px;flex:1 0 auto;min-height:320px;justify-content:center}
-#app.signup-intro .tin>.ddti-art{width:100%;min-width:0;flex:none;margin:0 0 20px;padding:8px 0;container-type:inline-size}
-#app.signup-intro .ddti-art .entry-ddti-card{width:clamp(104px,42cqi,132px);padding:8px 6px}
-#app.signup-intro .ddti-art .entry-ddti-card>svg{width:clamp(74px,34cqi,104px);height:auto;aspect-ratio:160/150}
-#app.signup-intro .tin h1{font-size:24px;font-weight:750;line-height:1.4;letter-spacing:-.035em;color:#17241C}
-#app.signup-intro .tin .hint{margin-top:12px;color:#34483B;font-size:14px;line-height:1.65}
-#app.signup-intro .tin>.btn{flex:none;width:100%;max-width:240px;min-height:56px;margin-top:20px}
+#app.signup-intro .tin{display:grid;grid-template-columns:minmax(0,1fr);align-content:center;gap:22px;margin:0;padding:26px 20px 20px;background:radial-gradient(ellipse at 12% 0%,#286A4F,#174D37 57%,#113D2B);border-radius:18px;flex:1 0 auto;min-height:320px;color:#FFFFFF;text-align:start}
+#app.signup-intro .tin>.ddti-art{width:calc(100% + 40px);min-width:0;margin:0 -20px;padding:12px 0;border-block:1px solid #FFFFFF22;background:#0B332626;container-type:inline-size}
+#app.signup-intro .ddti-art .entry-ddti-card{width:clamp(108px,43cqi,136px);padding:8px 6px;box-shadow:0 3px 10px #0E302538;text-align:center}
+#app.signup-intro .ddti-art .entry-ddti-card>svg{width:clamp(74px,32cqi,104px);height:auto;aspect-ratio:160/150;margin:0}
+#app.signup-intro .tin h1{font-size:clamp(22px,7cqi,27px);font-weight:800;line-height:1.35;letter-spacing:-.035em;color:#FFFFFF}
+#app.signup-intro .tin .hint{margin:8px 0 0;color:#E6F4EA;font-size:14px;line-height:1.65}
+#app.signup-intro .tin>.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;background:#F6FBF5;color:#174D37;border-color:transparent}
+#app.signup-intro .tin>.btn .ic{width:18px;height:18px;margin:0}
+#app.signup-intro .tin>.btn:focus-visible{outline:3px solid #B5E2C5;outline-offset:3px}
 #app.signup-intro .foot{align-items:center;justify-content:space-between;padding-top:16px}
 #app.signup-intro .tsk{min-height:48px;padding:6px 10px;border:0;background:none;color:var(--tx3);font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 
@@ -4665,8 +4667,8 @@ function goal(){
 function tiIntro(){
  app.className="app signup signup-intro";
  var art='<div class="ddti-art" aria-hidden="true">'+entryDdtiScene(1)+'</div>';
- app.innerHTML=signupHeader()+ost(3)+'<div class="tin">'+art
- +'<h1>나의 DDTI 알아보기</h1><p class="hint tis"><span>네 가지 질문에 답하면</span><span>취향에 맞는 책을 추천해요.</span></p><button class="btn" id="tig" type="button">시작하기</button></div>'
+ app.innerHTML=signupHeader()+ost(3)+'<div class="tin"><div><h1>나의 DDTI 알아보기</h1><p class="hint tis">네 가지 질문에 답하면<br>취향에 맞는 책을 추천해요.</p></div>'+art
+ +'<button class="btn" id="tig" type="button">시작하기'+ic('next')+'</button></div>'
  +'<div class="foot"><button class="btn ghost" id="tib" type="button">이전</button><button class="tsk" id="tsk" type="button">검사 건너뛰기</button></div>';
  document.getElementById("tib").onclick=goal;document.getElementById("tig").onclick=function(){SKT=0;step=0;ask()};
  document.getElementById("tsk").onclick=function(){var x=pop('<h3>정말 건너뛸까요?</h3><p style="word-break:keep-all">지금 건너뛰어도 괜찮아요.<br>홈에서 언제든 검사할 수 있어요.</p><div class="dbt"><button class="btn ghost" id="skn">취소</button><button class="btn" id="sky">건너뛰기</button></div>');document.getElementById("skn").onclick=x;document.getElementById("sky").onclick=function(){x();SKT=1;completeSignupHome()}}}
