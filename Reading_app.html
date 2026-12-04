@@ -4097,6 +4097,8 @@ body{font-size:var(--font-body)}
 #app .item-colors button{display:grid;place-items:center;flex:none;width:48px;min-height:48px;padding:0;border:0;background:transparent;border-radius:50%}
 .item-colors button>span{width:28px;height:28px;border-radius:50%;border:1px solid #91A599;background:var(--item-swatch)}
 .item-colors button[aria-pressed="true"]>span{outline:2px solid var(--pri);outline-offset:2px}
+#app.rd #dlg .reader-item-colors{margin:10px 0 12px}
+#app.rd #dlg .reader-item-colors>b{display:block;font-size:14px}
 /* 짧은 상태 전환과 실제 요청 중인 로딩만 움직여요. */
 #app.app:not(.rd):not(.spl):not(.onb):not(.ddti-reveal)>.sc[data-view-enter=true]{animation:screen-soft-in .18s ease-out both}
 #app.app #dlg,dialog[open]{animation:panel-soft-in .18s cubic-bezier(.2,.7,.25,1) both}
@@ -6391,9 +6393,9 @@ function tabNav(cur){return'<nav class="tab" aria-label="주요 메뉴">'+[["boo
 function tabStamp(){library()}
 function tabBind(){var tb=app.querySelectorAll(".tab button");tb[0].onclick=tabStamp;tb[1].onclick=shop;tb[2].onclick=home;tb[3].onclick=community;tb[4].onclick=profile}
 function unapply(c){AP[c]=null;if(c==="HL")UL={c:"",w:2,bg:0};if(c==="BM")BMV={c:"",p:""};if(c==="PN")MMC=""}
-function applyItem(c,i){var id=c+i,t=ITM[c][i],k=(id in CS)?CS[id]:i%5;AP[c]=id;
+function applyItem(c,i){var id=c+i,t=ITM[c][i],k=itemColorIndex(c,i);AP[c]=id;
  if(c==="HL")UL={c:COL[k],w:Math.max(2,Math.round(t[1]/3)),bg:1,h:Math.min(1.25,.4+t[1]/18).toFixed(2)+"em",o:i===2?.55:1};
- if(c==="PN")MMC=COL[k];
+ if(c==="PN")MMC=SCOL[k];
  if(c==="TH")THI=i}
 function vault(t,back){
  app.className="app";t=2;
@@ -6410,7 +6412,7 @@ function vault(t,back){
    PO.forEach(function(p){if(p.mine)mine.push(esc(p.x)+'<small class="dt"> '+p.tm+'</small>');p.c.forEach(function(c){if(c[3])cm.push(esc(c[1])+'<small class="dt"> ← '+esc(p.x.slice(0,16))+'…</small>')});if(LKD[p.id])lk3.push(esc(p.x))});
    h=sec("내가 쓴 글",rows(mine))+sec("내가 쓴 댓글",rows(cm))+sec("내가 남긴 코멘트",CMTS.map(function(c){return'<div class="cr"><small class="dt">'+c.d+' · '+esc(c.b)+'</small><br>'+esc(c.t)+'</div>'}).join(""))+sec("좋아요 누른 글",rows(lk3))}
   if(t===2){var ids=Object.keys(OWN).filter(function(id){return OWN[id]&&/^(PN|HL)/.test(id)});
-   h=(ids.length?'<p class="sm" style="color:var(--sub);font-size:14px;word-break:keep-all">문구점에서 산 아이템이에요.<br>적용하면 독서 화면과 앱 전체에 반영돼요.</p>':archiveEmpty('items','아직 산 아이템이 없어요.','문구점에서 산 스티커와 형광펜이 여기에 모여요.'))+ids.map(function(id){var c=id.slice(0,2),i=+id.slice(2),it=ITM[c][i],on=c==="TH"?THI===i:AP[c]===id;return'<div class="vi"><div class="pvw vp">'+pv(c,i,COL[(id in CS)?CS[id]:i%5])+'</div><div class="vn"><b>'+it[0]+'</b><small>'+CN[c]+'</small></div><button class="fadd" data-a="'+id+'" aria-pressed="'+on+'">'+(on?"적용 중":"적용")+'</button></div>'}).join("")}
+   h=(ids.length?'<p class="sm" style="color:var(--sub);font-size:14px;word-break:keep-all">문구점에서 산 아이템이에요.<br>적용하면 독서 화면과 앱 전체에 반영돼요.</p>':archiveEmpty('items','아직 산 아이템이 없어요.','문구점에서 산 스티커와 형광펜이 여기에 모여요.'))+ids.map(function(id){var c=id.slice(0,2),i=+id.slice(2),it=ITM[c][i],on=c==="TH"?THI===i:AP[c]===id;return'<div class="vi"><div class="pvw vp">'+pv(c,i,itemPalette(c)[itemColorIndex(c,i)])+'</div><div class="vn"><b>'+it[0]+'</b><small>'+CN[c]+'</small></div><button class="fadd" data-a="'+id+'" aria-pressed="'+on+'">'+(on?"적용 중":"적용")+'</button></div>'}).join("")}
   document.getElementById("vc").innerHTML=h}
  body();
  document.getElementById("vt").onclick=function(e){var b=e.target.closest("button");if(b){t=+b.dataset.t;body()}};
@@ -6787,34 +6789,45 @@ function reader(k){
    var v=[n,t||"설명이 없어요."];ed?CH[k]=v:CH.push(v);rt();x();dic()};
   d.onkeydown=function(e){if(e.key==="Escape")x()};
   document.getElementById("cn").focus()}
- function mcol(i){if(typeof i==="string")return"transparent";if(i<=-2){var bq=bstOf(i);return bq?bq[2]:MDF}return i<0?MDF:SCOL[("PN"+i) in CS?CS["PN"+i]:0]}
+ function mcol(i,color){if(typeof i==="string")return"transparent";if(i<=-2){var bq=bstOf(i);return bq?bq[2]:MDF}return i<0?MDF:SCOL[itemColorIndex('PN',i,color)]}
  function mshp(i){if(typeof i==="string"){var u=MY[+i.slice(1)];return u?"background-image:url("+u.u+");background-size:contain;background-repeat:no-repeat;background-position:center":""}return i===-1?"border-radius:4px;border:1.5px solid #E6DCD2":""}
  var BST=[[-2,"둥근 메모","#E3B7B0"],[-3,"별 스티커","#E9D58B"],[-4,"구름 스티커","#BFD0D8"],[-5,"라벨 스티커","#B9C7A5"]];
 function bstOf(i){for(var q=0;q<BST.length;q++)if(BST[q][0]===i)return BST[q];return null}
 function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof i==="number"&&i<=-2?' class="psk pb'+(-i)+'"':"")}
- function mbg(m){return'<i'+mcls(m.i)+' style="background:'+mcol(m.i)+';'+mshp(m.i)+';opacity:'+m.o/100+'"></i>'}
+ function mbg(m){return'<i'+mcls(m.i)+' style="background:'+mcol(m.i,m.color)+';'+mshp(m.i)+';opacity:'+m.o/100+'"></i>'}
  function mmH(m,id){var e=id===eid;return'<div class="mm'+(e?" ed":"")+'" data-mm="'+id+'" style="left:'+m.x+'%;top:'+m.y+'%;width:'+m.w+'%;height:'+m.h+'%;--mr:'+(m.r||0)+'deg" role="note" aria-label="내 스티커">'+mbg(m)+'<p>'+esc(m.t)+'</p>'+(e?'<span class="mtb"><button class="mdl2" aria-label="스티커 삭제">'+ic("trash")+'</button><button class="med2" aria-label="스티커 글씨 수정">'+ic("pen")+'</button></span><button class="mdn" aria-label="완료">'+ic("check")+'</button><b class="rz" aria-label="크기·방향 조절"></b>':'')+'</div>'}
  function memo(id){var ed=!!id,pi,j,m;
   if(ed){pi=+id.split("-")[0];j=+id.split("-")[1];m=MMO[pi][j]}
   else{var a=AP.PN&&OWN[AP.PN]?+AP.PN.slice(2):-1;m={t:"",i:a,o:100,x:27,y:30,w:46,h:24}}
-  var v={t:m.t,i:m.i,o:m.o},pk=[-1].concat(BST.map(function(q){return q[0]})).concat(ITM.PN.map(function(_,k){return k}).filter(function(k){return OWN["PN"+k]})).concat(MY.map(function(_,k){return"u"+k}));
+  var v={t:m.t,i:m.i,o:m.o,color:itemColorIndex('PN',m.i,m.color)},pk=[-1].concat(BST.map(function(q){return q[0]})).concat(ITM.PN.map(function(_,k){return k}).filter(function(k){return OWN["PN"+k]})).concat(MY.map(function(_,k){return"u"+k}));
   var o=document.createElement("div"),d=document.createElement("div");o.id="ov2";d.id="dlg";d._a11yReturn=document.activeElement;d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-labelledby","dt");
   d.innerHTML='<h3 id="dt">'+(ed?"스티커 수정":"스티커")+'</h3><div class="mpk" role="group" aria-label="스티커 종류">'+pk.map(function(k){return'<button data-p="'+k+'" aria-label="'+(k===-1?"기본 스티커":k<0?bstOf(k)[1]:typeof k==="string"?esc(MY[+k.slice(1)].n):ITM.PN[k][0])+'" aria-pressed="'+(k===v.i)+'"><i'+(typeof k==="string"?"":mcls(k))+' style="'+(typeof k==="string"?mshp(k):'background:'+mcol(k)+';'+(k===-1?"border-radius:3px;border:1.5px solid #E6DCD2":""))+'"></i></button>'}).join("")+'</div>'
-   +'<div class="mpv" id="mpv"></div><textarea id="mt2" rows="3" placeholder="스티커에 적을 말 (선택)" aria-label="스티커 글"></textarea>'
+   +'<div class="mpv" id="mpv"></div><div class="reader-item-colors" hidden><b>색상</b><div class="item-colors" role="group" aria-label="스티커 색상"></div></div><textarea id="mt2" rows="3" placeholder="스티커에 적을 말 (선택)" aria-label="스티커 글"></textarea>'
    +'<label class="mop">투명도<input type="range" id="mo2" min="20" max="100" step="5" aria-label="스티커 투명도"><span id="mo3"></span></label>'
    +'<p id="me" style="color:var(--sub);font-size:14px;margin:8px 0 0;min-height:18px"></p>'
    +'<div class="dbt">'+(ed?'':'<button class="btn ghost" id="mx">취소</button>')+'<button class="btn" id="ms">'+(ed?"저장":"붙이기")+'</button></div>';
   function x(){o.remove();d.remove()}
   o.onclick=x;app.appendChild(o);app.appendChild(d);d.onkeydown=function(e){if(e.key==="Escape")x()};
   var ta=document.getElementById("mt2"),rg=document.getElementById("mo2");ta.value=v.t;rg.value=v.o;
+  var palette=d.querySelector('.reader-item-colors'),swatches=palette.querySelector('.item-colors');
+  function showColors(){palette.hidden=!(v.i>=0&&OWN['PN'+v.i]);swatches.innerHTML=palette.hidden?'':itemColorButtons('PN',v.color)}
   function pv(){document.getElementById("mpv").innerHTML='<div class="mm">'+mbg(v)+'<p>'+esc(v.t)+'</p></div>';document.getElementById("mo3").textContent=v.o+"%"}
-  pv();
+  showColors();pv();
   ta.oninput=function(){v.t=ta.value;pv()};rg.oninput=function(){v.o=+rg.value;pv()};
-  d.querySelector(".mpk").onclick=function(e){var b=e.target.closest("button");if(!b)return;v.i=/^u/.test(b.dataset.p)?b.dataset.p:+b.dataset.p;d.querySelectorAll(".mpk button").forEach(function(y){y.setAttribute("aria-pressed",y===b)});pv()};
+  d.querySelector(".mpk").onclick=function(e){
+   var b=e.target.closest("button");if(!b)return;
+   var pick=/^u/.test(b.dataset.p)?b.dataset.p:+b.dataset.p;
+   if(v.i!==pick){v.i=pick;v.color=itemColorIndex('PN',pick);showColors()}
+   d.querySelectorAll(".mpk button").forEach(function(y){y.setAttribute("aria-pressed",y===b)});pv()
+  };
+  swatches.onclick=function(e){
+   var b=e.target.closest('[data-item-color]');if(!b)return;
+   v.color=+b.dataset.itemColor;swatches.querySelectorAll('button').forEach(function(s){s.setAttribute('aria-pressed',s===b)});pv()
+  };
   if(!ed)document.getElementById("mx").onclick=x;
 
   document.getElementById("ms").onclick=function(){var t=ta.value.trim();
-   m.t=t;m.i=v.i;m.o=v.o;x();
+   m.t=t;m.i=v.i;m.o=v.o;if(v.i>=0)m.color=v.color;else delete m.color;x();
    if(!ed){(MMO[cur]=MMO[cur]||[]).push(m);eid=cur+"-"+(MMO[cur].length-1);toast("끌어서 옮기고, 모서리로 크기와 방향을 바꿔요.")}
    rt()};
   ta.focus()}
@@ -6979,13 +6992,21 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
  var gy0=null;grb.addEventListener("pointerdown",function(e){gy0=e.clientY});grb.addEventListener("pointerup",function(e){if(gy0!==null&&gy0-e.clientY>20)cpOpen();gy0=null});
  function hlPop(){
   var own=ITM.HL.map(function(_,i){return i}).filter(function(i){return OWN["HL"+i]}),sel=AP.HL&&OWN[AP.HL]?+AP.HL.slice(2):-1;
-  function sty(i){if(i<0)return"";var t=ITM.HL[i],k=("HL"+i) in CS?CS["HL"+i]:i%5;return"--ulc:"+COL[k]+";--ulh:"+Math.min(1.25,.4+t[1]/18).toFixed(2)+"em"+(i===2?";opacity:.55":"")}
-  var x=pop('<h3>형광펜</h3><p class="hpv">책 속 문장에 <mark class="hl" id="hpm">이렇게 칠해져요</mark>.</p><div class="mpl" id="hpl">'+[-1].concat(own).map(function(i){return'<button class="mpi" data-i="'+i+'" aria-pressed="'+(i===sel)+'"><i class="hcr"><mark class="hl" style="'+sty(i)+'">가</mark></i><span><b>'+(i<0?"기본 형광펜":ITM.HL[i][0])+'</b><small>'+(i<0?"노란 형광펜":"문구점에서 산 펜")+'</small></span><em aria-hidden="true">'+(i===sel?ic("check"):"")+'</em></button>'}).join("")+'</div>'+(own.length?'':'<p class="sm" style="font-size:14px;margin-top:10px">문구점에서 펜을 사면 여기서 골라 쓸 수 있어요.</p>')+'<div class="dbt"><button class="btn ghost" id="hpx">취소</button><button class="btn" id="hpa">적용</button></div>');
-  function pv(){document.getElementById("hpm").setAttribute("style",sty(sel));document.querySelectorAll("#hpl .mpi").forEach(function(b){var on=+b.dataset.i===sel;b.setAttribute("aria-pressed",on);b.querySelector("em").innerHTML=on?ic("check"):""})}
-  pv();
-  document.getElementById("hpl").onclick=function(e){var b=e.target.closest(".mpi");if(b){sel=+b.dataset.i;pv()}};
+  var color=itemColorIndex('HL',Math.max(0,sel));
+  function sty(i,chosen){if(i<0)return"";var t=ITM.HL[i],k=itemColorIndex('HL',i,chosen);return"--ulc:"+COL[k]+";--ulh:"+Math.min(1.25,.4+t[1]/18).toFixed(2)+"em"+(i===2?";opacity:.55":"")}
+  var colors=own.length?'<div class="reader-item-colors" id="hl-colors" hidden><b>색상</b><div class="item-colors" role="group" aria-label="형광펜 색상"></div></div>':'<p class="sm" style="font-size:14px;margin-top:10px">문구점에서 펜을 사면 여기서 골라 쓸 수 있어요.</p>';
+  var x=pop('<h3>형광펜</h3><p class="hpv">책 속 문장에 <mark class="hl" id="hpm">이렇게 칠해져요</mark>.</p><div class="mpl" id="hpl">'+[-1].concat(own).map(function(i){return'<button class="mpi" data-i="'+i+'" aria-pressed="'+(i===sel)+'"><i class="hcr"><mark class="hl" style="'+sty(i)+'">가</mark></i><span><b>'+(i<0?"기본 형광펜":ITM.HL[i][0])+'</b><small>'+(i<0?"노란 형광펜":"문구점에서 산 펜")+'</small></span><em aria-hidden="true">'+(i===sel?ic("check"):"")+'</em></button>'}).join("")+'</div>'+colors+'<div class="dbt"><button class="btn ghost" id="hpx">취소</button><button class="btn" id="hpa">적용</button></div>');
+  var palette=document.getElementById('hl-colors'),swatches=palette?.querySelector('.item-colors');
+  function showColors(){if(palette){palette.hidden=sel<0;swatches.innerHTML=sel<0?'':itemColorButtons('HL',color)}}
+  function pv(){document.getElementById("hpm").setAttribute("style",sty(sel,color));document.querySelectorAll("#hpl .mpi").forEach(function(b){var on=+b.dataset.i===sel;b.setAttribute("aria-pressed",on);b.querySelector("em").innerHTML=on?ic("check"):""})}
+  showColors();pv();
+  document.getElementById("hpl").onclick=function(e){var b=e.target.closest(".mpi");if(b&&+b.dataset.i!==sel){sel=+b.dataset.i;color=itemColorIndex('HL',Math.max(0,sel));showColors();pv()}};
+  if(swatches)swatches.onclick=function(e){
+   var b=e.target.closest('[data-item-color]');if(!b)return;
+   color=+b.dataset.itemColor;swatches.querySelectorAll('button').forEach(function(s){s.setAttribute('aria-pressed',s===b)});pv()
+  };
   document.getElementById("hpx").onclick=x;
-  document.getElementById("hpa").onclick=function(){if(sel<0)unapply("HL");else applyItem("HL",sel);ap();rt();x();toast("형광펜을 바꿨어요.")}}
+  document.getElementById("hpa").onclick=function(){if(sel<0)unapply("HL");else{CS["HL"+sel]=color;applyItem("HL",sel)}ap();rt();x();toast("형광펜을 바꿨어요.")}}
  function shareText(t){if(navigator.share)navigator.share({title:BT,text:t}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){toast("문장을 복사했어요.")},function(){toast("공유를 지원하지 않는 기기예요.")});else toast("공유를 지원하지 않는 기기예요.")}
  cp.querySelector(".cpg").onclick=function(e){var b=e.target.closest(".cpt");if(!b)return;var a=b.dataset.a;if(a==="dn"){S.n=S.n===1?0:1;ap();b.innerHTML='<span>'+ic(S.n===1?"moon":"sun")+'</span>'+(S.n===1?"밤 모드":"낮 모드");b.setAttribute("aria-pressed",S.n===1);return}cpClose();
   if(a==="hl")hlPop();else if(a==="cm")tset(3);else if(a==="memo")memo();
