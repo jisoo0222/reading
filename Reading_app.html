@@ -3169,32 +3169,33 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.pf .profile-name small{display:block;margin-top:4px;font-size:14px;color:#34483B}
 #app.pf .profile-edit{flex:none;display:grid;place-items:center;width:48px;height:48px;padding:0;border:1px solid #D0DAD3;border-radius:15px;background:transparent;color:#174D37;cursor:pointer}
 #app.pf .profile-edit .ic{width:20px;height:20px}
-#app #dlg.profile-settings-dialog{display:flex;flex-direction:column;width:min(calc(100% - 32px),380px);max-height:calc(100% - 40px);padding:0;overflow:hidden}
-.profile-settings-head{display:flex;flex:none;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px 8px 20px;border-bottom:1px solid var(--line)}
-#dlg .profile-settings-head h3{margin:0;color:var(--ink);font-size:18px}
-.profile-settings-close{display:grid;place-items:center;flex:none;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:var(--icon-bg);color:var(--icon-ink);cursor:pointer}
-.profile-settings-close .ic{width:20px;height:20px}
-.profile-settings-body{min-height:0;overflow-y:auto;overscroll-behavior-y:contain;padding:16px 20px 4px}
-#dlg .profile-settings-identity{margin:0 0 16px;gap:12px}
-#dlg .profile-settings-identity .av3{display:grid;place-items:center;flex:none;width:56px;height:56px;background:var(--soft);color:var(--pri);font-size:20px}
-#dlg .profile-settings-identity .av3 .ic{width:24px;height:24px}
-#dlg .profile-settings-identity #mnm{flex:1;min-width:0;min-height:48px;margin:0;background:var(--card)}
-.profile-settings-options{padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
-.profile-settings-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:56px;padding:8px 0;word-break:keep-all}
-.profile-settings-row+.profile-settings-row{border-top:1px solid var(--line)}
+#app.profile-settings .profile-settings-body{display:grid;gap:16px;padding:0 0 20px}
+.profile-settings-card{min-width:0;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.profile-settings-card h3{margin:0 0 12px;font-size:16px;font-weight:750}
+.profile-settings-identity{display:flex;align-items:end;gap:12px;margin-bottom:12px}
+.profile-settings-identity .av3{display:grid;place-items:center;flex:none;width:56px;height:56px;border:0;background:var(--soft);color:var(--pri);font-size:20px}
+.profile-settings-identity .av3 .ic{width:24px;height:24px}
+.profile-settings-label{display:grid;gap:6px;min-width:0;font-size:14px;font-weight:650;color:var(--ink)}
+.profile-settings-identity .profile-settings-label{flex:1}
+#app.profile-settings .profile-settings-label input,#app.profile-settings .profile-goal-input input{width:100%;min-height:48px;min-width:0;margin:0;background:var(--bg)}
+.profile-settings-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:56px;padding:8px 0;border-top:1px solid var(--line);word-break:keep-all}
 .profile-settings-row :is(label,b){color:var(--ink);font-size:14px;font-weight:650}
 .profile-settings-goal{flex-wrap:wrap}
-#dlg .profile-settings-goal .profile-goal-input{margin:0}
-#dlg .profile-settings-goal #mgr{width:64px;background:var(--card)}
-#dlg .profile-settings-goal .profile-goal-error{flex-basis:100%;margin:0;color:var(--state-error)}
-#dlg .profile-account-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:18px}
-#dlg .profile-account-actions h4{grid-column:1/-1;margin:0;color:var(--ink);font-size:14px;font-weight:700}
-#dlg .profile-account-actions button{display:grid;place-items:center;min-width:0;min-height:48px;padding:8px 10px;border:1px solid color-mix(in srgb,var(--line) 60%,var(--card));border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:650;text-align:center;word-break:keep-all;cursor:pointer}
-#dlg .profile-account-actions #account-delete-open{color:var(--state-error)}
-.profile-settings-foot{flex:none;padding:12px 20px 16px;background:var(--card)}
-.profile-settings-foot .btn{width:100%}
-#dlg .profile-settings-foot #mer{margin:0 0 8px;color:var(--state-error);font-size:14px;white-space:pre-line}
-#dlg .profile-settings-foot #mer:empty{display:none}
+.profile-settings-goal .profile-goal-input{margin:0}
+#app.profile-settings .profile-goal-input #mgr{width:68px}
+.profile-goal-error{flex-basis:100%;margin:0;color:var(--state-error)}
+.profile-goal-error:empty,.profile-settings-status:empty{display:none}
+.profile-settings-status{margin:0;font-size:14px;white-space:pre-line;color:var(--sub)}
+.profile-settings-status.is-error{color:var(--state-error,#A02D40)}
+.profile-settings-card .profile-settings-submit{width:100%;margin-top:10px}
+.profile-provider-list{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;padding:0;list-style:none}
+.profile-provider-list li{padding:4px 10px;border-radius:20px;background:var(--soft);color:var(--pri);font-size:14px;font-weight:650}
+.profile-account-email{margin:0 0 8px;color:var(--ink);font-size:16px;overflow-wrap:anywhere}
+.profile-account-help{margin:0 0 10px;color:var(--sub);font-size:14px;white-space:pre-line}
+.profile-account-action{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:48px;padding:8px 0;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);font:600 14px/1.5 Pretendard,sans-serif;text-align:start}
+.profile-account-action .ic{width:16px;height:16px;flex:none}
+#account-delete-open.profile-account-action{color:var(--state-error,#A02D40)}
+.profile-credentials{display:grid;gap:12px}
 #app.pf .profile-daily{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px;padding:16px 0;border-top:1px solid #D0DAD3}
 #app.pf .profile-daily>span{display:flex;align-items:center;gap:9px;font-size:14px;color:#34483B}
 #app.pf .profile-daily .ic{width:18px;height:18px;color:#174D37}
@@ -4719,7 +4720,7 @@ function quoteSVG(q,bt,au,th,serif){
 /* 내보낸 문장과 포인트 기록은 현재 기기의 로컬 보관함에 저장해요. */
 // 공개용 프로젝트 주소와 키예요. 관리자 키·카카오 비밀 키는 앱에 넣지 않아요.
 var SB_CONFIG={url:'https://zgsodnnlblfnrbcwatvs.supabase.co',key:'sb_publishable_3L-8Yd6v-Mqu2fame76GJQ_63Nji_ov',redirect:'https://jisoo0222.github.io/reading/Reading_app.html'};
-var SB_SESSION=null,SB_REFRESH=null,SB_MEMBER=null,SB_STORAGE='ddok_supabase_session_v1',SB_PKCE='ddok_supabase_pkce_v1';
+var SB_SESSION=null,SB_REFRESH=null,SB_MEMBER=null,SB_STORAGE='ddok_supabase_session_v1',SB_PKCE='ddok_supabase_pkce_v1',SB_EMAIL_PKCE='ddok_email_change_pkce_v1';
 var SB_OAUTH_LABELS={kakao:'카카오',google:'구글'};
 function sbPreviewAllowed(){return !window.AndroidBridge&&!sbCloudPage()&&(location.protocol==='file:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')}
 function sbCloudPage(){return location.origin==='https://jisoo0222.github.io'&&location.pathname==='/reading/Reading_app.html'}
@@ -4791,12 +4792,17 @@ async function sbAdoptMember(){
  await finishLogin()
 }
 function sbCleanCallback(){var url=new URL(location.href);['code','error','error_code','error_description','ddok_login'].forEach(function(k){url.searchParams.delete(k)});history.replaceState(null,'',url.pathname+url.search)}
+async function sbMakePkce(){
+ var bytes=crypto.getRandomValues(new Uint8Array(32));
+ var verifier=Array.from(bytes,function(b){return b.toString(16).padStart(2,'0')}).join('');
+ var hash=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier)));
+ return {verifier:verifier,challenge:btoa(String.fromCharCode.apply(null,hash)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+}
 async function sbOAuthStart(provider){
  if(!sbCloudPage()){location.assign(SB_CONFIG.redirect+'?ddok_login='+provider);return}
  var settings=await sbRequest('/auth/v1/settings');
  if(!settings.external||!settings.external[provider])throw Error(SB_OAUTH_LABELS[provider]+' 로그인에 연결할 수 없어요.\n잠시 후 다시 시도해 주세요.');
- var bytes=new Uint8Array(32);crypto.getRandomValues(bytes);var verifier=Array.from(bytes,function(b){return b.toString(16).padStart(2,'0')}).join(''),hash=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier)));
- var challenge=btoa(String.fromCharCode.apply(null,hash)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+ var pair=await sbMakePkce(),verifier=pair.verifier,challenge=pair.challenge;
  sessionStorage.setItem(SB_PKCE,JSON.stringify({provider:provider,verifier:verifier,at:Date.now()}));
  var target=new URL(SB_CONFIG.url+'/auth/v1/authorize');target.search=new URLSearchParams({provider:provider,redirect_to:SB_CONFIG.redirect,code_challenge:challenge,code_challenge_method:'s256'}).toString();location.assign(target.href);
 }
@@ -4806,12 +4812,19 @@ async function sbBootstrap(){
  var finishLoading;
  try{
   if(code||failure){
-   var request=sessionStorage.getItem(SB_PKCE);sessionStorage.removeItem(SB_PKCE);sbCleanCallback();
+   var request=sessionStorage.getItem(SB_PKCE);sessionStorage.removeItem(SB_PKCE);
+   if(!request&&code){request=localStorage.getItem(SB_EMAIL_PKCE);localStorage.removeItem(SB_EMAIL_PKCE)}
+   sbCleanCallback();
    var pending=JSON.parse(request||'null');
    if(failure){var name=pending&&SB_OAUTH_LABELS[pending.provider];throw Error((name?name+' ':'')+'로그인을 마치지 못했어요.\n다시 로그인해 주세요.')}
-   if(!pending||!pending.verifier||Date.now()-pending.at>600000)throw Error('로그인 확인 시간이 지났어요.\n같은 브라우저에서 다시 로그인해 주세요.');
+   var emailChange=pending?.provider==='email-change';
+   if(!pending||!pending.verifier||Date.now()-pending.at>(emailChange?3600000:600000))throw Error('로그인 확인 시간이 지났어요.\n다시 로그인해 주세요.');
    finishLoading=uiLoadingBegin('연결하고 있어요.');
-   sbRemember(await sbRequest('/auth/v1/token?grant_type=pkce',{body:{auth_code:code,code_verifier:pending.verifier}}));await sbAdoptMember();return;
+   var session=await sbRequest('/auth/v1/token?grant_type=pkce',{body:{auth_code:code,code_verifier:pending.verifier}});
+   if(emailChange&&session?.user?.id!==pending.uid)throw Error('이메일을 바꾼 계정으로 로그인해 주세요.');
+   sbRemember(session);await sbAdoptMember();
+   if(emailChange&&AUTH_SESSION.provider==='supabase')meEdit();
+   return;
   }
   if(start==='kakao'){sbCleanCallback();loginPage();await kakaoStart();return}
   var stored=JSON.parse(localStorage.getItem(SB_STORAGE)||'null');if(stored&&stored.access_token&&stored.refresh_token){finishLoading=uiLoadingBegin('연결하고 있어요.');SB_SESSION=stored;await sbAdoptMember();return}splash();
@@ -5320,67 +5333,167 @@ function frList(addOnly,back){
  var x=pop('<h3>'+(addOnly?'친구 추가':'내 친구')+'</h3>'+(addOnly?(R.length?'<div class="frl">'+R.join("")+'</div>':'<p class="frE">추천할 친구가 없어요.</p>'):(F.length?'<div class="frl">'+F.join("")+'</div>':'<p class="frE">아직 친구가 없어요.</p>'+(R.length?'<h4 class="frH">추천 친구</h4><div class="frl">'+R.join("")+'</div>':'')))+'<button class="btn ghost" id="flx" style="width:100%;margin-top:14px">닫기</button>');
  document.getElementById("flx").onclick=function(){x();if(typeof back==="function")back()};
  document.querySelectorAll("#dlg .frw").forEach(function(b){b.onclick=function(){x();friend(+b.dataset.i,addOnly?function(){frList(true,back)}:1)}})}
-function meEdit(){
- var nickname=profileNickname(),v={n:nickname,p:MEP,s:SHB.slice(),ag:AGE,go:GOAL,discoverable:!!RECV&&!PRIV},o=document.createElement("div"),d=document.createElement("div");o.id="ov2";d.id="dlg";d._a11yReturn=document.activeElement;d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-labelledby","dt");
- function x(){o.remove();d.remove()}
- function main(){
-   var profileVisibility='친구 찾기·추천에 프로필 보이기';
-   d.classList.add('profile-settings-dialog');
-   d.innerHTML='<header class="profile-settings-head"><h3 id="dt">프로필 설정</h3><button class="profile-settings-close" id="mcx" type="button" aria-label="닫기">'+ic('close')+'</button></header>'
-   +'<div class="profile-settings-body"><div class="mep profile-settings-identity"><button type="button" class="av3" id="mav" aria-label="프로필 사진 바꾸기">'+(v.p?'':v.n?esc(v.n.charAt(0)):ic('person'))+'</button><input type="file" id="mfi" hidden accept="image/*,.heic,.heif,.jpg,.jpeg,.png,.gif,.webp">'
-   +'<input id="mnm" aria-label="닉네임" maxlength="10" autocomplete="off" placeholder="'+DEFAULT_PROFILE_NAME+'"></div>'
-   +'<div class="profile-settings-options"><div class="profile-settings-row profile-settings-goal"><label for="mgr">하루 독서 목표</label><div class="profile-goal-input"><input type="number" id="mgr" inputmode="numeric" min="1" max="300" step="1" value="'+(v.go||10)+'" aria-describedby="mgr-error" required><span>쪽</span></div><small class="profile-goal-error" id="mgr-error" role="status"></small></div>'
-   +'<div class="profile-settings-row"><b>'+profileVisibility+'</b>'+switchControl('mpr',profileVisibility,v.discoverable)+'</div></div>'
-   +(AUTH_SESSION.signedIn?'<section class="profile-account-actions" aria-labelledby="profile-account-title"><h4 id="profile-account-title">계정</h4><button id="profile-logout" type="button">로그아웃</button><button id="account-delete-open" type="button">회원 탈퇴</button></section>':'')
-   +'</div><footer class="profile-settings-foot"><p id="mer" role="status"></p><button class="btn" id="msv" type="button">저장</button></footer>';
-   document.getElementById("mpr").onclick=function(){v.discoverable=!v.discoverable;this.setAttribute("aria-checked",v.discoverable)};
-  var nm=document.getElementById("mnm"),fi=document.getElementById("mfi"),photo=document.getElementById("mav"),daily=document.getElementById("mgr"),save=document.getElementById("msv");
-  function showAccountAction(action,trigger){
-   if(save.hasAttribute('aria-busy'))return;
-   var body=d.querySelector('.profile-settings-body'),position=body.scrollTop;x();
-   action(function(){app.append(o,d);body.scrollTop=position;trigger.focus({preventScroll:true})});
-  }
-  var signOut=d.querySelector('#profile-logout'),deleteAccount=d.querySelector('#account-delete-open');
-  if(signOut)signOut.onclick=function(){showAccountAction(confirmSignOut,signOut)};
-  if(deleteAccount)deleteAccount.onclick=function(){showAccountAction(accountDelete,deleteAccount)};
-  nm.value=v.n;nm.oninput=function(){v.n=nm.value;if(!v.p)photo.textContent=(v.n.trim()||nickname).charAt(0)};
-  function showPhoto(){if(v.p){photo.textContent="";photo.style.background="var(--pri) center/cover no-repeat url("+v.p+")"}}
-  showPhoto();photo.onclick=function(){fi.click()};
-  function updateGoal(){
-   var valid=daily.validity.valid&&Number.isInteger(daily.valueAsNumber);
-   v.go=valid?daily.valueAsNumber:null;save.disabled=!valid||save.hasAttribute('aria-busy');
-   daily.setAttribute('aria-invalid',String(!valid));document.getElementById('mgr-error').textContent=valid?'':'1쪽부터 300쪽까지 입력해 주세요.'
-  }
-  daily.oninput=updateGoal;updateGoal();
-  fi.onchange=function(){var f=fi.files&&fi.files[0],er=document.getElementById("mer");if(!f)return;er.textContent="";
-   if(!/^image\//.test(f.type)&&!/\.(heic|heif|jpe?g|png|gif|webp|bmp)$/i.test(f.name)){er.textContent="이미지 파일만 올릴 수 있어요.";return}
-   function set(u){v.p=u;showPhoto()}
-   var url=(window.URL||window.webkitURL).createObjectURL(f),im=new Image();
-   im.onload=function(){try{var S=256,c=document.createElement("canvas"),w=im.naturalWidth,h=im.naturalHeight,m=Math.min(w,h);c.width=c.height=S;c.getContext("2d").drawImage(im,(w-m)/2,(h-m)/2,m,m,0,0,S,S);set(c.toDataURL("image/jpeg",.88))}catch(_){var r=new FileReader();r.onload=function(){set(r.result)};r.readAsDataURL(f)}(window.URL||window.webkitURL).revokeObjectURL(url)};
-   im.onerror=function(){(window.URL||window.webkitURL).revokeObjectURL(url);er.textContent="이 사진 형식은 열 수 없어요. JPG나 PNG 사진으로 다시 골라 주세요."};
-   im.src=url;fi.value=""};
-  document.getElementById("mcx").onclick=x;
-   save.onclick=async function(){
-    var n=v.n.trim(),error=d.querySelector('#mer');
-    if(!n){error.textContent='닉네임을 입력해 주세요.';return}
-    save.disabled=true;save.setAttribute('aria-busy','true');
-    try{if(SB_SESSION)await sbSaveMember({nickname:n,avatar_url:v.p||null,age:v.ag,daily_goal:v.go,discoverable:v.discoverable})}
-    catch(e){error.textContent=e.message;save.disabled=false;save.removeAttribute('aria-busy');return}
-    var changed=(!!RECV&&!PRIV)!==v.discoverable;
-    ME=n;MEP=v.p;AGE=v.ag;GOAL=v.go;RECV=v.discoverable?1:0;PRIV=v.discoverable?0:1;
-    x();profile();
-    if(changed)ptToast(v.discoverable?'친구 찾기와 추천에 프로필을 보여 줘요.':'친구 찾기와 추천에서 프로필을 숨겼어요.','success');
-   };
+function profileSettingsHeader(title){
+ return '<div class="sh2"><button class="ib" id="profile-settings-back" type="button" aria-label="뒤로">'+ic('back')+'</button><h2>'+title+'</h2><span class="sp3" aria-hidden="true"></span></div>';
+}
+function profileAccountProviders(user){
+ var m=user?.app_metadata||{},providers=new Set([m.provider]);
+ if(Array.isArray(m.providers))m.providers.forEach(function(provider){providers.add(provider)});
+ if(Array.isArray(user?.identities))user.identities.forEach(function(identity){providers.add(identity.provider)});
+ return ['email','kakao','google'].filter(function(provider){return providers.has(provider)});
+}
+function profileAccountAction(id,label){
+ return '<button class="profile-account-action" id="'+id+'" type="button">'+label+ic('next')+'</button>';
+}
+function meEdit(draft,message){
+ var nickname=profileNickname(),v=draft&&typeof draft.n==='string'?draft:{n:nickname,p:MEP,go:GOAL,discoverable:!!RECV&&!PRIV};
+ var visibility='친구 찾기·추천에 프로필 보이기';
+ app.className='app profile-settings';
+ app.innerHTML=profileSettingsHeader('프로필 설정')+'<div class="profile-settings-body">'
+ +'<form class="profile-settings-card" id="profile-settings-form"><h3>프로필 정보</h3><div class="profile-settings-identity"><button class="av3" id="mav" type="button" aria-label="프로필 사진 바꾸기"></button><input type="file" id="mfi" hidden accept="image/*,.heic,.heif,.jpg,.jpeg,.png,.gif,.webp"><label class="profile-settings-label">닉네임<input id="mnm" maxlength="10" autocomplete="off" required></label></div>'
+ +'<div class="profile-settings-row profile-settings-goal"><label for="mgr">하루 독서 목표</label><div class="profile-goal-input"><input type="number" id="mgr" inputmode="numeric" min="1" max="300" step="1" aria-describedby="mgr-error" required><span>쪽</span></div><p class="profile-goal-error" id="mgr-error" role="status"></p></div>'
+ +'<div class="profile-settings-row"><b>'+visibility+'</b>'+switchControl('mpr',visibility,v.discoverable)+'</div><p class="profile-settings-status is-error" id="mer" role="status"></p><button class="btn profile-settings-submit" id="msv" type="submit">저장</button></form>'
+ +'<section class="profile-settings-card" id="profile-account-info" aria-labelledby="profile-account-title"></section></div>';
+ var form=app.querySelector('#profile-settings-form'),account=app.querySelector('#profile-account-info'),back=app.querySelector('#profile-settings-back');
+ var nm=form.querySelector('#mnm'),fi=form.querySelector('#mfi'),photo=form.querySelector('#mav'),daily=form.querySelector('#mgr'),save=form.querySelector('#msv'),error=form.querySelector('#mer');
+ back.onclick=profile;
+ function drawAccount(user,loadError){
+  var demo=cmIsDemo(),live=AUTH_SESSION.provider==='supabase'&&!!SB_SESSION,providers=profileAccountProviders(user),labels={email:'이메일',kakao:'카카오',google:'구글'};
+  var editable=live&&providers.includes('email')&&!!user.email;
+  var focusId=account.contains(document.activeElement)?document.activeElement.id:'';
+  account.innerHTML='<h3 id="profile-account-title">연결된 로그인</h3>'
+   +((demo||providers.length)?'<ul class="profile-provider-list">'+(demo?'<li>테스트 계정</li>':providers.map(function(provider){return '<li>'+labels[provider]+'</li>'}).join(''))+'</ul>':'<p class="profile-account-help">연결된 로그인 방법을 확인하지 못했어요.</p>')
+   +(demo||user?.email?'<p class="profile-account-email">'+esc(demo?'ddokdok-test@example.invalid':user.email)+'</p>':'')
+   +(editable&&user.new_email?'<p class="profile-account-help">'+esc(user.new_email)+' 이메일의 확인을 기다리고 있어요.</p>':'')
+   +(demo?'<p class="profile-account-help">테스트 계정의 이메일과 비밀번호는 고정돼 있어요.</p>':live&&providers.length&&!editable?'<p class="profile-account-help">로그인 이메일과 비밀번호는 연결된 계정에서 바꿀 수 있어요.</p>':'')
+   +(editable?profileAccountAction('profile-email-edit','로그인 이메일 바꾸기')+profileAccountAction('profile-password-edit','비밀번호 바꾸기'):'')
+   +(AUTH_SESSION.signedIn?profileAccountAction('profile-logout','로그아웃')+profileAccountAction('account-delete-open','회원 탈퇴'):'')
+   +'<p id="profile-account-status" class="profile-settings-status" role="status"></p>';
+  account.querySelector('#profile-account-status').textContent=loadError||message||'';
+  var email=account.querySelector('#profile-email-edit'),password=account.querySelector('#profile-password-edit');
+  if(email)email.onclick=function(){accountInfoEdit('email',v)};
+  if(password)password.onclick=function(){accountInfoEdit('password',v)};
+  var signOut=account.querySelector('#profile-logout'),remove=account.querySelector('#account-delete-open');
+  if(signOut)signOut.onclick=function(){if(!save.hasAttribute('aria-busy'))confirmSignOut(function(){signOut.focus({preventScroll:true})})};
+  if(remove)remove.onclick=function(){if(!save.hasAttribute('aria-busy'))accountDelete(function(){remove.focus({preventScroll:true})})};
+  if(focusId)document.getElementById(focusId)?.focus({preventScroll:true});
  }
- function pick(){
-  d.classList.remove('profile-settings-dialog');
-  d.innerHTML='<h3 id="dt">책장에 보여줄 책</h3><p class="sm" style="font-size:14px">홈 책장에 꽂을 책을 골라 주세요.<br>최대 '+SHMAX+'권까지 고를 수 있어요.</p><div class="mpl">'+RDB.map(function(b,k){var on=v.s.indexOf(k)>-1;return'<button class="mpi" data-k="'+k+'" aria-pressed="'+on+'"><i data-bt="'+esc(b[0])+'" style="background:'+BC[k%3]+'"></i><span><b>'+b[0]+'</b><small>'+b[1]+'</small></span><em aria-hidden="true">'+(on?ic("check"):"")+'</em></button>'}).join("")+'</div><p id="mer" style="color:var(--sub);font-size:14px;margin:8px 0 0;min-height:18px"></p><button class="btn" id="mdn" style="width:100%;margin-top:6px">완료</button>';
-  d.querySelector(".mpl").onclick=function(e){var b=e.target.closest(".mpi");if(!b)return;var k=+b.dataset.k,i=v.s.indexOf(k);
-   if(i>-1)v.s.splice(i,1);else if(v.s.length>=SHMAX){document.getElementById("mer").textContent="최대 "+SHMAX+"권까지 고를 수 있어요.";return}else v.s.push(k);
-   document.getElementById("mer").textContent="";b.setAttribute("aria-pressed",i<0);b.querySelector("em").innerHTML=i<0?ic("check"):""};
-  document.getElementById("mdn").onclick=main}
- o.onclick=x;app.appendChild(o);app.appendChild(d);d.onkeydown=function(e){if(e.key==="Escape")x()};
- main()}
+ var user=AUTH_SESSION.provider==='supabase'?SB_SESSION?.user:null;
+ drawAccount(user);
+ if(user){
+  sbRequest('/auth/v1/user',{member:true,background:true}).then(function(current){
+   if(!account.isConnected||SB_SESSION?.user?.id!==current?.id)return;
+   sbRemember({...SB_SESSION,user:current});drawAccount(current);
+  }).catch(function(e){if(account.isConnected)drawAccount(null,e.message)});
+ }
+ function drawPhoto(){
+  photo.innerHTML=v.p?'':v.n.trim()?esc(v.n.trim().charAt(0)):ic('person');
+  photo.style.background=v.p?'var(--pri) center/cover no-repeat url('+v.p+')':'';
+ }
+ nm.value=v.n;daily.value=v.go??10;drawPhoto();
+ nm.oninput=function(){v.n=nm.value;drawPhoto()};
+ photo.onclick=function(){fi.click()};
+ form.querySelector('#mpr').onclick=function(){v.discoverable=!v.discoverable;this.setAttribute('aria-checked',v.discoverable)};
+ function updateGoal(){
+  var valid=daily.validity.valid&&Number.isInteger(daily.valueAsNumber);
+  if(valid)v.go=daily.valueAsNumber;
+  daily.setAttribute('aria-invalid',String(!valid));form.querySelector('#mgr-error').textContent=valid?'':'1쪽부터 300쪽까지 입력해 주세요.';
+  save.disabled=!valid||save.hasAttribute('aria-busy');
+ }
+ daily.oninput=updateGoal;updateGoal();
+ fi.onchange=function(){
+  var file=fi.files?.[0];if(!file)return;error.textContent='';fi.value='';
+  if(!/^image\//.test(file.type)&&!/\.(heic|heif|jpe?g|png|gif|webp|bmp)$/i.test(file.name)){error.textContent='이미지 파일만 올릴 수 있어요.';return}
+  var url=URL.createObjectURL(file),image=new Image();
+  image.onload=function(){
+   URL.revokeObjectURL(url);
+   try{
+    var canvas=document.createElement('canvas'),size=Math.min(image.naturalWidth,image.naturalHeight);
+    canvas.width=canvas.height=256;canvas.getContext('2d').drawImage(image,(image.naturalWidth-size)/2,(image.naturalHeight-size)/2,size,size,0,0,256,256);
+    v.p=canvas.toDataURL('image/jpeg',.88);drawPhoto();
+   }catch(e){
+    var reader=new FileReader();
+    reader.onload=function(){if(typeof reader.result==='string'){v.p=reader.result;drawPhoto()}};
+    reader.onerror=function(){error.textContent='사진을 준비하지 못했어요.\n다른 사진을 골라 주세요.'};
+    reader.readAsDataURL(file);
+   }
+  };
+  image.onerror=function(){URL.revokeObjectURL(url);error.textContent='이 사진 형식은 열 수 없어요.\nJPG나 PNG 사진으로 다시 골라 주세요.'};
+  image.src=url;
+ };
+ form.onsubmit=async function(e){
+  e.preventDefault();if(save.disabled)return;
+  var name=v.n.trim();
+  if(!name){error.textContent='닉네임을 입력해 주세요.';nm.focus();return}
+  error.textContent='';save.disabled=back.disabled=true;save.setAttribute('aria-busy','true');
+  try{
+   if(SB_SESSION)await sbSaveMember({nickname:name,avatar_url:v.p||null,daily_goal:v.go,discoverable:v.discoverable});
+   var changed=(!!RECV&&!PRIV)!==v.discoverable;
+   ME=name;MEP=v.p;GOAL=v.go;RECV=v.discoverable?1:0;PRIV=v.discoverable?0:1;
+   if(form.isConnected){
+    profile();
+    if(changed)ptToast(v.discoverable?'친구 찾기와 추천에 프로필을 보여 줘요.':'친구 찾기와 추천에서 프로필을 숨겼어요.','success');
+   }
+  }catch(e){error.textContent=e.message}
+  finally{save.removeAttribute('aria-busy');back.disabled=false;updateGoal()}
+ };
+}
+async function profileUpdateCredentials(user,password,values){
+ var session;
+ try{session=await sbRequest('/auth/v1/token?grant_type=password',{background:true,body:{email:user.email,password:password}})}
+ catch(e){
+  if(e.code==='invalid_credentials'||e.status===401)throw Error('현재 비밀번호를 다시 확인해 주세요.');
+  throw e;
+ }
+ if(session?.user?.id!==user.id||SB_SESSION?.user?.id!==user.id)throw Error('계정 정보를 확인하지 못했어요.\n다시 로그인해 주세요.');
+ sbRemember(session);
+ var path='/auth/v1/user',body={...values},pending=null,previous=null;
+ if(values.email){
+  var pair=await sbMakePkce();
+  if(SB_SESSION?.user?.id!==user.id)throw Error('다시 로그인해 주세요.');
+  path+='?redirect_to='+encodeURIComponent(SB_CONFIG.redirect);
+  Object.assign(body,{code_challenge:pair.challenge,code_challenge_method:'s256'});
+  previous=localStorage.getItem(SB_EMAIL_PKCE);
+  pending=JSON.stringify({provider:'email-change',verifier:pair.verifier,uid:user.id,at:Date.now()});
+  localStorage.setItem(SB_EMAIL_PKCE,pending);
+ }else body.current_password=password;
+ try{
+  var updated=await sbRequest(path,{method:'PUT',member:true,background:true,body:body});
+  if(updated?.id!==user.id||SB_SESSION?.user?.id!==user.id)throw Error('계정 정보를 확인하지 못했어요.\n다시 로그인해 주세요.');
+  sbRemember({...SB_SESSION,user:updated});return updated;
+ }catch(e){
+  if(pending&&localStorage.getItem(SB_EMAIL_PKCE)===pending){
+   if(previous)localStorage.setItem(SB_EMAIL_PKCE,previous);else localStorage.removeItem(SB_EMAIL_PKCE);
+  }
+  var messages={email_exists:'이미 사용 중인 이메일이에요.',email_address_invalid:'새 이메일 주소를 다시 확인해 주세요.',same_password:'현재 비밀번호와 다른 비밀번호를 써 주세요.',weak_password:'새 비밀번호를 더 길고 복잡하게 써 주세요.',reauthentication_needed:'다시 로그인한 뒤 비밀번호를 바꿔 주세요.'};
+  throw Error(messages[e.code]||e.message);
+ }
+}
+function accountInfoEdit(kind,draft){
+ var user=AUTH_SESSION.provider==='supabase'?SB_SESSION?.user:null;
+ if(!user?.email||!profileAccountProviders(user).includes('email')){meEdit(draft);return}
+ var emailChange=kind==='email',title=emailChange?'로그인 이메일 바꾸기':'비밀번호 바꾸기';
+ app.className='app profile-settings';
+ app.innerHTML=profileSettingsHeader(title)+'<div class="profile-settings-body"><form id="profile-credentials" class="profile-settings-card profile-credentials"><p class="profile-account-help">'+(emailChange?'받은 확인 메일을 확인하면 새 이메일로 로그인할 수 있어요.':'현재 비밀번호를 확인한 뒤 새 비밀번호를 저장해요.')+'</p><label class="profile-settings-label">현재 이메일<input type="email" name="username" id="credentials-username" autocomplete="username" readonly></label><label class="profile-settings-label">현재 비밀번호<input type="password" name="current-password" id="credentials-current" autocomplete="current-password" required></label>'
+ +(emailChange?'<label class="profile-settings-label">새 이메일<input type="email" name="new-email" id="credentials-value" autocomplete="email" maxlength="254" required></label>':'<label class="profile-settings-label">새 비밀번호<input type="password" name="new-password" id="credentials-value" autocomplete="new-password" minlength="8" required></label><label class="profile-settings-label">새 비밀번호 확인<input type="password" name="confirm-password" id="credentials-confirm" autocomplete="new-password" minlength="8" required></label>')
+ +'<p class="profile-settings-status is-error" id="credentials-error" role="status"></p><button class="btn profile-settings-submit" type="submit">'+(emailChange?'확인 메일 보내기':'비밀번호 저장')+'</button></form></div>';
+ var form=app.querySelector('#profile-credentials'),back=app.querySelector('#profile-settings-back'),button=form.querySelector('button');
+ var current=form.querySelector('#credentials-current'),value=form.querySelector('#credentials-value'),confirm=form.querySelector('#credentials-confirm'),error=form.querySelector('#credentials-error');
+ form.querySelector('#credentials-username').value=user.email;back.onclick=function(){meEdit(draft)};
+ form.onsubmit=async function(e){
+  e.preventDefault();if(button.disabled)return;
+  var next=emailChange?value.value.trim():value.value;
+  if(emailChange&&next.toLowerCase()===user.email.toLowerCase()){error.textContent='현재 이메일과 다른 주소를 입력해 주세요.';value.focus();return}
+  if(!emailChange&&next!==confirm.value){error.textContent='새 비밀번호가 서로 달라요.';confirm.focus();return}
+  if(!emailChange&&next===current.value){error.textContent='현재 비밀번호와 다른 비밀번호를 써 주세요.';value.focus();return}
+  error.textContent='';button.disabled=back.disabled=true;button.setAttribute('aria-busy','true');
+  try{
+   var updated=await profileUpdateCredentials(user,current.value,emailChange?{email:next}:{password:next});
+   if(form.isConnected)meEdit(draft,emailChange?(updated.email===next?'로그인 이메일을 바꿨어요.':'확인 메일을 보냈어요.\n받은 메일에서 이메일 변경을 확인해 주세요.'):'비밀번호를 바꿨어요.');
+  }catch(e){if(form.isConnected)error.textContent=e.message}
+  finally{current.value='';button.disabled=back.disabled=false;button.removeAttribute('aria-busy')}
+ };
+}
 var PT=1700,OWN={TH0:1},SC="ALL",CS={},OP={},STB=1,MY=[],SLOT=[],
 RDB=[["느리게 읽는 밤","이서윤",224,"2026.08.12"],["나의 작은 서재","박하은",180,"2026.07.03"],["여행의 이유","김도현",256,"2026.06.14"],["마음의 구조","최유진",312,"2026.05.20"],["한 줄의 추리","정민우",288,"2026.04.08"],["작은 습관의 지도","한서진",200,"2026.03.11"],["밤의 도서관","오지윤",340,"2026.02.02"],["달의 정원","윤서하",208,"2026.01.10"]],
 CAT=[["ALL","전체보기","grid"],["HL","형광펜","pen"],["PN","스티커","memo"],["MK","제작하기","plus"]],
@@ -8005,7 +8118,7 @@ home=function(){
 </script>
 <script>(function(){
  var route={title:'',group:2},queued=false;
- var routes={library:['도서관',0],genrePg:['장르별 책',0],rankPg:['오늘의 인기 책',0],bookDt:['책 정보',0],lsearch:['책 검색',0],catPg:['분류별 책',0],themeList:['테마 독서',0],shop:['똑독 문구점',1],profile:['마이페이지',4],readPg:['읽은 책',4],shelfPg:['내 책장',4],likedPg:['찜한 책',4],quoteArchive:['문장 보관함',4],setPg:['설정',4],frList:['독서 메이트',4],inbox:['알림',4],community:['커뮤니티',3],loginPage:['로그인',null],signupAccount:['회원가입',null],info:['회원가입',null],goal:['회원가입',null],ask:['회원가입',null],tiIntro:['DDTI',null],testPg:['DDTI 검사',null],typePg:['DDTI 분석',4],testRes:['DDTI 결과',null],result:['DDTI 결과',null]};
+ var routes={library:['도서관',0],genrePg:['장르별 책',0],rankPg:['오늘의 인기 책',0],bookDt:['책 정보',0],lsearch:['책 검색',0],catPg:['분류별 책',0],themeList:['테마 독서',0],shop:['똑독 문구점',1],profile:['마이페이지',4],readPg:['읽은 책',4],shelfPg:['내 책장',4],likedPg:['찜한 책',4],quoteArchive:['문장 보관함',4],setPg:['설정',4],meEdit:['프로필 설정',null],accountInfoEdit:['계정 정보 수정',null],frList:['독서 메이트',4],inbox:['알림',4],community:['커뮤니티',3],loginPage:['로그인',null],signupAccount:['회원가입',null],info:['회원가입',null],goal:['회원가입',null],ask:['회원가입',null],tiIntro:['DDTI',null],testPg:['DDTI 검사',null],typePg:['DDTI 분석',4],testRes:['DDTI 결과',null],result:['DDTI 결과',null]};
  function schedule(){if(queued)return;queued=true;(document.hidden?setTimeout:requestAnimationFrame)(function(){queued=false;adapt()})}
  Object.keys(routes).forEach(function(name){var fn=window[name];if(typeof fn!=='function')return;window[name]=function(){var previous=uiRenderView;uiRenderView=name;try{route={title:routes[name][0],group:routes[name][1]};var out=fn.apply(this,arguments);adapt();return out}finally{uiRenderView=previous}}});
  function adapt(){
@@ -8564,7 +8677,7 @@ async function cmCompose(existing,image,back){
  };
 }
 async function cmAdmin(){cmShell('신고 관리','<div id="cm-admin-list"></div>');var host=app.querySelector('#cm-admin-list');try{var rows=await cmCall('moderation_queue');if(!host.isConnected)return;host.innerHTML=rows.length?rows.map(function(r,i){return '<article class="box cm-report-card"><h3>'+esc(r.nickname||'사용자')+' · '+esc({post:'게시글',comment:'댓글',user:'사용자'}[r.target_type]||r.target_type)+'</h3><small>'+cmDate(r.created_at)+' · '+esc(r.status==='pending'?'검토 대기':'검토 완료')+'</small><p class="cm-report-content">'+esc(r.content||'현재 내용을 확인할 수 없어요.')+'</p><p>신고 이유: '+esc({harassment:'괴롭힘·욕설·협박',hate:'차별·혐오',sexual:'성적·착취 콘텐츠',violence:'폭력·자해 조장',privacy:'개인정보 침해',copyright:'저작권 침해',spam:'광고·도배·사기',other:'기타'}[r.reason]||r.reason)+'</p>'+(r.detail?'<p>'+esc(r.detail)+'</p>':'')+'<label class="cm-field" for="cm-mod-note-'+i+'">처리 이유<textarea id="cm-mod-note-'+i+'" rows="3" maxlength="1000" required></textarea></label><label class="cm-field" for="cm-mod-action-'+i+'">조치<select id="cm-mod-action-'+i+'">'+[['dismiss','조치 없이 검토 완료'],['hide','콘텐츠 숨기기'],['restore','콘텐츠 복원'],['restrict','커뮤니티 이용 24시간 제한'],['ban','해제 전까지 커뮤니티 이용 제한'],['release','이용 제한 해제']].filter(function(x){return r.target_type!=='user'||x[0]!=='hide'&&x[0]!=='restore'}).map(function(x){return '<option value="'+x[0]+'">'+x[1]+'</option>'}).join('')+'</select></label><p class="cm-status" id="cm-mod-error-'+i+'" role="status"></p><button class="btn" data-mod-index="'+i+'">적용</button></article>'}).join(''):'<div class="emp">접수된 신고가 없어요.</div>';host.querySelectorAll('[data-mod-index]').forEach(function(b){b.onclick=async function(){var i=Number(b.dataset.modIndex),note=host.querySelector('#cm-mod-note-'+i).value.trim();if(!note){host.querySelector('#cm-mod-error-'+i).textContent='처리 이유를 입력해 주세요.';return}b.disabled=true;try{await cmCall('moderate',{report_id:rows[i].id,action:host.querySelector('#cm-mod-action-'+i).value,note:note});await cmRefreshHome();cmAdmin()}catch(e){host.querySelector('#cm-mod-error-'+i).textContent=cmError(e);b.disabled=false}}})}catch(e){host.textContent=cmError(e)}}
-function cmClearAccount(uid){try{var draftUid=uid||SB_SESSION?.user?.id;if(draftUid)sessionStorage.removeItem(cmDraftKey(draftUid));[SB_STORAGE,SB_PKCE,'ddok_preview_auth','ddok_delete_intent'].forEach(function(k){localStorage.removeItem(k);sessionStorage.removeItem(k)});if(uid){['ddok_sync_v1:'+uid,'ddok_sync_v1:'+uid+':conflict-backup','ddok_archive_v1:'+uid].forEach(function(k){localStorage.removeItem(k)})}}catch(e){}SB_SESSION=null;SB_MEMBER=null;AUTH_SESSION={signedIn:false,provider:null};SB_SYNC.capture=false;clearTimeout(SB_SYNC.timer);cmResetFeed()}
+function cmClearAccount(uid){try{var draftUid=uid||SB_SESSION?.user?.id;if(draftUid)sessionStorage.removeItem(cmDraftKey(draftUid));[SB_STORAGE,SB_PKCE,SB_EMAIL_PKCE,'ddok_preview_auth','ddok_delete_intent'].forEach(function(k){localStorage.removeItem(k);sessionStorage.removeItem(k)});if(uid){['ddok_sync_v1:'+uid,'ddok_sync_v1:'+uid+':conflict-backup','ddok_archive_v1:'+uid].forEach(function(k){localStorage.removeItem(k)})}}catch(e){}SB_SESSION=null;SB_MEMBER=null;AUTH_SESSION={signedIn:false,provider:null};SB_SYNC.capture=false;clearTimeout(SB_SYNC.timer);cmResetFeed()}
 function accountDeleteIntent(){
  try{
   var intent=JSON.parse(sessionStorage.getItem('ddok_delete_intent')||'null');
