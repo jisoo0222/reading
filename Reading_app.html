@@ -4792,7 +4792,13 @@ async function sbRequest(path,options){
   timeout=setTimeout(function(){controller.abort()},15000);
   if(options.member)headers.Authorization='Bearer '+SB_SESSION.access_token;if(options.body)headers['Content-Type']='application/json';if(options.prefer)headers.Prefer=options.prefer;
   var response=await fetch(SB_CONFIG.url+path,{method:options.method||(options.body?'POST':'GET'),headers:headers,body:options.body?JSON.stringify(options.body):undefined,credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:controller.signal});
-  var data=response.status===204?null:await response.json().catch(function(){return null});if(!response.ok){var error=new Error(response.status===401?'로그인 시간이 지났어요.\n다시 로그인해 주세요.':response.status===403?'회원 정보 접근 권한을 확인해 주세요.':response.status===429?'요청이 잠시 몰렸어요.\n조금 뒤 다시 시도해 주세요.':'정보를 불러오거나 저장하지 못했어요.\n잠시 후 다시 시도해 주세요.');error.status=response.status;error.code=data&&data.code;error.detail=data&&data.message;throw error}return data;
+  var data=response.status===204?null:await response.json().catch(function(){return null});
+  if(!response.ok){
+   var error=new Error(response.status===401?'로그인 시간이 지났어요.\n다시 로그인해 주세요.':response.status===403?'회원 정보 접근 권한을 확인해 주세요.':response.status===429?'요청이 잠시 몰렸어요.\n조금 뒤 다시 시도해 주세요.':'정보를 불러오거나 저장하지 못했어요.\n잠시 후 다시 시도해 주세요.');
+   error.status=response.status;error.code=data?.error_code||data?.code;error.detail=data?.message||data?.msg;
+   throw error;
+  }
+  return data;
  }catch(error){if(error.name==='AbortError'||error instanceof TypeError)throw Error('서버에 연결하지 못했어요.\n인터넷 연결을 확인한 뒤 다시 시도해 주세요.');throw error}finally{clearTimeout(timeout);if(finishLoading)finishLoading()}
 }
 function sbAnswersValid(a){return Array.isArray(a)&&a.length===4&&a.every(function(v){return v===null||Number.isInteger(v)&&v>=0&&v<=3})}
