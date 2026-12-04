@@ -4215,10 +4215,10 @@ dialog.app-loading-screen::backdrop{background:var(--bg)}
 /* DDTI 결과를 기다리는 동안 유형 카드 한 줄이 왼쪽으로 움직여요. */
 #app .center.type-loading{display:flex;flex-direction:column;align-items:center;justify-content:center;align-self:center;width:100%;max-width:360px;margin:auto 0;padding:32px 0;min-height:320px;background:transparent;border-radius:0;text-align:center}
 #app .type-loading h1{font-size:22px;line-height:1.5;color:var(--ink);word-break:keep-all}
-.ddti-reel{width:100%;min-width:0;overflow:hidden;margin-bottom:20px;padding:6px 0;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.ddti-reel{width:100%;min-width:0;overflow:hidden;margin-bottom:20px;padding:6px 0;container-type:inline-size;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
 .ddti-reel-track{position:relative;display:flex;width:max-content;gap:10px}
-.ddti-reel .entry-ddti-card{flex:none;width:126px;padding:8px 6px}
-.ddti-reel .entry-ddti-card>svg{width:92px;height:86px}
+.ddti-reel .entry-ddti-card{flex:none;width:clamp(134px,47cqw,144px);padding:8px 6px}
+.ddti-reel .entry-ddti-card>svg{width:clamp(92px,36cqw,106px);height:auto;aspect-ratio:160/150}
 .ddti-reel.is-settled [data-ddti-result]{outline:2px solid var(--ddti-accent);outline-offset:2px}
 .type-loading-dots{display:flex;gap:8px;margin-top:24px;min-height:8px;align-items:center}
 .type-loading-dots i{width:6px;height:6px;border-radius:50%;background:var(--pri);animation:type-dot-breathe 1.2s ease-in-out infinite}
