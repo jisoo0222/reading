@@ -4215,23 +4215,15 @@ dialog.app-loading-screen::backdrop{background:var(--bg)}
 .point-mission-copy{margin:4px 0 0;color:var(--sub);font-size:14px;line-height:1.5;white-space:pre-line;word-break:keep-all}
 .point-missions-footer{padding:12px 20px 16px;border-top:1px solid var(--line);background:var(--card)}
 .point-missions-footer .btn{width:100%}
-/* DDTI 유형이 돌아가는 동안 맨 위 유형을 중앙에 보여 줘요. */
+/* 원형 유형 카드가 한 줄로 지나가다가 결과 카드에서 멈춰요. */
 #app .center.type-loading{display:flex;flex-direction:column;align-items:center;justify-content:center;align-self:center;width:100%;max-width:360px;margin:auto 0;padding:32px 0;min-height:320px;background:transparent;border-radius:0;text-align:center}
 #app .type-loading h1{font-size:22px;line-height:1.5;color:var(--ink);word-break:keep-all}
-.ddti-reel{position:relative;width:100%;height:clamp(205px,42dvh,306px);min-width:0;overflow:hidden;margin-bottom:20px;container-type:inline-size}
-.ddti-wheel{position:absolute;left:50%;top:50%;translate:-50% -50%;width:min(100cqw,clamp(185px,42dvh,306px));aspect-ratio:1;container-type:inline-size}
-.ddti-wheel::before{content:'';position:absolute;inset:14%;border:1px solid #B9D7C5;border-radius:50%;background:radial-gradient(circle,#F9FCF8 58%,#EAF4EC)}
-.ddti-wheel-orbit,.ddti-wheel-slot{position:absolute;inset:0}
-.ddti-wheel-slot{display:grid;place-items:start center;transform:rotate(var(--wheel-angle))}
-.ddti-wheel .entry-ddti-card{display:grid;grid-template-columns:minmax(0,1fr);align-content:center;justify-items:center;gap:2px;aspect-ratio:1;border-radius:50%;box-shadow:0 3px 8px #174D3725}
-.ddti-wheel-slot .entry-ddti-card{width:clamp(25px,12.5cqw,39px);padding:3px;transform:rotate(calc(-1 * var(--wheel-angle)))}
-.ddti-wheel-slot .entry-ddti-card>b{display:none}
-.ddti-wheel .entry-ddti-card>b{font-size:14px;line-height:1.2}
-.ddti-wheel .entry-ddti-card>svg{width:72%;height:auto;aspect-ratio:160/150}
-.ddti-wheel-center{position:absolute;left:50%;top:50%;translate:-50% -50%}
-.ddti-wheel-center .entry-ddti-card{width:clamp(110px,56cqw,164px);padding:6px;outline:2px solid var(--ddti-accent);outline-offset:3px}
-.ddti-wheel-center .entry-ddti-card[hidden]{display:none}
-.ddti-wheel-center .entry-ddti-card>svg{width:clamp(84px,41cqw,126px)}
+.ddti-reel{width:100%;min-width:0;overflow:hidden;margin-bottom:20px;padding:8px 0;container-type:inline-size;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.ddti-reel-track{position:relative;display:flex;align-items:center;width:max-content;gap:12px}
+.ddti-reel .entry-ddti-card{flex:none;grid-template-columns:minmax(0,1fr);align-content:center;gap:2px;width:clamp(132px,56cqw,164px);padding:6px;border-radius:50%;aspect-ratio:1;box-shadow:0 3px 8px #174D3725}
+.ddti-reel .entry-ddti-card>b{font-size:14px;line-height:1.2}
+.ddti-reel .entry-ddti-card>svg{width:clamp(84px,41cqw,126px);height:auto;aspect-ratio:160/150}
+.ddti-reel[data-phase="settled"] [data-ddti-result]{outline:2px solid var(--ddti-accent);outline-offset:3px}
 .type-loading-dots{display:flex;gap:8px;margin-top:24px;min-height:8px;align-items:center}
 .type-loading-dots i{width:6px;height:6px;border-radius:50%;background:var(--pri);animation:type-dot-breathe 1.2s ease-in-out infinite}
 .type-loading-dots i:nth-child(2){animation-delay:.15s}
@@ -4466,12 +4458,10 @@ function ask(){
 }
 function personalityLoadingMarkup(){
  var key=calcType().key,types=Object.keys(T),at=types.indexOf(key);
- var order=types.slice(at).concat(types.slice(0,at)),pitch=360/order.length;
- var orbit=order.map(function(type,i){
-  return '<div class="ddti-wheel-slot" style="--wheel-angle:'+(i*pitch)+'deg">'+entryDdtiCard(type)+'</div>';
- }).join('');
- var previews=order.map(function(type,i){return entryDdtiCard(type,i===0)}).join('');
- return '<div class="center type-loading" role="status" aria-live="polite"><div class="ddti-reel" aria-hidden="true"><div class="ddti-wheel"><div class="ddti-wheel-orbit">'+orbit+'</div><div class="ddti-wheel-center">'+previews+'</div></div></div><h1>DDTI를 알아보고 있어요.</h1></div>';
+ var order=types.slice(at+1).concat(types.slice(0,at+1)),cards=[key].concat(order,order.slice(0,2));
+ return '<div class="center type-loading" role="status" aria-live="polite"><div class="ddti-reel" aria-hidden="true"><div class="ddti-reel-track">'+cards.map(function(type,i){
+  return entryDdtiCard(type,i===order.length);
+ }).join('')+'</div></div><h1>DDTI를 알아보고 있어요.</h1></div>';
 }
 function load(){
  app.className="app signup signup-loading";app.innerHTML=signupHeader()+ost(3)+bar(Q.length)+personalityLoadingMarkup();
@@ -4479,26 +4469,19 @@ function load(){
 }
 function scheduleTypeResult(render){
  if(!viewMotionEnabled()){render();return}
- var reel=app.querySelector('.ddti-reel'),orbit=reel.querySelector('.ddti-wheel-orbit');
- var cards=Array.from(reel.querySelector('.ddti-wheel-center').children),count=cards.length;
- var selected=1,duration=2200,frame=null,finished=false;
- cards.forEach(function(card,i){card.hidden=i!==selected});
- var spin=orbit.animate([{transform:'rotate('+(360-360/count)+'deg)'},{transform:'rotate(0deg)'}],{duration:duration,easing:'cubic-bezier(.18,.51,.27,1)',fill:'both'});
+ var reel=app.querySelector('.ddti-reel'),track=reel.firstElementChild,winner=track.querySelector('[data-ddti-result]'),duration=2400,finished=false;
+ function align(card){return 'translateX('+(reel.clientWidth/2-card.offsetLeft-card.offsetWidth/2)+'px)'}
+ function frames(){return [{transform:align(track.children[1])},{transform:align(winner)}]}
+ var spin=track.animate(frames(),{duration:duration,easing:'cubic-bezier(.16,.55,.28,1)',fill:'both'});
+ var resize=new ResizeObserver(function(){if(reel.isConnected)spin.effect.setKeyframes(frames())});
+ resize.observe(reel);
  var timer=setTimeout(finish,duration+90);
  spin.finished.then(finish,function(){});
- frame=requestAnimationFrame(update);
- function show(i){if(i===selected)return;cards[selected].hidden=true;cards[i].hidden=false;selected=i}
- function update(){
-  if(finished||!reel.isConnected)return;
-  var progress=spin.effect.getComputedTiming().progress||0;
-  show((1+Math.round(progress*(count-1)))%count);
-  frame=requestAnimationFrame(update);
- }
  function finish(){
-  if(finished)return;finished=true;clearTimeout(timer);cancelAnimationFrame(frame);spin.cancel();
-  if(!reel.isConnected)return;
-  show(0);reel.dataset.phase='settled';
-  setTimeout(function(){if(reel.isConnected)revealDdtiResult(render,reel,cards[0])},90);
+  if(finished)return;finished=true;clearTimeout(timer);resize.disconnect();
+  if(!reel.isConnected){spin.cancel();return}
+  track.style.transform=align(winner);spin.cancel();reel.dataset.phase='settled';
+  setTimeout(function(){if(reel.isConnected)revealDdtiResult(render,reel,winner)},90);
  }
 }
 function revealDdtiResult(render,reel,winner){
@@ -4507,7 +4490,7 @@ function revealDdtiResult(render,reel,winner){
  var drawing=art.cloneNode(true),snapshot=reel.cloneNode(true),surface=getComputedStyle(app).backgroundColor;
  var zoom=reelBounds.width/reel.offsetWidth||1;
  Object.assign(snapshot.style,{margin:'0',width:reel.offsetWidth+'px',height:reel.offsetHeight+'px',zoom:String(zoom)});
- snapshot.querySelector('.ddti-wheel-center [data-ddti-result] svg').style.visibility='hidden';
+ snapshot.querySelector('[data-ddti-result] svg').style.visibility='hidden';
  render();
  var result=app.querySelector('.tcard>svg'),matrix=result?.querySelector('.ddti-result-art')?.getScreenCTM();
  if(!matrix||!from.width||!from.height)return;
