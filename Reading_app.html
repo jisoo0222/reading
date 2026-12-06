@@ -3239,8 +3239,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.onb .ob-actions .btn,
 #app.signup-intro .tin>#tig{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;padding:0 8px;border-radius:12px;font-size:16px;font-weight:700;white-space:nowrap}
 #app.onb #obprev[hidden]{display:none}
-#app.onb .ob-actions .ic{width:18px;height:18px;flex:none}
-#app.onb .obgo.is-start .ic{display:none}
 #app.onb .obp:first-child .obi{container-type:size}
 .entry-ddti{width:100%;display:grid;gap:clamp(8px,3cqh,14px);overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
 .entry-ddti-track{display:flex;width:max-content}
@@ -4448,7 +4446,7 @@ function bar(n){var s="";for(var i=0;i<Q.length;i++)s+='<i class="'+(i<n?"on":""
 function ask(){
  app.className="app signup signup-quiz";var q=Q[step];
  var o=q.o.map(function(x,i){return'<button class="opt" data-i="'+i+'" aria-pressed="'+(ans[step]===i)+'"><span>'+x+'</span><span class="mk"></span></button>'}).join("");
- app.innerHTML=signupHeader()+ost(3)+bar(step+1)+'<p class="hint qhn">'+q.h+'</p><h1>'+esc(q.t).replace('\n','<br>')+'</h1><div class="opts">'+o+'</div><div class="foot">'+'<button class="btn ghost" id="bk">이전</button>'+'<button class="btn" id="nx">'+(step===Q.length-1?"프로필 만들기":"다음")+'</button></div>';
+ app.innerHTML=signupHeader(false,"DDTI")+ost(3)+bar(step+1)+'<p class="hint qhn">'+q.h+'</p><h1>'+esc(q.t).replace('\n','<br>')+'</h1><div class="opts">'+o+'</div><div class="foot">'+'<button class="btn ghost" id="bk">이전</button>'+'<button class="btn" id="nx">'+(step===Q.length-1?"프로필 만들기":"다음")+'</button></div>';
  var nx=document.getElementById("nx");nx.disabled=ans[step]===null;
  app.querySelectorAll(".opt").forEach(function(b){b.onclick=function(){
   ans[step]=+b.dataset.i;
@@ -4464,7 +4462,7 @@ function personalityLoadingMarkup(){
  }).join('')+'</div></div><h1>DDTI를 알아보고 있어요!</h1></div>';
 }
 function load(){
- app.className="app signup signup-loading";app.innerHTML=signupHeader()+ost(3)+bar(Q.length)+personalityLoadingMarkup();
+ app.className="app signup signup-loading";app.innerHTML=signupHeader(false,"DDTI")+ost(3)+bar(Q.length)+personalityLoadingMarkup();
  scheduleTypeResult(result);
 }
 function scheduleTypeResult(render){
@@ -4560,7 +4558,7 @@ function testRes(){
 function result(){
  app.className="app type-result entry-result";
  var c=calcType(),key=c.key,t=c.t,names=c.names,rows=c.rows;RKEY=key;
- app.innerHTML=signupHeader()+bar(Q.length)+'<h1>DDTI 결과가 나왔어요.</h1>'+ddtiResultCard(c)+ddtiResultActions(c.key)
+ app.innerHTML=signupHeader(false,"DDTI")+bar(Q.length)+'<h1>DDTI 결과가 나왔어요.</h1>'+ddtiResultCard(c)+ddtiResultActions(c.key)
  +'<div class="sec type-analysis"><h3>DDTI 자세히 보기</h3>'+rows+'</div>'
  +'<div class="foot rsf"><button class="btn ghost" id="re">다시 하기</button><button class="btn" id="go">홈으로 가기</button></div>';
  document.getElementById("go").onclick=completeSignupHome;
@@ -4568,7 +4566,7 @@ function result(){
  document.getElementById("re").onclick=function(){step=0;ans=[null,null,null,null];ask()};
 }
 var AGE=null,GOAL=null,AGES=["10대","20대","30대","40대","50대 이상"],GO=[[10,""],[30,""],[50,""]],RDY={d:"",p:{}};
-function signupHeader(back){return '<div class="sh2 signup-heading">'+(back?'<button class="ib" id="signup-back" aria-label="뒤로" title="계정 정보로 돌아가기">'+ic("back")+'</button>':'<span class="sp3"></span>')+'<h2>회원가입</h2><span class="sp3"></span></div>'}
+function signupHeader(back,title="회원가입"){return '<div class="sh2 signup-heading">'+(back?'<button class="ib" id="signup-back" aria-label="뒤로" title="계정 정보로 돌아가기">'+ic("back")+'</button>':'<span class="sp3"></span>')+'<h2>'+title+'</h2><span class="sp3"></span></div>'}
 function ost(n){return'<ol class="ost" aria-label="가입 단계 '+n+'/3">'+["기본 정보","독서 목표","DDTI"].map(function(t,i){return'<li class="'+(i+1<n?"dn":i+1===n?"on":"")+'"'+(i+1===n?' aria-current="step"':'')+'><b>'+(i+1)+'</b><span>'+t+'</span></li>'}).join("")+'</ol>'}
 var SIGNUP_AGE_CONFIRMED=false;
 function info(confirmExisting){
@@ -4638,7 +4636,7 @@ function goal(){
 function tiIntro(){
  app.className="app signup signup-intro";
  var art='<div class="ddti-art" aria-hidden="true">'+entryDdtiScene(1)+'</div>';
- app.innerHTML=signupHeader()+ost(3)+'<div class="tin">'+art+'<div><h1>나의 DDTI 알아보기</h1><p class="hint tis">네 가지 질문에 답하면<br>취향에 맞는 책을 추천해요.</p></div>'
+ app.innerHTML=signupHeader(false,"DDTI")+ost(3)+'<div class="tin">'+art+'<div><h1>나의 DDTI 알아보기</h1><p class="hint tis">네 가지 질문에 답하면<br>취향에 맞는 책을 추천해요.</p></div>'
  +'<button class="btn" id="tig" type="button">시작하기</button></div>'
  +'<div class="foot"><button class="btn ghost" id="tib" type="button">이전</button><button class="tsk" id="tsk" type="button">검사 건너뛰기</button></div>';
  document.getElementById("tib").onclick=goal;document.getElementById("tig").onclick=function(){SKT=0;step=0;ask()};
@@ -7900,15 +7898,14 @@ function onb(){
  var T=[["내 취향에 맞는 책을 만나요.","16가지 DDTI로 나에게 맞는 책을 찾아봐요."],["읽은 문장을 함께 나눠요.","좋아하는 문장에 코멘트를 남겨요."],["똑독 문구점에서 책을 꾸며요.","책을 읽으면 포인트가 쌓여요.\n모은 포인트로 형광펜과 스티커를 골라요."]];
  app.innerHTML='<div class="obw" role="region" aria-label="똑독 소개"><button class="obskip" id="obskip" type="button">건너뛰기</button><div class="obs" id="obs">'+T.map(function(t,i){return'<section class="obp" aria-label="'+(i+1)+' / '+T.length+'"><h1>'+t[0]+'</h1><p>'+t[1]+'</p><div class="obi" aria-hidden="true"><div class="entry-art">'+entryScene(i)+'</div></div></section>'}).join("")+'</div>'
   +'<div class="obf"><div class="obdt" id="obdt">'+T.map(function(_,i){return'<button type="button" aria-label="'+(i+1)+'번째 소개 보기" aria-current="'+(i===0)+'"></button>'}).join("")+'</div>'
-  +'<div class="ob-actions"><button class="btn ghost" id="obprev" type="button" hidden>'+ic('back')+'이전</button><button class="btn obgo" id="obgo" type="button"><span>다음</span>'+ic('next')+'</button></div></div></div>';
- var sc=document.getElementById("obs"),panels=sc.querySelectorAll('.obp'),dt=document.querySelectorAll("#obdt button"),prev=document.getElementById("obprev"),go=document.getElementById("obgo"),goLabel=go.firstElementChild,skip=document.getElementById("obskip"),cur=0,drag=null,ignoreClickUntil=0,settling=false,settleTimer=null;
+  +'<div class="ob-actions"><button class="btn ghost" id="obprev" type="button" hidden>이전</button><button class="btn" id="obgo" type="button">다음</button></div></div></div>';
+ var sc=document.getElementById("obs"),panels=sc.querySelectorAll('.obp'),dt=document.querySelectorAll("#obdt button"),prev=document.getElementById("obprev"),go=document.getElementById("obgo"),skip=document.getElementById("obskip"),cur=0,drag=null,ignoreClickUntil=0,settling=false,settleTimer=null;
  sc.tabIndex=0;sc.setAttribute("aria-label","똑독 소개.\n왼쪽과 오른쪽 방향키로 넘길 수 있어요.");
  function clamp(i){return Math.max(0,Math.min(dt.length-1,i))}
  function sync(n){
   dt.forEach(function(d,k){d.setAttribute("aria-current",String(k===n))});
   var last=n===dt.length-1,label=last?"똑독 시작하기":"다음";
-  if(goLabel.textContent!==label)goLabel.textContent=label;
-  go.classList.toggle("is-start",last);
+  if(go.textContent!==label)go.textContent=label;
   if((n===0&&document.activeElement===prev)||(last&&document.activeElement===skip))go.focus({preventScroll:true});
   prev.hidden=n===0;skip.hidden=last;
  }
