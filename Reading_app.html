@@ -2128,9 +2128,9 @@ body:has(.app.hso) #pawf{display:none!important}
 .signup-heading h2{flex:1;text-align:center}
 .consent-popup{position:fixed;inset:0;margin:auto;width:calc(100% - 40px);max-width:372px;max-height:calc(100dvh - 48px);padding:24px;border:0;border-radius:20px;background:var(--card);color:var(--ink);font:inherit;word-break:keep-all;overflow-y:auto;box-shadow:0 16px 48px rgba(0,0,0,.18)}
 .consent-popup::backdrop{background:rgba(0,0,0,.4)}
-#app #home-guide{position:absolute;inset:0;z-index:40;overflow:hidden;pointer-events:none;color:#17241C}
-#home-guide:has(>.home-guide-spot[hidden]){background:#10221947}
-.home-guide-spot{position:absolute;border-radius:12px;box-shadow:0 0 0 2px #94D7AD,0 0 0 9999px #10221947}
+#app #home-guide{--guide-dim:#10221966;position:absolute;inset:0;z-index:51;overflow:hidden;pointer-events:none;color:#17241C}
+#home-guide:has(>.home-guide-spot[hidden]){background:var(--guide-dim)}
+.home-guide-spot{position:absolute;border-radius:12px;box-shadow:0 0 0 2px #94D7AD,0 0 0 9999px var(--guide-dim)}
 .home-guide-card{position:absolute;z-index:1;pointer-events:auto;width:min(288px,calc(100% - 24px));background:#FFFFFF;border-radius:16px;box-shadow:0 8px 24px #17241C45;isolation:isolate}
 .home-guide-card[data-side]::before{content:"";position:absolute;left:var(--home-guide-arrow);width:12px;height:12px;background:#FFFFFF;transform:translateX(-50%) rotate(45deg);z-index:-1}
 .home-guide-card[data-side="above"]::before{bottom:-6px}
