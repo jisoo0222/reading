@@ -3482,7 +3482,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .reader-coach-actions .reader-coach-skip{padding-inline:5px;font-size:13px;font-weight:600;background:transparent;color:var(--reader-muted)}
 .reader-coach-prev{background:var(--reader-soft);color:var(--reader-ink)}
 .reader-coach-next{background:var(--reader-accent);color:var(--reader-surface)}
-#app.rd #reader-guide{width:100%;margin-top:12px;flex:none}
 #app.rd #tut button:focus-visible{outline:2px solid var(--reader-accent);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){#ptt{transition:none}#app.rd #cp{transition:none}}
 
@@ -3560,10 +3559,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.rd #cp .pc{font:500 14px/1.5 Pretendard,sans-serif;color:var(--reader-muted);margin-top:12px}
 #app.rd #sheet{border:1px solid var(--reader-line);border-bottom:0;border-radius:15px 15px 0 0!important;background:var(--reader-surface);color:var(--reader-ink);padding:24px 20px 20px;max-height:calc(100% - 100px);overflow-y:auto}
 #app.rd #sheet :is(h3,.sg b){color:var(--reader-ink);font-weight:700}
-#app.rd #sheet .sg{margin-bottom:20px}
-#app.rd #sheet .sg>div{gap:8px}
-#app.rd #sheet .sg button{min-height:48px;padding:10px 8px;border:1px solid var(--reader-line);background:var(--reader-surface);border-radius:10px;color:var(--reader-ink);font:500 14px/1.5 Pretendard,sans-serif}
-#app.rd #sheet .sg button[aria-pressed=true]{background:var(--reader-soft);border-color:var(--reader-accent);box-shadow:inset 0 0 0 1px var(--reader-accent);color:var(--reader-accent);font-weight:700}
+#app.rd #sheet:has(>.reader-settings-panel){max-height:calc(100% - 48px);padding-top:12px}
+.reader-settings-header{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;margin-bottom:8px}
+#app.rd #sheet .reader-settings-header h3{margin:0;font-size:20px}
+#app.rd #reader-guide{min-height:48px;padding:0 2px;border:0;background:transparent;color:var(--reader-accent);font:650 13px/1.4 Pretendard,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.reader-setting-group{min-width:0;margin:0 0 12px;padding:0;border:0}
+.reader-setting-group legend{margin-bottom:5px;padding:0;color:var(--reader-ink);font-size:14px;font-weight:750}
+.reader-setting-choices{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:3px;border:1px solid var(--reader-line);border-radius:12px;background:var(--reader-canvas)}
+.reader-setting-option{position:relative;display:grid;min-width:0;cursor:pointer}
+.reader-setting-option>span{display:grid;place-items:center;min-height:48px;padding:4px;border-radius:8px;color:var(--reader-muted);font-size:14px;font-weight:600;text-align:center}
+.reader-setting-option>input:checked+span{background:var(--reader-accent);color:var(--reader-surface);font-weight:750}
+.reader-setting-option>input:focus-visible+span{outline:2px solid var(--reader-accent);outline-offset:2px}
 #app.rd #sheet .reader-switch-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 16px;padding:10px 12px;border:1px solid var(--reader-line);border-radius:10px;background:var(--reader-surface);color:var(--reader-ink)}
 #app.rd #sheet .reader-switch-row small{display:block;margin:4px 0 0;color:var(--reader-muted);font-size:14px;line-height:1.5}
 #app.rd.night{--switch-border:var(--reader-muted);--switch-off:var(--reader-soft);--switch-on:var(--reader-accent);--switch-knob:var(--reader-canvas)}
@@ -6753,6 +6759,7 @@ function dictionaryLink(url,label){
  return '<a class="dict-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>'
 }
 var MMO={},eid=null,drg=null,MDF="#F3EDE7",csp,S,und,my,tool,cid,pg,cur,busy,BM,TH=["","형광펜을 칠할 문장을 눌러 주세요.","","코멘트를 남길 문장을 눌러 주세요."];
+var demoReaderGuideSeen=false;
 function reader(k){
  useBk(typeof k==="number"?k:DEF);touchBk(BK);
  if(!S){S={f:1,n:0,m:0,s:0,ff:0};und={};my={};BM=[];MMO={}}tool=0;eid=null;drg=null;busy=false;cur=cur||0;pg=pg||PGN[0];
@@ -6947,9 +6954,17 @@ function reader(k){
   if(d>0){un.innerHTML=pH(n);lf.style.transition="transform .6s ease";lf.style.transform="rotateY(-100deg)"}
   else{un.innerHTML=pH(cur);lf.style.transition="none";lf.innerHTML=pH(n);lf.style.transform="rotateY(-100deg)";void lf.offsetWidth;lf.style.transition="transform .6s ease";lf.style.transform="none"}
   setTimeout(fin,620)}
- function sg(l,k,o){return'<div class="sg"><b>'+l+'</b><div role="group" aria-label="'+l+'">'+o.map(function(t,i){return'<button type="button" data-k="'+k+'" data-i="'+i+'" aria-pressed="'+(S[k]===i)+'">'+t+'</button>'}).join("")+'</div></div>'}
+ function sg(label,key,options){
+  return '<fieldset class="reader-setting-group"><legend>'+label+'</legend><div class="reader-setting-choices">'+options.map(function(text,i){
+   return '<label class="reader-setting-option"><input class="sr" type="radio" name="reader-setting-'+key+'" data-reader-setting="'+key+'" value="'+i+'"'+(S[key]===i?' checked':'')+'><span>'+text+'</span></label>';
+  }).join("")+'</div></fieldset>';
+ }
  function spoilerSwitch(id,on,help){return'<div class="reader-switch-row"><div><b>스포 방지</b><small id="'+id+'-help">'+help+'</small></div>'+switchControl(id,'스포 방지',on,id+'-help')+'</div>'}
- function st(){so('<h3>읽기 설정</h3>'+sg("화면 모드","n",["낮","밤"])+sg("읽기 모드","m",["넘김","스크롤"])+sg("글자 크기","f",["작게","보통","크게"])+sg("글씨체","ff",["명조체","고딕"])+spoilerSwitch('reader-spoiler',S.s===0,'스포일러가 있는 코멘트를 가려요.')+'<button class="btn ghost" id="reader-guide" type="button">읽기 안내 다시 보기</button>')}
+ function st(){
+  so('<section class="reader-settings-panel"><div class="reader-settings-header"><h3>읽기 설정</h3><button id="reader-guide" type="button">읽기 안내 다시 보기</button></div>'
+   +sg("화면 모드","n",["낮","밤"])+sg("읽기 모드","m",["넘김","스크롤"])+sg("글자 크기","f",["작게","보통","크게"])+sg("글씨체","ff",["명조체","고딕"])
+   +spoilerSwitch('reader-spoiler',S.s===0,'스포일러가 있는 코멘트를 가려요.')+'</section>');
+ }
  function commentEditor(quote){csp=false;so((quote?'<p class="sm lgq" style="margin:0 0 10px">“'+esc(quote)+'”</p>':'')+'<textarea id="ta" rows="3" placeholder="이 문장에 남길 코멘트" aria-label="코멘트"></textarea>'+spoilerSwitch('comment-spoiler',false,'이 쪽을 아직 읽지 않은 메이트에게 코멘트를 가려요.')+'<button class="btn" id="sv" style="width:100%">저장</button>')}
   function commentList(){
    var rows=[];
@@ -7176,8 +7191,13 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
   else if(b.id==="ca")addc()
    else if(b.id==='comment-spoiler'){csp=!csp;b.setAttribute('aria-checked',csp)}
    else if(b.id==='reader-spoiler'){S.s=S.s===0?1:0;b.setAttribute('aria-checked',S.s===0);rt()}
-   else if(b.dataset.k){if(busy)return;syncScrollPage();S[b.dataset.k]=+b.dataset.i;ap();rt();pr();b.parentElement.querySelectorAll('button').forEach(function(option){option.setAttribute('aria-pressed',option===b)})}
   else if(b.id==="sv"){var v=document.getElementById("ta").value.trim();if(v){my[cid]={t:v,sp:csp};CMTS.unshift({b:BT,t:v,d:todayStr(),tm:hm(),ts:Date.now()});rt()}sc()}
+ });
+ sheet.addEventListener("change",function(e){
+  var input=e.target.closest('input[data-reader-setting]');if(!input)return;
+  var key=input.dataset.readerSetting;
+  if(busy){sheet.querySelector('input[data-reader-setting="'+key+'"][value="'+S[key]+'"]').checked=true;return}
+  syncScrollPage();S[key]=+input.value;ap();rt();pr();
  });
  var wordSearchVersion=0,wordSearchComposing=false;
  async function wsr(){
@@ -7311,8 +7331,8 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
   var y=above>=top?above:below+menu.height<=bottom?below:y1-top>bottom-y2?top:bottom-menu.height;
   selb.style.left=(x-appRect.left)/sx-app.clientLeft+app.scrollLeft+"px";selb.style.top=(y-appRect.top)/sy-app.clientTop+app.scrollTop+"px";
  }
- var readerGuideKey="ddokdok.reader-guide-v2",readerGuideSeen=!!window.TUTD;
- try{readerGuideSeen=readerGuideSeen||localStorage.getItem(readerGuideKey)==="1"}catch(e){}
+ var readerGuideKey="ddokdok.reader-guide-v2",demoGuide=cmIsDemo(),readerGuideSeen=demoGuide?demoReaderGuideSeen:!!window.TUTD;
+ if(!demoGuide)try{readerGuideSeen=readerGuideSeen||localStorage.getItem(readerGuideKey)==="1"}catch(e){}
  if(!readerGuideSeen)setTimeout(tut,400);
  function tut(returnTo){
   if(!lf.isConnected||app.querySelector("#tut,#sheet.on,#dlg,dialog[open]"))return;
@@ -7375,8 +7395,9 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
   }
   function done(){
    if(!active())return;
-   readerGuideSeen=window.TUTD=true;
-   try{localStorage.setItem(readerGuideKey,"1")}catch(e){}
+   readerGuideSeen=true;
+   if(demoGuide)demoReaderGuideSeen=true;
+   else{window.TUTD=true;try{localStorage.setItem(readerGuideKey,"1")}catch(e){}}
    var resumed=cleanup();cpClose();(returnTo||grb).focus({preventScroll:true});if(!resumed)toast("이제 편하게 읽어 보세요.")
   }
   function goTo(next){
@@ -8476,7 +8497,7 @@ function requireLogin(reason,after){
 function loginComplete(provider){
  REAL_SOCIAL={status:'idle',authenticated:false,friends:[],incoming:[],pending:null,at:0};
  AUTH_SESSION.signedIn=true;AUTH_SESSION.provider=provider;
- if(provider==='demo'){PT=5000;recordPoints(PT,'테스트 포인트 지급')}
+ if(provider==='demo'){demoReaderGuideSeen=false;PT=5000;recordPoints(PT,'테스트 포인트 지급')}
  try{if(provider==='google')sessionStorage.setItem('ddok_preview_auth',provider);else sessionStorage.removeItem('ddok_preview_auth')}catch(e){}
  if(NEW_ACCOUNT)LOGIN_STATE=null;archiveSave();var next=AUTH_NEXT;AUTH_NEXT=null;if(next)next();else home();
 }
