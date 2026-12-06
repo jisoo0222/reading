@@ -4075,6 +4075,8 @@ body{font-size:var(--font-body)}
 #app .item-colors button{display:grid;place-items:center;flex:none;width:48px;min-height:48px;padding:0;border:0;background:transparent;border-radius:50%}
 .item-colors button>span{width:28px;height:28px;border-radius:50%;border:1px solid #91A599;background:var(--item-swatch)}
 .item-colors button[aria-pressed="true"]>span{outline:2px solid var(--pri);outline-offset:2px}
+#app.shp #sheet[data-c="PN"] .gp{background:transparent;border:0}
+#app.shp #sheet[data-c="PN"] .item-colors button[aria-pressed="true"]>span{outline:none}
 #app.rd #dlg .reader-item-colors{margin:10px 0 12px}
 #app.rd #dlg .reader-item-colors>b{display:block;font-size:14px}
 /* 짧은 상태 전환과 실제 요청 중인 로딩만 움직여요. */
@@ -5648,8 +5650,9 @@ function shop(){
   var own=AUTH_SESSION.signedIn&&!!OWN[id],low=AUTH_SESSION.signedIn&&PT<p;
   var selected=itemColorIndex(c,i,color??(c==="PN"&&!own?shopStickerSample(i):undefined));
   var sw=c==="TH"?"":'<div class="sg shop-colors"><b>색상</b><p>'+(own?'원하는 색을 골라 쓸 수 있어요.':'한 번 사면 모든 색을 쓸 수 있어요.')+'</p><div class="item-colors" role="group" aria-label="'+(own?'색상 고르기':'색상 미리 보기')+'">'+itemColorButtons(c,selected)+'</div></div>';
+  var grid=c==="PN"?'':'<svg class="gpb" aria-hidden="true"><defs><pattern id="gpt" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="currentColor" stroke-width="1" opacity=".3"/></pattern></defs><rect width="100%" height="100%" fill="url(#gpt)"/></svg>';
   sheet.dataset.c=c;sheet.dataset.i=i;
-  sheet.innerHTML='<h3 class="dh">'+t[0]+'</h3><div class="gp"><svg class="gpb" aria-hidden="true"><defs><pattern id="gpt" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="currentColor" stroke-width="1" opacity=".3"/></pattern></defs><rect width="100%" height="100%" fill="url(#gpt)"/></svg><div class="gpv">'+pv(c,i,itemPalette(c)[selected])+'</div></div>'+sw
+  sheet.innerHTML='<h3 class="dh">'+t[0]+'</h3><div class="gp">'+grid+'<div class="gpv">'+pv(c,i,itemPalette(c)[selected])+'</div></div>'+sw
    +'<p class="pr3">가격 <b>'+(p?p+"P":"무료")+'</b> · 내 포인트 '+(AUTH_SESSION.signedIn?PT:0).toLocaleString('ko-KR')+'P</p><button class="btn" id="buy" style="width:100%"'+(own||low?" disabled":"")+'>'+(own?"보유 중":low?"포인트가 부족해요.":"구매")+'</button>'+(own?'<button class="btn" id="go" style="width:100%;margin-top:8px">문구 보관함에서 적용하기</button>':'')+'<button class="btn ghost cl">닫기</button>';
   sheet.classList.add("on");ov.classList.add("on")}
  draw();
