@@ -4459,7 +4459,7 @@ function personalityLoadingMarkup(){
  var order=types.slice(at+1).concat(types.slice(0,at+1)),cards=[key].concat(order,order.slice(0,2));
  return '<div class="center type-loading" role="status" aria-live="polite"><div class="ddti-reel" aria-hidden="true"><div class="ddti-reel-track">'+cards.map(function(type,i){
   return ddtiReelCard(type,i===order.length);
- }).join('')+'</div></div><h1>DDTI를 알아보고 있어요.</h1></div>';
+ }).join('')+'</div></div><h1>DDTI를 알아보고 있어요!</h1></div>';
 }
 function load(){
  app.className="app signup signup-loading";app.innerHTML=signupHeader()+ost(3)+bar(Q.length)+personalityLoadingMarkup();
