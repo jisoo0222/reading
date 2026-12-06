@@ -730,6 +730,7 @@ button.cd{font:inherit;color:var(--ink);background:none;cursor:pointer;padding:0
 .s.cm{background:none;text-decoration:underline;text-decoration-color:var(--cmc,var(--pri));text-decoration-thickness:2px;text-underline-offset:5px}.zen .s.cm{text-decoration:none}
 mark.hl{--hl-paint:#FFEB5F94;color:inherit;background:linear-gradient(var(--hl-paint),var(--hl-paint)) left bottom/100% var(--hl-height,.7em) no-repeat;padding:0 1px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 mark.hl.hl-dotted{background:radial-gradient(circle closest-side,var(--hl-paint) 90%,transparent) left bottom/.48em .24em repeat-x}
+mark.hl[data-highlight-start]{cursor:pointer}
 
 .hpv{font-size:15px!important;color:var(--ink)!important;background:var(--bg);border-radius:12px;padding:14px;margin:4px 0 12px;line-height:1.9}.hcr{display:grid!important;place-items:center;background:var(--bg);width:34px!important;aspect-ratio:auto!important;height:34px;border-radius:8px!important;font-style:normal;font-size:15px;font-weight:700;color:var(--ink)}
 .cdi{background:var(--bg);border-radius:12px;padding:12px 14px;margin:6px 0 14px;font-size:14px;color:var(--sub);line-height:1.55}.cdi p{margin:0 0 6px;color:var(--ink)}.cdi ul{margin:0;padding-left:16px}.cdi li+li{margin-top:2px}
@@ -3576,6 +3577,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.app.rd #sheet button:focus-visible{outline-color:var(--reader-accent)!important}
 #app.rd #sheet .cl{min-height:56px;background:var(--reader-surface)!important;color:var(--reader-accent)!important;border:1px solid var(--reader-accent)!important;border-radius:12px!important;font-size:16px}
 #app.rd #sheet :is(input,textarea){border:1px solid var(--reader-line);border-radius:10px;background:var(--reader-canvas);color:var(--reader-ink)}
+#app.rd #sheet :is(.reader-comment-editor,.reader-note-panel)>h3{margin:0 0 12px;font-size:20px}
+#app.rd #sheet .reader-note-quote{max-height:8em;overflow:auto;margin:0 0 14px;padding:10px 12px;border-left:3px solid var(--reader-line);border-radius:0 8px 8px 0;background:var(--reader-canvas);color:var(--reader-muted);font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+#app.rd #sheet .reader-comment-editor>label{display:block;margin-bottom:6px;font-size:14px;font-weight:750}
+#app.rd #sheet .reader-comment-editor textarea{display:block;width:100%;min-height:104px;margin:0 0 12px;padding:12px;line-height:1.6}
+.reader-comment-actions{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+#app.rd #sheet .reader-comment-actions .cl{margin:0}
+#app.rd #sheet .reader-note-body{margin:0 0 12px;padding:12px;border-radius:10px;background:var(--reader-canvas);line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+#app.rd #sheet .reader-note-meta{display:block;margin:0 0 10px;color:var(--reader-muted);font-size:13px}
+#app.rd #sheet .reader-note-delete{width:100%}
+#app.rd mark.hl[data-highlight-start]:focus-visible{outline:2px solid var(--reader-accent);outline-offset:2px}
 /* 밤 모드의 공통 팝업에도 독서 화면 색을 적용해요. */
 #app.rd.night :is(#dlg,#sheet){
  --bg:var(--reader-canvas);--card:var(--reader-surface);--ink:var(--reader-ink);
@@ -6627,12 +6638,13 @@ function applyItem(c,i){var id=c+i,t=ITM[c][i],k=itemColorIndex(c,i);AP[c]=id;
  if(c==="HL")UL={c:COL[k],w:Math.max(2,Math.round(t[1]/3)),bg:1,h:Math.min(1.25,.4+t[1]/18).toFixed(2)+"em",o:i===2?.55:1};
  if(c==="PN")MMC=SCOL[k];
  if(c==="TH")THI=i}
-function highlightMark(text,pen,color){
+function highlightMark(text,pen,color,range){
+ var action=range?' data-highlight-start="'+Number(range[0])+'" data-highlight-end="'+Number(range[1])+'" role="button" tabindex="0" aria-haspopup="dialog"':'';
  var item=ITM.HL[pen];
- if(!item)return '<mark class="hl">'+text+'</mark>';
+ if(!item)return '<mark class="hl"'+action+'>'+text+'</mark>';
  var paint=COL[itemColorIndex('HL',pen,color)]+(pen===2?'73':'CC');
  var height=Math.min(1.25,.4+item[1]/18).toFixed(2);
- return '<mark class="hl'+(pen===5?' hl-dotted':'')+'" style="--hl-paint:'+paint+';--hl-height:'+height+'em">'+text+'</mark>';
+ return '<mark class="hl'+(pen===5?' hl-dotted':'')+'"'+action+' style="--hl-paint:'+paint+';--hl-height:'+height+'em">'+text+'</mark>';
 }
 function vault(t,back){
  app.className="app";t=2;
@@ -6782,7 +6794,12 @@ function reader(k){
   if(dictionaryHighlights)dictionaryHighlights.delete("dictionary-selection");
   else if(selRange())window.getSelection().removeAllRanges();
  }
- function so(h){closeFriendComment();clearDictionaryDim();sheet.innerHTML=h+'<button class="btn ghost cl">닫기</button>';sheet.classList.add("on");ov.classList.add("on")}
+ function so(h,showClose=true){
+  closeFriendComment();clearDictionaryDim();sheet.innerHTML=h+(showClose?'<button class="btn ghost cl" type="button">닫기</button>':'');
+  var title=sheet.querySelector('h3');
+  if(title)sheet.setAttribute('aria-label',title.textContent);else sheet.removeAttribute('aria-label');
+  sheet.classList.add("on");ov.classList.add("on");
+ }
  function sc(){clearDictionaryDim();sheet.classList.remove("on");ov.classList.remove("on")}
  function ap(){app.classList.toggle("night",S.n===1);app.classList.toggle("sans",S.ff===1);app.style.setProperty("--fs",[14,16,19][S.f]+"px");app.classList.toggle("ulbg",!!UL.bg);
   ["--ulc","--ulw","--bmc","--mmc","--ulh","--ulo"].forEach(function(k,j){var v=[UL.c,UL.w+"px",BMV.c,MMC,UL.c&&UL.h,UL.c&&UL.o][j];if(j===1&&!UL.c)v="";v?app.style.setProperty(k,v):app.style.removeProperty(k)});thm()}
@@ -6826,10 +6843,10 @@ function reader(k){
    var mate=CM[x.c],vc=mate&&cmOK(mate.n),accent=vc?commentAccent(mate):"";
    var colorStyle=accent?' style="--comment-color:'+accent+';--comment-name-ink:'+commentNameInk(accent)+'"':'';
    var tg=vc?'<button class="ct" type="button" data-c="'+x.c+'" aria-haspopup="dialog" aria-controls="reader-comment-popover" aria-expanded="false"><span class="reader-comment-name"'+colorStyle+'><i class="ctv" aria-hidden="true"></i>'+esc(mate.n)+(S.s===0&&mate.sp?" (스포주의)":"")+'</span></button>':'';
-  if(my[id])tg+='<button class="ct me" data-m="'+id+'">내 코멘트'+(my[id].sp?" (스포 방지)":"")+'</button>';
+  if(my[id])tg+='<button class="ct me" type="button" aria-haspopup="dialog" data-m="'+id+'">내 코멘트'+(my[id].sp?" (스포 방지)":"")+'</button>';
    return'<span class="s'+(vc?" cm":"")+(my[id]?" me":"")+'" data-id="'+id+'"'+(accent?' style="--cmc:'+accent+'"':'')+'>'+h+'</span>'+tg+' '}).join("")+'</p>'}).join("")+(scrolling?'':bookmarkButton(page))+(MMO[pi]||[]).map(function(m,j){return mmH(m,pi+"-"+j)}).join("")+'<div class="fol">'+page+'</div>'}
  function hR(id,len){var v=und[id];return v===true?[[0,len]]:(v||[])}
- function hlH(t,id){var R=hR(id,t.length);if(!R.length)return nmr(esc(t));var o="",p=0;R.forEach(function(r){if(r[0]>p)o+=nmr(esc(t.slice(p,r[0])));o+=highlightMark(nmr(esc(t.slice(r[0],r[1]))),r[2],r[3]);p=r[1]});if(p<t.length)o+=nmr(esc(t.slice(p)));return o}
+ function hlH(t,id){var R=hR(id,t.length);if(!R.length)return nmr(esc(t));var o="",p=0;R.forEach(function(r){if(r[0]>p)o+=nmr(esc(t.slice(p,r[0])));o+=highlightMark(nmr(esc(t.slice(r[0],r[1]))),r[2],r[3],r);p=r[1]});if(p<t.length)o+=nmr(esc(t.slice(p)));return o}
  function hCoverage(ranges,start,end){
   for(var range of ranges){if(range[0]>start)break;start=Math.max(start,range[1]);if(start>=end)return true}
   return false;
@@ -6965,7 +6982,42 @@ function reader(k){
    +sg("화면 모드","n",["낮","밤"])+sg("읽기 모드","m",["넘김","스크롤"])+sg("글자 크기","f",["작게","보통","크게"])+sg("글씨체","ff",["명조체","고딕"])
    +spoilerSwitch('reader-spoiler',S.s===0,'스포일러가 있는 코멘트를 가려요.')+'</section>');
  }
- function commentEditor(quote){csp=false;so((quote?'<p class="sm lgq" style="margin:0 0 10px">“'+esc(quote)+'”</p>':'')+'<textarea id="ta" rows="3" placeholder="이 문장에 남길 코멘트" aria-label="코멘트"></textarea>'+spoilerSwitch('comment-spoiler',false,'이 쪽을 아직 읽지 않은 메이트에게 코멘트를 가려요.')+'<button class="btn" id="sv" style="width:100%">저장</button>')}
+ function commentEditor(quote){
+  csp=false;
+  quote=quote||lf.querySelector('.s[data-id="'+cid+'"]')?.textContent;
+  so('<section class="reader-comment-editor"><h3>코멘트 남기기</h3>'
+   +(quote?'<blockquote class="reader-note-quote">'+esc(quote)+'</blockquote>':'')
+   +'<label for="ta">코멘트</label><textarea id="ta" rows="4" placeholder="이 문장을 읽고 어떤 생각이 들었나요?"></textarea>'
+   +spoilerSwitch('comment-spoiler',false,'이 쪽을 아직 읽지 않은 메이트에게 코멘트를 가려요.')
+   +'<div class="reader-comment-actions"><button class="btn ghost cl" type="button">취소</button><button class="btn" id="sv" type="button" disabled>저장</button></div></section>',false);
+  var input=sheet.querySelector('#ta'),save=sheet.querySelector('#sv');
+  input.oninput=function(){save.disabled=!input.value.trim()};
+  input.focus({preventScroll:true});
+ }
+ function commentArchiveIndex(id,note){
+  var linked=CMTS.findIndex(function(entry){return entry.bookId===BK&&entry.sentenceId===id});
+  if(linked!==-1)return linked;
+  var matches=CMTS.filter(function(entry){return entry.bookId===undefined&&entry.b===BT&&entry.t===note.t});
+  return matches.length===1?CMTS.indexOf(matches[0]):-1;
+ }
+ function ownComment(id){
+  var note=my[id];if(!note)return;
+  so('<section class="reader-note-panel"><h3>내 코멘트</h3><p class="reader-note-body">'+esc(note.t)+'</p>'
+   +(note.sp?'<span class="reader-note-meta">스포 방지 켜짐</span>':'')
+   +'<button class="btn ghost reader-note-delete" type="button">코멘트 삭제</button></section>');
+  sheet.querySelector('.reader-note-delete').onclick=function(){
+   var archiveIndex=commentArchiveIndex(id,note);
+   if(archiveIndex!==-1)CMTS.splice(archiveIndex,1);
+   delete my[id];sc();rt();toast('코멘트를 삭제했어요.');
+  };
+ }
+ function highlightActions(mark){
+  var sentence=mark.closest('.s'),id=sentence.dataset.id,length=sentence.textContent.length,start=+mark.dataset.highlightStart,end=+mark.dataset.highlightEnd;
+  so('<section class="reader-note-panel"><h3>형광펜</h3><blockquote class="reader-note-quote">'+esc(mark.textContent)+'</blockquote><button class="btn ghost reader-note-delete" type="button">형광펜 지우기</button></section>');
+  sheet.querySelector('.reader-note-delete').onclick=function(){
+   sc();updateHighlights([id],true,function(){und[id]=hSub(hR(id,length),start,end)});
+  };
+ }
   function commentList(){
    var rows=[];
    function add(id,page,name,text){
@@ -7157,6 +7209,7 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
   if(e.target.closest("#tut"))return;
   if(e.key==="Escape"&&commentTrigger){e.preventDefault();closeFriendComment(true);return}
   if(e.isComposing||e.keyCode===229||e.target.closest('input,textarea,select,[contenteditable]')||!document.getElementById("lf"))return;
+  if(e.target.matches('mark[data-highlight-start]')&&(e.key==="Enter"||e.key===" ")){e.preventDefault();highlightActions(e.target);return}
   if(e.key==="ArrowRight")fl(cur+1);
   if(e.key==="ArrowLeft")fl(cur-1);
  };
@@ -7170,9 +7223,10 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
    if(e.target.closest(".med2")){eid=null;rt();memo(ei);return}
    if(!mm||e.target.closest(".mdn")){eid=null;rt()}return}
   if(mm)return;
-  var c=e.target.closest(".ct"),s=e.target.closest(".s"),n=e.target.closest(".nm");
+  var c=e.target.closest(".ct"),s=e.target.closest(".s"),n=e.target.closest(".nm"),mark=e.target.closest("mark[data-highlight-start]");
+  if(mark&&!tool){highlightActions(mark);return}
   if(n&&!tool){nm(n);return}
-  if(c&&c.dataset.m){var mm=my[c.dataset.m];so('<p class="sm">'+esc(mm.t)+'</p><p class="sm" style="color:var(--sub);font-size:14px">스포 방지 '+(mm.sp?"켜짐":"꺼짐")+'</p>');return}
+  if(c&&c.dataset.m){ownComment(c.dataset.m);return}
   if(c){showFriendComment(c,CM[+c.dataset.c]);return}
   if(s&&tool){var id=s.dataset.id;
    if(tool===1){var L=s.textContent.length,remove=hR(id,L).length>0;updateHighlights([id],remove,function(){und[id]=remove?null:hPaint([],0,L)})}
@@ -7191,7 +7245,14 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
   else if(b.id==="ca")addc()
    else if(b.id==='comment-spoiler'){csp=!csp;b.setAttribute('aria-checked',csp)}
    else if(b.id==='reader-spoiler'){S.s=S.s===0?1:0;b.setAttribute('aria-checked',S.s===0);rt()}
-  else if(b.id==="sv"){var v=document.getElementById("ta").value.trim();if(v){my[cid]={t:v,sp:csp};CMTS.unshift({b:BT,t:v,d:todayStr(),tm:hm(),ts:Date.now()});rt()}sc()}
+  else if(b.id==="sv"){
+   var text=sheet.querySelector('#ta').value.trim();if(!text)return;
+   var previous=my[cid],archiveIndex=previous?commentArchiveIndex(cid,previous):-1;
+   if(archiveIndex!==-1)CMTS.splice(archiveIndex,1);
+   my[cid]={t:text,sp:csp};
+   CMTS.unshift({b:BT,t:text,d:todayStr(),tm:hm(),ts:Date.now(),bookId:BK,sentenceId:cid});
+   sc();rt();
+  }
  });
  sheet.addEventListener("change",function(e){
   var input=e.target.closest('input[data-reader-setting]');if(!input)return;
