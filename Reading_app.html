@@ -3566,11 +3566,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.rd #reader-guide{min-height:48px;padding:0 2px;border:0;background:transparent;color:var(--reader-accent);font:650 13px/1.4 Pretendard,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .reader-setting-group{min-width:0;margin:0 0 12px;padding:0;border:0}
 .reader-setting-group legend{margin-bottom:5px;padding:0;color:var(--reader-ink);font-size:14px;font-weight:750}
-.reader-setting-choices{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:3px;border:1px solid var(--reader-line);border-radius:12px;background:var(--reader-canvas)}
+.reader-setting-choices{position:relative;isolation:isolate;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:3px;border:1px solid var(--reader-line);border-radius:12px;background:var(--reader-canvas)}
+.reader-setting-choices::before{
+ content:"";position:absolute;z-index:-1;inset:3px auto 3px 3px;
+ width:calc((100% - 6px - 4px * (var(--choice-count) - 1)) / var(--choice-count));
+ border-radius:8px;background:var(--reader-accent);pointer-events:none;
+ transform:translateX(calc(var(--choice-index) * (100% + 4px)));
+ transition:transform 230ms cubic-bezier(.22,.74,.22,1);
+}
 .reader-setting-option{position:relative;display:grid;min-width:0;cursor:pointer}
-.reader-setting-option>span{display:grid;place-items:center;min-height:48px;padding:4px;border-radius:8px;color:var(--reader-muted);font-size:14px;font-weight:600;text-align:center}
-.reader-setting-option>input:checked+span{background:var(--reader-accent);color:var(--reader-surface);font-weight:750}
+.reader-setting-option>span{display:grid;place-items:center;min-height:48px;padding:4px;border-radius:8px;color:var(--reader-muted);font-size:14px;font-weight:600;text-align:center;transition:color 180ms ease}
+.reader-setting-option>input:checked+span{color:var(--reader-surface);font-weight:750}
 .reader-setting-option>input:focus-visible+span{outline:2px solid var(--reader-accent);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.reader-setting-choices::before,.reader-setting-option>span{transition:none}}
 #app.rd #sheet .reader-switch-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 16px;padding:10px 12px;border:1px solid var(--reader-line);border-radius:10px;background:var(--reader-surface);color:var(--reader-ink)}
 #app.rd #sheet .reader-switch-row small{display:block;margin:4px 0 0;color:var(--reader-muted);font-size:14px;line-height:1.5}
 #app.rd.night{--switch-border:var(--reader-muted);--switch-off:var(--reader-soft);--switch-on:var(--reader-accent);--switch-knob:var(--reader-canvas)}
@@ -6969,8 +6977,9 @@ function reader(k){
   else{un.innerHTML=pH(cur);lf.style.transition="none";lf.innerHTML=pH(n);lf.style.transform="rotateY(-100deg)";void lf.offsetWidth;lf.style.transition="transform .6s ease";lf.style.transform="none"}
   setTimeout(fin,620)}
  function sg(label,key,options){
-  return '<fieldset class="reader-setting-group"><legend>'+label+'</legend><div class="reader-setting-choices">'+options.map(function(text,i){
-   return '<label class="reader-setting-option"><input class="sr" type="radio" name="reader-setting-'+key+'" data-reader-setting="'+key+'" value="'+i+'"'+(S[key]===i?' checked':'')+'><span>'+text+'</span></label>';
+  var selected=options[S[key]]===undefined?0:+S[key];
+  return '<fieldset class="reader-setting-group"><legend>'+label+'</legend><div class="reader-setting-choices" style="--choice-count:'+options.length+';--choice-index:'+selected+'">'+options.map(function(text,i){
+   return '<label class="reader-setting-option"><input class="sr" type="radio" name="reader-setting-'+key+'" data-reader-setting="'+key+'" value="'+i+'"'+(selected===i?' checked':'')+'><span>'+text+'</span></label>';
   }).join("")+'</div></fieldset>';
  }
  function spoilerSwitch(id,on,help){return'<div class="reader-switch-row"><div><b>스포 방지</b><small id="'+id+'-help">'+help+'</small></div>'+switchControl(id,'스포 방지',on,id+'-help')+'</div>'}
@@ -7255,7 +7264,7 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
   var input=e.target.closest('input[data-reader-setting]');if(!input)return;
   var key=input.dataset.readerSetting;
   if(busy){sheet.querySelector('input[data-reader-setting="'+key+'"][value="'+S[key]+'"]').checked=true;return}
-  syncScrollPage();S[key]=+input.value;ap();rt();pr();
+  syncScrollPage();S[key]=+input.value;input.closest('.reader-setting-choices').style.setProperty('--choice-index',input.value);ap();rt();pr();
  });
  var wordSearchVersion=0,wordSearchComposing=false;
  async function wsr(){
