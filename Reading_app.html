@@ -4056,7 +4056,6 @@ body{font-size:var(--font-body)}
 #app.app #dlg.wrn .wri{background:var(--state-warning-bg);color:var(--state-warning)}
 #app.app #dlg.wrn .wri svg{stroke:currentColor}
 #ptt{display:flex;align-items:center;justify-content:center;gap:8px}
-#ptt .notice-icon{display:grid;place-items:center;flex:none;width:24px;height:24px;border:1px solid currentColor;border-radius:50%;font-weight:750}
 #ptt .notice-copy{min-width:0;white-space:pre-line;overflow-wrap:anywhere}
 #ptt .notice-action{flex:none;min-height:44px;padding:0 8px;border:0;border-radius:6px;background:none;color:inherit;font:inherit;font-weight:750;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 #ptt.on .notice-action{pointer-events:auto}
@@ -5118,10 +5117,6 @@ function ptToast(m,state,duration,undo){
  var t=document.getElementById("ptt");
  if(!t){t=document.createElement("div");t.id="ptt";t.setAttribute("role","status");t.setAttribute("aria-live","polite");t.setAttribute("aria-atomic","true");app.appendChild(t)}
  state=['success','error','warning','plain'].indexOf(state)>-1?state:'info';t.dataset.state=state;t.textContent='';
- if(state!=='plain'){
-  var icon=document.createElement('span');
-  icon.className='notice-icon';icon.setAttribute('aria-hidden','true');icon.textContent=state==='success'?'✓':state==='info'?'i':'!';t.appendChild(icon);
- }
  var copy=document.createElement('span');
  copy.className='notice-copy';copy.textContent=serviceSentenceText(m);t.appendChild(copy);
  t.onfocusin=t.onfocusout=null;
