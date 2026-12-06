@@ -728,7 +728,8 @@ button.cd{font:inherit;color:var(--ink);background:none;cursor:pointer;padding:0
 .app.rd .pgl ::selection{background:rgba(117,89,163,.3)}
 .app.rd .fol{bottom:30px}#grb{bottom:4px}
 .s.cm{background:none;text-decoration:underline;text-decoration-color:var(--cmc,var(--pri));text-decoration-thickness:2px;text-underline-offset:5px}.zen .s.cm{text-decoration:none}
-mark.hl{color:inherit;background:none;padding:0 1px;-webkit-box-decoration-break:clone;box-decoration-break:clone;position:relative;box-shadow:inset 0 calc(var(--ulh,.7em) * -1) 0 var(--ulc,rgba(255,235,95,.58))}.app.rd[style*="--ulo"] mark.hl{opacity:var(--ulo)}
+mark.hl{--hl-paint:#FFEB5F94;color:inherit;background:linear-gradient(var(--hl-paint),var(--hl-paint)) left bottom/100% var(--hl-height,.7em) no-repeat;padding:0 1px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+mark.hl.hl-dotted{background:radial-gradient(circle closest-side,var(--hl-paint) 90%,transparent) left bottom/.48em .24em repeat-x}
 
 .hpv{font-size:15px!important;color:var(--ink)!important;background:var(--bg);border-radius:12px;padding:14px;margin:4px 0 12px;line-height:1.9}.hcr{display:grid!important;place-items:center;background:var(--bg);width:34px!important;aspect-ratio:auto!important;height:34px;border-radius:8px!important;font-style:normal;font-size:15px;font-weight:700;color:var(--ink)}
 .cdi{background:var(--bg);border-radius:12px;padding:12px 14px;margin:6px 0 14px;font-size:14px;color:var(--sub);line-height:1.55}.cdi p{margin:0 0 6px;color:var(--ink)}.cdi ul{margin:0;padding-left:16px}.cdi li+li{margin-top:2px}
@@ -5687,7 +5688,7 @@ function shop(){
   if(b.classList.contains("cl"))cl();
   else if(b.dataset.itemColor!==undefined){
    var color=+b.dataset.itemColor;
-   if(AUTH_SESSION.signedIn&&OWN[id]){CS[id]=color;if(AP[c]===id)applyItem(c,i)}
+   if(AUTH_SESSION.signedIn&&OWN[id]){CS[id]=color;if(AP[c]===id)applyItem(c,i);if(c==="HL")archiveSave()}
    sheet.querySelector('.gpv').innerHTML=pv(c,i,itemPalette(c)[color]);
    sheet.querySelectorAll('[data-item-color]').forEach(function(swatch){swatch.setAttribute('aria-pressed',swatch===b)});
   }
@@ -6616,6 +6617,13 @@ function applyItem(c,i){var id=c+i,t=ITM[c][i],k=itemColorIndex(c,i);AP[c]=id;
  if(c==="HL")UL={c:COL[k],w:Math.max(2,Math.round(t[1]/3)),bg:1,h:Math.min(1.25,.4+t[1]/18).toFixed(2)+"em",o:i===2?.55:1};
  if(c==="PN")MMC=SCOL[k];
  if(c==="TH")THI=i}
+function highlightMark(text,pen,color){
+ var item=ITM.HL[pen];
+ if(!item)return '<mark class="hl">'+text+'</mark>';
+ var paint=COL[itemColorIndex('HL',pen,color)]+(pen===2?'73':'CC');
+ var height=Math.min(1.25,.4+item[1]/18).toFixed(2);
+ return '<mark class="hl'+(pen===5?' hl-dotted':'')+'" style="--hl-paint:'+paint+';--hl-height:'+height+'em">'+text+'</mark>';
+}
 function vault(t,back){
  app.className="app";t=2;
  var TB=["문구점"],CN={PN:"스티커",HL:"형광펜",BM:"책갈피",TH:"테마"};
@@ -6637,7 +6645,7 @@ function vault(t,back){
  document.getElementById("vt").onclick=function(e){var b=e.target.closest("button");if(b){t=+b.dataset.t;body()}};
  document.getElementById("vc").onclick=function(e){var b=e.target.closest("button");if(!b)return;
   if(b.dataset.archiveDestination){(b.dataset.archiveDestination==='shop'?shop:library)();return}
-  if(b.dataset.a){var id=b.dataset.a,c=id.slice(0,2),i=+id.slice(2);if(c!=="TH"&&AP[c]===id)unapply(c);else applyItem(c,i);thm();body();return}};
+  if(b.dataset.a){var id=b.dataset.a,c=id.slice(0,2),i=+id.slice(2);if(c!=="TH"&&AP[c]===id)unapply(c);else applyItem(c,i);if(c==="HL")archiveSave();thm();body();return}};
  document.getElementById("vb0").onclick=function(){(back||profile)()};
 }
 var ih=Object.getOwnPropertyDescriptor(Element.prototype,"innerHTML");
@@ -6810,9 +6818,29 @@ function reader(k){
   if(my[id])tg+='<button class="ct me" data-m="'+id+'">내 코멘트'+(my[id].sp?" (스포 방지)":"")+'</button>';
    return'<span class="s'+(vc?" cm":"")+(my[id]?" me":"")+'" data-id="'+id+'"'+(accent?' style="--cmc:'+accent+'"':'')+'>'+h+'</span>'+tg+' '}).join("")+'</p>'}).join("")+(scrolling?'':bookmarkButton(page))+(MMO[pi]||[]).map(function(m,j){return mmH(m,pi+"-"+j)}).join("")+'<div class="fol">'+page+'</div>'}
  function hR(id,len){var v=und[id];return v===true?[[0,len]]:(v||[])}
- function hlH(t,id){var R=hR(id,t.length);if(!R.length)return nmr(esc(t));var o="",p=0;R.forEach(function(r){if(r[0]>p)o+=nmr(esc(t.slice(p,r[0])));o+='<mark class="hl">'+nmr(esc(t.slice(r[0],r[1])))+'</mark>';p=r[1]});if(p<t.length)o+=nmr(esc(t.slice(p)));return o}
- function hMerge(a){a=a.filter(function(r){return r[1]>r[0]}).sort(function(x,y){return x[0]-y[0]});var o=[];a.forEach(function(r){var l=o[o.length-1];if(l&&r[0]<=l[1])l[1]=Math.max(l[1],r[1]);else o.push([r[0],r[1]])});return o}
- function hSub(a,s,e){var o=[];a.forEach(function(r){if(r[1]<=s||r[0]>=e)o.push(r);else{if(r[0]<s)o.push([r[0],s]);if(r[1]>e)o.push([e,r[1]])}});return o}
+ function hlH(t,id){var R=hR(id,t.length);if(!R.length)return nmr(esc(t));var o="",p=0;R.forEach(function(r){if(r[0]>p)o+=nmr(esc(t.slice(p,r[0])));o+=highlightMark(nmr(esc(t.slice(r[0],r[1]))),r[2],r[3]);p=r[1]});if(p<t.length)o+=nmr(esc(t.slice(p)));return o}
+ function hCoverage(ranges,start,end){
+  for(var range of ranges){if(range[0]>start)break;start=Math.max(start,range[1]);if(start>=end)return true}
+  return false;
+ }
+ function hSub(ranges,start,end){
+  var left=[];
+  ranges.forEach(function(r){
+   if(r[1]<=start||r[0]>=end){left.push(r);return}
+   if(r[0]<start)left.push([r[0],start,...r.slice(2)]);
+   if(r[1]>end)left.push([end,r[1],...r.slice(2)]);
+  });
+  return left;
+ }
+ function hPaint(ranges,start,end){
+  var pen=AP.HL&&OWN[AP.HL]?+AP.HL.slice(2):-1,color=pen>=0?itemColorIndex('HL',pen):0;
+  var ordered=hSub(ranges,start,end).concat([[start,end,pen,color]]).sort(function(a,b){return a[0]-b[0]}),combined=[];
+  ordered.forEach(function(r){
+   var last=combined[combined.length-1];
+   if(last&&last[1]===r[0]&&last[2]===r[2]&&last[3]===r[3])last[1]=r[1];else combined.push(r.slice());
+  });
+  return combined;
+ }
  function updateHighlights(ids,remove,change){
   if(!ids.length)return;
   var before=ids.map(function(id){var ranges=und[id];return [id,Array.isArray(ranges)?ranges.map(function(r){return r.slice()}):ranges]});
@@ -7128,7 +7156,7 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
   if(c&&c.dataset.m){var mm=my[c.dataset.m];so('<p class="sm">'+esc(mm.t)+'</p><p class="sm" style="color:var(--sub);font-size:14px">스포 방지 '+(mm.sp?"켜짐":"꺼짐")+'</p>');return}
   if(c){showFriendComment(c,CM[+c.dataset.c]);return}
   if(s&&tool){var id=s.dataset.id;
-   if(tool===1){var L=s.textContent.length,remove=hR(id,L).length>0;updateHighlights([id],remove,function(){und[id]=remove?null:[[0,L]]})}
+   if(tool===1){var L=s.textContent.length,remove=hR(id,L).length>0;updateHighlights([id],remove,function(){und[id]=remove?null:hPaint([],0,L)})}
    if(tool===3){cid=id;commentEditor()}return}
   if(S.m===1)return;
   var r=tx.getBoundingClientRect(),f=(e.clientX-r.left)/r.width;
@@ -7238,12 +7266,11 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
  function hlPop(){
   var own=ITM.HL.map(function(_,i){return i}).filter(function(i){return OWN["HL"+i]}),sel=AP.HL&&OWN[AP.HL]?+AP.HL.slice(2):-1;
   var color=itemColorIndex('HL',Math.max(0,sel));
-  function sty(i,chosen){if(i<0)return"";var t=ITM.HL[i],k=itemColorIndex('HL',i,chosen);return"--ulc:"+COL[k]+";--ulh:"+Math.min(1.25,.4+t[1]/18).toFixed(2)+"em"+(i===2?";opacity:.55":"")}
   var colors=own.length?'<div class="reader-item-colors" id="hl-colors" hidden><b>색상</b><div class="item-colors" role="group" aria-label="형광펜 색상"></div></div>':'<p class="sm" style="font-size:14px;margin-top:10px">문구점에서 펜을 사면 여기서 골라 쓸 수 있어요.</p>';
-  var x=pop('<h3>형광펜</h3><p class="hpv">책 속 문장에 <mark class="hl" id="hpm">이렇게 칠해져요</mark>.</p><div class="mpl" id="hpl">'+[-1].concat(own).map(function(i){return'<button class="mpi" data-i="'+i+'" aria-pressed="'+(i===sel)+'"><i class="hcr"><mark class="hl" style="'+sty(i)+'">가</mark></i><span><b>'+(i<0?"기본 형광펜":ITM.HL[i][0])+'</b><small>'+(i<0?"노란 형광펜":"문구점에서 산 펜")+'</small></span><em aria-hidden="true">'+(i===sel?ic("check"):"")+'</em></button>'}).join("")+'</div>'+colors+'<div class="dbt"><button class="btn ghost" id="hpx">취소</button><button class="btn" id="hpa">적용</button></div>');
+  var x=pop('<h3>형광펜</h3><p class="hpv">책 속 문장에 <span id="hpm"></span>.</p><div class="mpl" id="hpl">'+[-1].concat(own).map(function(i){return'<button class="mpi" data-i="'+i+'" aria-pressed="'+(i===sel)+'"><i class="hcr">'+highlightMark('가',i)+'</i><span><b>'+(i<0?"기본 형광펜":ITM.HL[i][0])+'</b><small>'+(i<0?"노란 형광펜":"문구점에서 산 펜")+'</small></span><em aria-hidden="true">'+(i===sel?ic("check"):"")+'</em></button>'}).join("")+'</div>'+colors+'<div class="dbt"><button class="btn ghost" id="hpx">취소</button><button class="btn" id="hpa">적용</button></div>');
   var palette=document.getElementById('hl-colors'),swatches=palette?.querySelector('.item-colors');
   function showColors(){if(palette){palette.hidden=sel<0;swatches.innerHTML=sel<0?'':itemColorButtons('HL',color)}}
-  function pv(){document.getElementById("hpm").setAttribute("style",sty(sel,color));document.querySelectorAll("#hpl .mpi").forEach(function(b){var on=+b.dataset.i===sel;b.setAttribute("aria-pressed",on);b.querySelector("em").innerHTML=on?ic("check"):""})}
+  function pv(){document.getElementById("hpm").innerHTML=highlightMark('이렇게 칠해져요',sel,color);document.querySelectorAll("#hpl .mpi").forEach(function(b){var on=+b.dataset.i===sel;b.setAttribute("aria-pressed",on);b.querySelector("em").innerHTML=on?ic("check"):""})}
   showColors();pv();
   document.getElementById("hpl").onclick=function(e){var b=e.target.closest(".mpi");if(b&&+b.dataset.i!==sel){sel=+b.dataset.i;color=itemColorIndex('HL',Math.max(0,sel));showColors();pv()}};
   if(swatches)swatches.onclick=function(e){
@@ -7251,7 +7278,7 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
    color=+b.dataset.itemColor;swatches.querySelectorAll('button').forEach(function(s){s.setAttribute('aria-pressed',s===b)});pv()
   };
   document.getElementById("hpx").onclick=x;
-  document.getElementById("hpa").onclick=function(){if(sel<0)unapply("HL");else{CS["HL"+sel]=color;applyItem("HL",sel)}ap();rt();x();toast("형광펜을 바꿨어요.")}}
+  document.getElementById("hpa").onclick=function(){if(sel<0)unapply("HL");else{CS["HL"+sel]=color;applyItem("HL",sel)}archiveSave();ap();rt();x();toast("형광펜을 바꿨어요.")}}
  function shareText(t){if(navigator.share)navigator.share({title:BT,text:t}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){toast("문장을 복사했어요.")},function(){toast("공유를 지원하지 않는 기기예요.")});else toast("공유를 지원하지 않는 기기예요.")}
  cp.querySelector(".cpg").onclick=function(e){var b=e.target.closest(".cpt");if(!b)return;var a=b.dataset.a;if(a==="dn"){S.n=S.n===1?0:1;ap();b.innerHTML='<span>'+ic(S.n===1?"moon":"sun")+'</span>'+(S.n===1?"밤 모드":"낮 모드");b.setAttribute("aria-pressed",S.n===1);return}cpClose();
   if(a==="hl")hlPop();else if(a==="cm")tset(3);else if(a==="memo")memo();
@@ -7413,8 +7440,8 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
   var els=[].filter.call(lf.querySelectorAll(".s"),function(s){return r.intersectsNode(s)}),ids=els.map(function(s){return s.dataset.id});
   var spans=els.map(function(el){var L=el.textContent.length,a=r.comparePoint(el,0)>=0?0:hOff(el,r.startContainer,r.startOffset),z=r.comparePoint(el,el.childNodes.length)<=0?L:hOff(el,r.endContainer,r.endOffset);return[el.dataset.id,Math.max(0,a),Math.min(L,z),L]}).filter(function(x){return x[2]>x[1]});
   window.getSelection().removeAllRanges();selHide();
-  if(b.dataset.s==="hl"){var all=spans.every(function(x){return hR(x[0],x[3]).some(function(q){return q[0]<=x[1]&&q[1]>=x[2]})});
-   updateHighlights(spans.map(function(x){return x[0]}),all,function(){spans.forEach(function(x){var cur0=hR(x[0],x[3]);und[x[0]]=all?hSub(cur0,x[1],x[2]):hMerge(cur0.concat([[x[1],x[2]]]))})})}
+  if(b.dataset.s==="hl"){var all=spans.every(function(x){return hCoverage(hR(x[0],x[3]),x[1],x[2])});
+   updateHighlights(spans.map(function(x){return x[0]}),all,function(){spans.forEach(function(x){var cur0=hR(x[0],x[3]);und[x[0]]=all?hSub(cur0,x[1],x[2]):hPaint(cur0,x[1],x[2])})})}
   else if(b.dataset.s==="cm"&&ids.length){cid=ids[0];commentEditor(txt)}
   else if(b.dataset.s==="sh")quoteShare(txt,BT,BK>=0?LB[BK][1]:"")};
 }
