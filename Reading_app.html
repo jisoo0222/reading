@@ -2960,10 +2960,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.shp .gd{padding:0 0 20px!important;background:transparent!important;gap:16px 12px!important}
 #app.shp .gd.g3 .cd2{background:#FFFFFF!important;border-radius:20px!important;padding:12px 10px 16px!important;overflow:hidden}
 #app.shp .gd.g3 .cd2 .pvw{background:transparent!important;border:0!important;border-radius:12px!important;margin-bottom:12px}
-#app.shp .gd.g3 .cd2[data-c="PN"] .pvw{background:linear-gradient(#DCE7DD88 1px,transparent 1px),linear-gradient(90deg,#DCE7DD88 1px,transparent 1px),#F4F8F4!important;background-size:10px 10px!important;margin-bottom:6px}
+#app.shp .gd.g3 .cd2[data-c="PN"] .pvw{margin-bottom:6px}
 .shop-swatches{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,10px);justify-content:center;gap:4px;width:100%;margin:2px 0 8px}
 .shop-swatches i{width:100%;aspect-ratio:1;border:1px solid #17241C38;border-radius:50%;background:var(--item-swatch)}
-.shop-swatches .sample{outline:1px solid #61796A;outline-offset:1px}
 #app.shp .gd.g3 .cd2>b{font-size:14px!important;font-weight:700!important;color:#17241C}
 #app.shp .gd.g3 .cd2>span{font-size:14px!important;color:#34483B}
 /* 커뮤니티: 제목·글·연결된 책을 하나의 카드에 담아요. */
@@ -5608,9 +5607,9 @@ MK:'<svg width="30" height="30" viewBox="0 0 30 30" fill="none"><path d="M16.25 
 coin:'<svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M27.9997 10.6666C27.9997 8.45729 23.821 6.66663 18.6663 6.66663C13.5117 6.66663 9.33301 8.45729 9.33301 10.6666M27.9997 10.6666V16C27.9997 17.36 26.4183 18.56 23.9997 19.2826C22.4877 19.736 20.649 20 18.6663 20C16.6837 20 14.845 19.7346 13.333 19.2826C10.9157 18.56 9.33301 17.36 9.33301 16V10.6666M27.9997 10.6666C27.9997 12.0266 26.4183 13.2266 23.9997 13.9493C22.4877 14.4026 20.649 14.6666 18.6663 14.6666C16.6837 14.6666 14.845 14.4013 13.333 13.9493C10.9157 13.2266 9.33301 12.0266 9.33301 10.6666" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 15.9999V21.3333C4 22.6933 5.58267 23.8933 8 24.6159C9.512 25.0693 11.3507 25.3333 13.3333 25.3333C15.316 25.3333 17.1547 25.0679 18.6667 24.6159C21.084 23.8933 22.6667 22.6933 22.6667 21.3333V19.9999M4 15.9999C4 14.4039 6.18 13.0266 9.33333 12.3853M4 15.9999C4 17.3599 5.58267 18.5599 8 19.2826C9.512 19.7359 11.3507 19.9999 13.3333 19.9999C14.26 19.9999 15.1547 19.9426 16 19.8346" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
 function lst(c){var r=[];["PN","HL"].forEach(function(k){if(c==="ALL"||c==="NEW"||c===k)ITM[k].forEach(function(t,i){if(c!=="NEW"||NEWS[k+i])r.push([k,i])})});return r}
 function shopStickerSample(i){return 1+i%3}
-function shopStickerSwatches(sample){
- return '<span class="shop-swatches" aria-hidden="true">'+SCOL.map(function(color,i){
-  return '<i'+(i===sample?' class="sample"':'')+' style="--item-swatch:'+color+'"></i>';
+function shopStickerSwatches(){
+ return '<span class="shop-swatches" aria-hidden="true">'+SCOL.map(function(color){
+  return '<i style="--item-swatch:'+color+'"></i>';
  }).join('')+'</span><span class="sr">'+SCOL.length+'가지 색상</span>';
 }
 function shop(){
@@ -5631,7 +5630,7 @@ function shop(){
    g.innerHTML='<div class="cats" role="tablist">'+CAT.map(function(c){return'<button class="cat" role="tab" aria-selected="'+(SC===c[0])+'" data-c="'+c[0]+'"><small>'+c[1]+'</small></button>'}).join("")+'</div><div class="gd '+gc+'">'+lst(SC).map(function(r){var c=r[0],i=r[1],t=ITM[c][i],p=pc(c,i),own=OWN[c+i];
     if(c==="HL")return'<button class="cd2 hlr" data-c="HL" data-i="'+i+'"><span class="hn">'+t[0]+ic("pen")+'</span><span class="hv">'+pv(c,i,COL[i%5])+'</span><span class="hp">'+(own?"보유":ic("plus"))+'</span></button>';
     var sample=shopStickerSample(i);
-    return'<button class="cd2" data-c="'+c+'" data-i="'+i+'"><div class="pvw" aria-hidden="true">'+pv(c,i,SCOL[sample])+'</div>'+shopStickerSwatches(sample)+'<b>'+t[0]+'</b><span>'+(own?"보유 중":p?p+"P":"무료")+'</span></button>'}).join("")+'</div>'}}
+    return'<button class="cd2" data-c="'+c+'" data-i="'+i+'"><div class="pvw" aria-hidden="true">'+pv(c,i,SCOL[sample])+'</div>'+shopStickerSwatches()+'<b>'+t[0]+'</b><span>'+(own?"보유 중":p?p+"P":"무료")+'</span></button>'}).join("")+'</div>'}}
  var draw0=draw;draw=function(){draw0();if(STB!==1||SC!=="MK")return;var gd=g.querySelector(".gd");if(!gd)return;
   gd.outerHTML='<button class="mkc" id="mkc"><span>'+ic("pen")+'</span><div><b>직접 만들기</b><small>그림을 그려 나만의 스티커를 만들어요.</small></div>'+ic("next")+'</button><h4 class="lgh">내가 만든 스티커</h4>'+(MY.length?'<div class="gd g3">'+MY.map(function(m,k){return'<div class="cd2 mys"><div class="pvw"><img src="'+m.u+'" alt="'+esc(m.n)+'"><button class="msh" data-sh="'+k+'" aria-label="'+esc(m.n)+' 내보내기"><svg class="icf" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.500 3.500 21 10l-7.500 6.500v-3.800c-4.200 0-7.100 1.500-9.500 5.300.4-6.200 3.800-10.400 9.500-11z" fill="currentColor"/></svg></button></div><b>'+esc(m.n)+'</b></div>'}).join("")+'</div>':'<div class="emp">아직 만든 스티커가 없어요.<br>직접 만들어 보세요.</div>');
   document.getElementById("mkc").onclick=craft;
