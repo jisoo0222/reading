@@ -8472,6 +8472,7 @@ function requireLogin(reason,after){
 function loginComplete(provider){
  REAL_SOCIAL={status:'idle',authenticated:false,friends:[],incoming:[],pending:null,at:0};
  AUTH_SESSION.signedIn=true;AUTH_SESSION.provider=provider;
+ if(provider==='demo'){PT=5000;recordPoints(PT,'테스트 포인트 지급')}
  try{if(provider==='google')sessionStorage.setItem('ddok_preview_auth',provider);else sessionStorage.removeItem('ddok_preview_auth')}catch(e){}
  if(NEW_ACCOUNT)LOGIN_STATE=null;archiveSave();var next=AUTH_NEXT;AUTH_NEXT=null;if(next)next();else home();
 }
