@@ -4076,8 +4076,23 @@ body{font-size:var(--font-body)}
 .item-colors button[aria-pressed="true"]>span{outline:2px solid var(--pri);outline-offset:2px}
 #app.shp #sheet[data-c="PN"] .gp{background:transparent;border:0}
 #app.shp #sheet[data-c="PN"] .item-colors button[aria-pressed="true"]>span{outline:none}
-#app.rd #dlg .reader-item-colors{margin:10px 0 12px}
-#app.rd #dlg .reader-item-colors>b{display:block;font-size:14px}
+#app.rd #dlg.reader-sticker-editor{width:min(calc(100% - 24px),380px);max-height:calc(100% - 32px);padding:16px;container-type:inline-size;background:var(--reader-surface);color:var(--reader-ink)}
+#app.rd #dlg.reader-sticker-editor>h3:first-of-type{padding-inline:0;margin-bottom:12px}
+.reader-sticker-editor .mpv{height:112px;margin:0 0 14px;border-radius:12px;background:var(--reader-soft)}
+.reader-sticker-editor .mpv .mm{inset:10px 18%;pointer-events:none}
+.reader-sticker-label{display:block;font-size:14px;font-weight:700}
+.reader-sticker-label small{font-size:13px;font-weight:500;color:var(--reader-muted)}
+.reader-sticker-editor .mpk{flex-wrap:nowrap;gap:6px;margin:0 0 10px;padding:6px 4px;overflow-x:auto;scrollbar-width:thin}
+.reader-sticker-editor .mpk button{flex:0 0 48px;background:var(--reader-surface);border-color:var(--reader-line)}
+.reader-sticker-editor .mpk button[aria-pressed="true"]{background:var(--reader-soft);border-color:var(--reader-accent)}
+.reader-sticker-editor .reader-item-colors{margin-bottom:10px}
+.reader-sticker-editor .item-colors{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));justify-items:center}
+.reader-sticker-editor .item-colors button[aria-pressed="true"]>span{outline-color:var(--reader-accent)}
+@container (max-width:287px){.reader-sticker-editor .item-colors{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#app.rd #dlg.reader-sticker-editor textarea{margin-top:6px;background:var(--reader-surface);color:var(--reader-ink);border-color:var(--reader-line)}
+#app.rd #dlg.reader-sticker-editor .mop{color:var(--reader-muted)}
+#app.rd #dlg.reader-sticker-editor .mop input{min-width:0;padding:0;accent-color:var(--reader-accent)}
+#app.rd #dlg.reader-sticker-editor .dbt{margin-top:12px}
 /* 짧은 상태 전환과 실제 요청 중인 로딩만 움직여요. */
 #app.app:not(.rd):not(.spl):not(.onb)>.sc[data-view-enter=true]{animation:screen-soft-in .18s ease-out both}
 #app.app #dlg,dialog[open]{animation:panel-soft-in .18s cubic-bezier(.2,.7,.25,1) both}
@@ -5584,10 +5599,11 @@ function itemColorIndex(category,index,chosen){
  var palette=itemPalette(category),color=chosen??CS[category+index];
  return Number.isInteger(color)&&color>=0&&color<palette.length?color:category==='PN'?0:index%palette.length;
 }
-function itemColorButtons(category,selected){
+function itemColorButtons(category,selected,firstColor){
  var names=['노란색','분홍색','하늘색','연회색','크림색'];
- if(category==='PN')names.unshift('회색');
+ if(category==='PN')names.unshift(firstColor?'기본색':'회색');
  return itemPalette(category).map(function(color,i){
+  if(i===0&&firstColor)color=firstColor;
   return '<button type="button" data-item-color="'+i+'" aria-label="'+names[i]+'" aria-pressed="'+(i===selected)+'" style="--item-swatch:'+color+'"><span aria-hidden="true"></span></button>';
  }).join('');
 }
@@ -6979,28 +6995,43 @@ function reader(k){
    var v=[n,t||"설명이 없어요."];ed?CH[k]=v:CH.push(v);rt();x();dic()};
   d.onkeydown=function(e){if(e.key==="Escape")x()};
   document.getElementById("cn").focus()}
- function mcol(i,color){if(typeof i==="string")return"transparent";if(i<=-2){var bq=bstOf(i);return bq?bq[2]:MDF}return i<0?MDF:SCOL[itemColorIndex('PN',i,color)]}
+ function basicStickerColor(i){return bstOf(i)?.[2]||MDF}
+ function mcol(i,color){
+  if(typeof i==="string")return"transparent";
+  var selected=itemColorIndex('PN',i,color);
+  return i<0&&selected===0?basicStickerColor(i):SCOL[selected];
+ }
  function mshp(i){if(typeof i==="string"){var u=MY[+i.slice(1)];return u?"background-image:url("+u.u+");background-size:contain;background-repeat:no-repeat;background-position:center":""}return i===-1?"border-radius:4px;border:1.5px solid #E6DCD2":""}
  var BST=[[-2,"둥근 메모","#E3B7B0"],[-3,"별 스티커","#E9D58B"],[-4,"구름 스티커","#BFD0D8"],[-5,"라벨 스티커","#B9C7A5"]];
 function bstOf(i){for(var q=0;q<BST.length;q++)if(BST[q][0]===i)return BST[q];return null}
 function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof i==="number"&&i<=-2?' class="psk pb'+(-i)+'"':"")}
  function mbg(m){return'<i'+mcls(m.i)+' style="background:'+mcol(m.i,m.color)+';'+mshp(m.i)+';opacity:'+m.o/100+'"></i>'}
- function mmH(m,id){var e=id===eid;return'<div class="mm'+(e?" ed":"")+'" data-mm="'+id+'" style="left:'+m.x+'%;top:'+m.y+'%;width:'+m.w+'%;height:'+m.h+'%;--mr:'+(m.r||0)+'deg" role="note" aria-label="내 스티커">'+mbg(m)+'<p>'+esc(m.t)+'</p>'+(e?'<span class="mtb"><button class="mdl2" aria-label="스티커 삭제">'+ic("trash")+'</button><button class="med2" aria-label="스티커 글씨 수정">'+ic("pen")+'</button></span><button class="mdn" aria-label="완료">'+ic("check")+'</button><b class="rz" aria-label="크기·방향 조절"></b>':'')+'</div>'}
+ function mmH(m,id){var e=id===eid;return'<div class="mm'+(e?" ed":"")+'" data-mm="'+id+'" style="left:'+m.x+'%;top:'+m.y+'%;width:'+m.w+'%;height:'+m.h+'%;--mr:'+(m.r||0)+'deg" role="note" aria-label="내 스티커">'+mbg(m)+'<p>'+esc(m.t)+'</p>'+(e?'<span class="mtb"><button class="mdl2" aria-label="스티커 삭제">'+ic("trash")+'</button><button class="med2" aria-label="스티커 수정">'+ic("pen")+'</button></span><button class="mdn" aria-label="완료">'+ic("check")+'</button><b class="rz" aria-label="크기·방향 조절"></b>':'')+'</div>'}
  function memo(id){var ed=!!id,pi,j,m;
   if(ed){pi=+id.split("-")[0];j=+id.split("-")[1];m=MMO[pi][j]}
   else{var a=AP.PN&&OWN[AP.PN]?+AP.PN.slice(2):-1;m={t:"",i:a,o:100,x:27,y:30,w:46,h:24}}
   var v={t:m.t,i:m.i,o:m.o,color:itemColorIndex('PN',m.i,m.color)},pk=[-1].concat(BST.map(function(q){return q[0]})).concat(ITM.PN.map(function(_,k){return k}).filter(function(k){return OWN["PN"+k]})).concat(MY.map(function(_,k){return"u"+k}));
-  var o=document.createElement("div"),d=document.createElement("div");o.id="ov2";d.id="dlg";d._a11yReturn=document.activeElement;d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-labelledby","dt");
-  d.innerHTML='<h3 id="dt">'+(ed?"스티커 수정":"스티커")+'</h3><div class="mpk" role="group" aria-label="스티커 종류">'+pk.map(function(k){return'<button data-p="'+k+'" aria-label="'+(k===-1?"기본 스티커":k<0?bstOf(k)[1]:typeof k==="string"?esc(MY[+k.slice(1)].n):ITM.PN[k][0])+'" aria-pressed="'+(k===v.i)+'"><i'+(typeof k==="string"?"":mcls(k))+' style="'+(typeof k==="string"?mshp(k):'background:'+mcol(k)+';'+(k===-1?"border-radius:3px;border:1.5px solid #E6DCD2":""))+'"></i></button>'}).join("")+'</div>'
-   +'<div class="mpv" id="mpv"></div><div class="reader-item-colors" hidden><b>색상</b><div class="item-colors" role="group" aria-label="스티커 색상"></div></div><textarea id="mt2" rows="3" placeholder="스티커에 적을 말 (선택)" aria-label="스티커 글"></textarea>'
+  var shapes=pk.map(function(k){
+   var custom=typeof k==="string",label=custom?MY[+k.slice(1)].n:k===-1?"기본 스티커":k<0?bstOf(k)[1]:ITM.PN[k][0];
+   var art=custom?mshp(k):"background:"+mcol(k)+";"+mshp(k);
+   return '<button type="button" data-p="'+k+'" aria-label="'+esc(label)+'" aria-pressed="'+(k===v.i)+'"><i'+mcls(k)+' style="'+art+'"></i></button>';
+  }).join("");
+  var o=document.createElement("div"),d=document.createElement("div");o.id="ov2";d.id="dlg";d.className="reader-sticker-editor";d._a11yReturn=document.activeElement;d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-labelledby","dt");
+  d.innerHTML='<h3 id="dt" tabindex="-1">'+(ed?"스티커 수정":"스티커 붙이기")+'</h3><div class="mpv" id="mpv" aria-hidden="true"></div>'
+   +'<b class="reader-sticker-label">모양</b><div class="mpk" role="group" aria-label="스티커 모양">'+shapes+'</div>'
+   +'<div class="reader-item-colors" hidden><b class="reader-sticker-label">색상</b><div class="item-colors" role="group" aria-label="스티커 색상"></div></div>'
+   +'<label class="reader-sticker-label" for="mt2">스티커에 적을 말 <small>(선택)</small></label><textarea id="mt2" rows="2"></textarea>'
    +'<label class="mop">투명도<input type="range" id="mo2" min="20" max="100" step="5" aria-label="스티커 투명도"><span id="mo3"></span></label>'
-   +'<p id="me" style="color:var(--sub);font-size:14px;margin:8px 0 0;min-height:18px"></p>'
-   +'<div class="dbt">'+(ed?'':'<button class="btn ghost" id="mx">취소</button>')+'<button class="btn" id="ms">'+(ed?"저장":"붙이기")+'</button></div>';
+   +'<div class="dbt"><button class="btn ghost" id="mx" type="button">취소</button><button class="btn" id="ms" type="button">'+(ed?"저장":"붙이기")+'</button></div>';
   function x(){o.remove();d.remove()}
   o.onclick=x;app.appendChild(o);app.appendChild(d);d.onkeydown=function(e){if(e.key==="Escape")x()};
   var ta=document.getElementById("mt2"),rg=document.getElementById("mo2");ta.value=v.t;rg.value=v.o;
   var palette=d.querySelector('.reader-item-colors'),swatches=palette.querySelector('.item-colors');
-  function showColors(){palette.hidden=!(v.i>=0&&OWN['PN'+v.i]);swatches.innerHTML=palette.hidden?'':itemColorButtons('PN',v.color)}
+  function showColors(){
+   var basic=typeof v.i==="number"&&v.i<0;
+   palette.hidden=!basic&&!OWN['PN'+v.i];
+   swatches.innerHTML=palette.hidden?'':itemColorButtons('PN',v.color,basic?basicStickerColor(v.i):undefined);
+  }
   function pv(){document.getElementById("mpv").innerHTML='<div class="mm">'+mbg(v)+'<p>'+esc(v.t)+'</p></div>';document.getElementById("mo3").textContent=v.o+"%"}
   showColors();pv();
   ta.oninput=function(){v.t=ta.value;pv()};rg.oninput=function(){v.o=+rg.value;pv()};
@@ -7014,13 +7045,13 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
    var b=e.target.closest('[data-item-color]');if(!b)return;
    v.color=+b.dataset.itemColor;swatches.querySelectorAll('button').forEach(function(s){s.setAttribute('aria-pressed',s===b)});pv()
   };
-  if(!ed)document.getElementById("mx").onclick=x;
+  document.getElementById("mx").onclick=x;
 
   document.getElementById("ms").onclick=function(){var t=ta.value.trim();
-   m.t=t;m.i=v.i;m.o=v.o;if(v.i>=0)m.color=v.color;else delete m.color;x();
+   m.t=t;m.i=v.i;m.o=v.o;if(typeof v.i==="number")m.color=v.color;else delete m.color;x();
    if(!ed){(MMO[cur]=MMO[cur]||[]).push(m);eid=cur+"-"+(MMO[cur].length-1);toast("끌어서 옮기고, 모서리로 크기와 방향을 바꿔요.")}
    rt()};
-  ta.focus()}
+  d.querySelector("h3").focus({preventScroll:true})}
  function tset(t){tool=tool===t?0:t;showToolHint()}
  var s0=RDY.d===todayStr()?Object.keys(RDY.p).length:0,lgd=todayStr();(RLOG[lgd]=RLOG[lgd]||[]).push({k:"o",tm:hm(),b:BT,ts:Date.now()});
  ap();rt();pr();
