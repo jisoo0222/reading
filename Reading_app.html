@@ -2128,9 +2128,10 @@ body:has(.app.hso) #pawf{display:none!important}
 .signup-heading h2{flex:1;text-align:center}
 .consent-popup{position:fixed;inset:0;margin:auto;width:calc(100% - 40px);max-width:372px;max-height:calc(100dvh - 48px);padding:24px;border:0;border-radius:20px;background:var(--card);color:var(--ink);font:inherit;word-break:keep-all;overflow-y:auto;box-shadow:0 16px 48px rgba(0,0,0,.18)}
 .consent-popup::backdrop{background:rgba(0,0,0,.4)}
-#app #home-guide{position:absolute;inset:0;z-index:40;pointer-events:none;color:#17241C}
-.home-guide-spot{position:absolute;border-radius:12px;box-shadow:0 0 0 2px #5AA781,0 0 0 5px #94D7AD66}
-.home-guide-card{position:absolute;pointer-events:auto;width:min(288px,calc(100% - 24px));background:#FFFFFF;border-radius:14px;box-shadow:0 6px 22px #17241C36;isolation:isolate}
+#app #home-guide{position:absolute;inset:0;z-index:40;overflow:hidden;pointer-events:none;color:#17241C}
+#home-guide:has(>.home-guide-spot[hidden]){background:#10221947}
+.home-guide-spot{position:absolute;border-radius:12px;box-shadow:0 0 0 2px #94D7AD,0 0 0 9999px #10221947}
+.home-guide-card{position:absolute;z-index:1;pointer-events:auto;width:min(288px,calc(100% - 24px));background:#FFFFFF;border-radius:16px;box-shadow:0 8px 24px #17241C45;isolation:isolate}
 .home-guide-card[data-side]::before{content:"";position:absolute;left:var(--home-guide-arrow);width:12px;height:12px;background:#FFFFFF;transform:translateX(-50%) rotate(45deg);z-index:-1}
 .home-guide-card[data-side="above"]::before{bottom:-6px}
 .home-guide-card[data-side="below"]::before{top:-6px}
@@ -3462,7 +3463,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.rd #tut[open]{animation:none}
 #app.rd:has(#tut[open]) #cp{transition:none}
 #app.rd:has(#tut[open])>#ptt{visibility:hidden}
-.reader-coach-spot{position:absolute;border-radius:13px;box-shadow:0 0 0 2px #91D6AE,0 0 0 9999px #102219AA;pointer-events:none}
+.reader-coach-spot{position:absolute;border-radius:13px;box-shadow:0 0 0 2px #91D6AE,0 0 0 9999px #10221966;pointer-events:none}
 .reader-coach-gesture{position:absolute;inset:0;touch-action:none}
 .reader-coach-card{position:absolute;z-index:1;width:min(304px,calc(100% - 32px));border-radius:16px;background:var(--reader-surface);box-shadow:0 8px 28px #10221955;isolation:isolate}
 .reader-coach-card[data-side]::before{content:"";position:absolute;z-index:-1;left:var(--coach-arrow-x);width:14px;height:14px;background:var(--reader-surface);transform:translateX(-50%) rotate(45deg);border-radius:2px}
@@ -3476,10 +3477,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .reader-coach-content h2{margin:10px 0 4px;font-size:18px;line-height:1.4;color:var(--reader-ink)}
 .reader-coach-content p{font-size:14px;line-height:1.55;white-space:pre-line;color:var(--reader-muted)}
 .reader-coach-actions{margin-top:13px;flex-wrap:wrap}
+.reader-coach-navigation{display:flex;align-items:center;gap:8px;margin-inline-start:auto}
 .reader-coach-actions button{min-width:48px;min-height:48px;padding:4px 9px;font:700 14px/1.4 Pretendard,sans-serif;border:0;border-radius:10px;cursor:pointer}
-.reader-coach-skip{background:transparent;color:var(--reader-muted)}
+.reader-coach-actions .reader-coach-skip{padding-inline:5px;font-size:13px;font-weight:600;background:transparent;color:var(--reader-muted)}
 .reader-coach-prev{background:var(--reader-soft);color:var(--reader-ink)}
-.reader-coach-next{margin-inline-start:auto;background:var(--reader-accent);color:var(--reader-surface)}
+.reader-coach-next{background:var(--reader-accent);color:var(--reader-surface)}
 #app.rd #reader-guide{width:100%;margin-top:12px;flex:none}
 #app.rd #tut button:focus-visible{outline:2px solid var(--reader-accent);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){#ptt{transition:none}#app.rd #cp{transition:none}}
@@ -7226,9 +7228,6 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
   if(!lf.isConnected||app.querySelector("#tut,#sheet.on,#dlg,dialog[open]"))return;
   if(activeViewHandoff){activeViewHandoff.done.then(function(){if(returnTo||!readerGuideSeen)tut(returnTo)});return}
   var steps=[
-   S.m===1
-    ?{target:tx,icon:'book',title:'본문 이어 읽기',copy:'책 본문을 위로 밀어 이어서 읽어요.'}
-    :{target:tx,icon:'next',title:'쪽 넘기기',copy:'본문을 왼쪽으로 밀거나 오른쪽 가장자리를 누르면 다음 쪽으로 가요.\n키보드에서는 오른쪽 방향키를 써요.'},
    {target:grb,icon:'book',title:'읽기 도구 열기',copy:'화면 아래 손잡이를 누르거나 위로 밀어 보세요.',next:'도구 열기'},
    {target:cp,icon:'ul',title:'읽기 도구 둘러보기',copy:'형광펜이나 스티커를 고르고, 궁금한 단어는 사전에서 찾아봐요.\n맨 아래 막대로 원하는 쪽에 갈 수 있어요.'},
    {target:lf,icon:'quote',title:'마음에 남는 문장 고르기',copy:'문장을 길게 누르거나 마우스로 끌어 골라요.\n형광펜으로 표시하거나 코멘트를 남기고 공유할 수 있어요.'},
@@ -7246,10 +7245,7 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
   function position(){
    if(!active())return;
    var bounds=coach.getBoundingClientRect(),target=steps[index].target.getBoundingClientRect(),width=coach.offsetWidth,height=coach.offsetHeight;
-   if(index===0){
-    var areaTop=target.top+target.height*.36,areaLeft=S.m===1?target.left+target.width*.18:target.left+target.width*.7;
-    target={left:areaLeft,right:S.m===1?target.right-target.width*.18:target.right,top:areaTop,bottom:areaTop+target.height*.25};
-   }else if(index===3){
+   if(steps[index].target===lf){
     var page=tx.getBoundingClientRect(),atPage='.s[data-id^="'+cur+'-"]';
     var sentences=lf.querySelectorAll('.pp:not(.phd) '+atPage);
     if(!sentences.length)sentences=lf.querySelectorAll(atPage);
@@ -7296,13 +7292,13 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
   function goTo(next){
    if(!active())return;
    if(next===steps.length){done();return}
-   if(next===2)cpOpen();else cpClose();
+   if(steps[next].target===cp)cpOpen();else cpClose();
    index=next;render()
   }
   function render(){
    var step=steps[index];
    coach.dataset.step=index+1;
-   content.innerHTML='<div class="reader-coach-header"><span class="reader-coach-icon" aria-hidden="true">'+ic(step.icon)+'</span><span class="sr" id="tut-progress">전체 '+steps.length+'단계 중 '+(index+1)+'단계</span><span class="reader-coach-progress" aria-hidden="true">'+(index+1)+' / '+steps.length+'</span></div><h2 id="tut-title" tabindex="-1" aria-describedby="tut-progress tut-copy">'+step.title+'</h2><p id="tut-copy">'+step.copy+'</p><div class="reader-coach-actions"><button class="reader-coach-skip" type="button">건너뛰기</button>'+(index?'<button class="reader-coach-prev" type="button">이전</button>':'')+'<button class="reader-coach-next" type="button">'+(step.next||'다음')+'</button></div>';
+   content.innerHTML='<div class="reader-coach-header"><span class="reader-coach-icon" aria-hidden="true">'+ic(step.icon)+'</span><span class="sr" id="tut-progress">전체 '+steps.length+'단계 중 '+(index+1)+'단계</span><span class="reader-coach-progress" aria-hidden="true">'+(index+1)+' / '+steps.length+'</span></div><h2 id="tut-title" tabindex="-1" aria-describedby="tut-progress tut-copy">'+step.title+'</h2><p id="tut-copy">'+step.copy+'</p><div class="reader-coach-actions"><button class="reader-coach-skip" type="button">건너뛰기</button><div class="reader-coach-navigation">'+(index?'<button class="reader-coach-prev" type="button">이전</button>':'')+'<button class="reader-coach-next" type="button">'+(step.next||'다음')+'</button></div></div>';
    content.querySelector(".reader-coach-next").onclick=function(){goTo(index+1)};
    var previous=content.querySelector(".reader-coach-prev");if(previous)previous.onclick=function(){goTo(index-1)};
    content.querySelector(".reader-coach-skip").onclick=done;
@@ -7310,13 +7306,13 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
   }
   gesture.onpointerdown=function(e){
    var rect=spot.getBoundingClientRect();
-   if(index!==1||e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)return;
+   if(steps[index].target!==grb||e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)return;
    gestureStart=e.clientY;gesture.setPointerCapture(e.pointerId)
   };
   gesture.onpointerup=function(e){
    var rect=spot.getBoundingClientRect();
-   if(index===1&&gestureStart!==null&&(gestureStart-e.clientY>32||
-    Math.abs(gestureStart-e.clientY)<8&&e.clientX>=rect.left&&e.clientX<=rect.right&&e.clientY>=rect.top&&e.clientY<=rect.bottom))goTo(2);
+   if(steps[index].target===grb&&gestureStart!==null&&(gestureStart-e.clientY>32||
+    Math.abs(gestureStart-e.clientY)<8&&e.clientX>=rect.left&&e.clientX<=rect.right&&e.clientY>=rect.top&&e.clientY<=rect.bottom))goTo(index+1);
    gestureStart=null
   };
   gesture.onpointercancel=function(){gestureStart=null};
@@ -7326,7 +7322,7 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
    var first=content.querySelector(".reader-coach-skip"),last=content.querySelector(".reader-coach-next");
    if(e.shiftKey&&(document.activeElement===first||document.activeElement.id==="tut-title")){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
   };
-  render();
+  goTo(0);
  }
  if(window.SELH)window.SELH();
  var selectionTimer,selectionViewport=window.visualViewport||window;
