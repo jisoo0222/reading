@@ -3,6 +3,7 @@ package app.dokdok.reader;
 import android.app.Activity;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Insets;
 import android.graphics.drawable.GradientDrawable;
@@ -190,6 +191,13 @@ public class MainActivity extends Activity {
         });
 
         web.loadUrl(startPage());
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration configuration) {
+        super.onConfigurationChanged(configuration);
+        web.requestApplyInsets();
+        web.invalidate();
     }
 
     private static String startPage() {
