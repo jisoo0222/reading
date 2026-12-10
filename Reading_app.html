@@ -3371,10 +3371,21 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.signup-goal{display:grid;grid-template-rows:minmax(0,1fr) auto}
 #app.signup-goal>.sc{position:relative;inset:auto;scroll-padding-top:60px}
 #app.signup-goal .goal-actions{margin:0;padding:8px var(--px) 24px}
-#app.signup-goal .opts{margin-top:28px;gap:12px}
+#app.signup-goal .goal-profile{display:flex;align-items:center;gap:14px;margin-top:20px;padding:10px 14px;border:1px solid #C8D9D0;border-radius:15px;background:var(--card);color:#17241C}
+#app.signup-goal .goal-profile .ddti-reel-card{width:52px;height:52px;flex:none}
+#app.signup-goal .goal-profile small{display:block;color:#34483B;font-size:13px}
+#app.signup-goal .goal-profile strong{display:block;margin-top:3px;font-size:15px;line-height:1.5;word-break:keep-all}
+#app.signup-goal .opts{margin-top:20px;gap:12px}
 #app.signup-goal .opt{min-height:86px;padding:18px 20px!important;border-radius:15px!important;border:1px solid transparent!important;background:#FFFFFF!important;box-shadow:none!important;color:#17241C}
 #app.signup-goal .opt>span:first-child{font-size:16px;font-weight:700;color:#17241C}
 #app.signup-goal .opt small{font-size:14px!important;font-weight:400;line-height:1.65;color:#34483B!important;margin-top:5px}
+#app.signup-goal .goal-option{gap:12px;align-items:flex-start;min-width:0}
+#app.signup-goal .goal-option>span:first-child{min-width:0;flex:1}
+#app.signup-goal .goal-option-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;line-height:1.45;word-break:keep-all}
+#app.signup-goal .goal-option-head em{font:inherit;font-size:12px;color:#174D37}
+#app.signup-goal .goal-option-head b{font-weight:750;color:#174D37;white-space:nowrap}
+#app.signup-goal .goal-option .mk{align-self:center}
+#app.signup-goal .goal-option small{display:block;word-break:keep-all;text-wrap:pretty}
 #app.signup-goal .opt .mk{width:24px;height:24px;min-width:24px;border:1px solid #789480}
 #app.signup-goal .opt[aria-pressed=true]{background:#DAEAE1!important;border-color:#174D37!important;box-shadow:inset 0 0 0 1px #174D37!important}
 #app.signup-goal .opt[aria-pressed=true] .mk{background:#174D37;border-color:#174D37}
@@ -4536,7 +4547,7 @@ function bar(n){var s="";for(var i=0;i<Q.length;i++)s+='<i class="'+(i<n?"on":""
 function ask(){
  app.className="app signup signup-quiz";var q=Q[step];
  var o=q.o.map(function(x,i){return'<button class="opt" data-i="'+i+'" aria-pressed="'+(ans[step]===i)+'"><span>'+x+'</span><span class="mk"></span></button>'}).join("");
- app.innerHTML=signupHeader(false,"DDTI")+ost(3)+bar(step+1)+'<p class="hint qhn">'+q.h+'</p><h1>'+esc(q.t).replace('\n','<br>')+'</h1><div class="opts">'+o+'</div><div class="foot">'+'<button class="btn ghost" id="bk">이전</button>'+'<button class="btn" id="nx">'+(step===Q.length-1?"프로필 만들기":"다음")+'</button></div>';
+ app.innerHTML=signupHeader(false,"DDTI")+ost(2)+bar(step+1)+'<p class="hint qhn">'+q.h+'</p><h1>'+esc(q.t).replace('\n','<br>')+'</h1><div class="opts">'+o+'</div><div class="foot">'+'<button class="btn ghost" id="bk">이전</button>'+'<button class="btn" id="nx">'+(step===Q.length-1?"프로필 만들기":"다음")+'</button></div>';
  var nx=document.getElementById("nx");nx.disabled=ans[step]===null;
  app.querySelectorAll(".opt").forEach(function(b){b.onclick=function(){
   ans[step]=+b.dataset.i;
@@ -4552,7 +4563,7 @@ function personalityLoadingMarkup(){
  }).join('')+'</div></div><h1>DDTI를 알아보고 있어요!</h1></div>';
 }
 function load(){
- app.className="app signup signup-loading";app.innerHTML=signupHeader(false,"DDTI")+ost(3)+bar(Q.length)+personalityLoadingMarkup();
+ app.className="app signup signup-loading";app.innerHTML=signupHeader(false,"DDTI")+ost(2)+bar(Q.length)+personalityLoadingMarkup();
  scheduleTypeResult(result);
 }
 function scheduleTypeResult(render){
@@ -4626,7 +4637,7 @@ function cardWire(key,t,names){
 function typePg(){
  app.className="app type-result";var c=calcType();
  app.innerHTML='<div class="sh2"><button class="ib" id="ty0" aria-label="뒤로">'+ic("back")+'</button><h2>DDTI 분석</h2><span class="sp3"></span></div>'+ddtiResultCard(c)+ddtiResultActions(c.key)+'<div class="sec type-analysis"><h3>DDTI 자세히 보기</h3>'+c.rows+'</div>'+'<button class="btn ghost tre" id="tre">다시 하기</button>';
- document.getElementById("ty0").onclick=profile;document.getElementById("tre").onclick=function(){step=0;ans=[null,null,null,null];tiIntro()};cardWire(c.key,c.t,c.names);
+ document.getElementById("ty0").onclick=profile;document.getElementById("tre").onclick=function(){TFROM=profile;testPg()};cardWire(c.key,c.t,c.names);
  }
 var TFROM=home;
 function testPg(n,a){
@@ -4648,16 +4659,17 @@ function testRes(){
 function result(){
  app.className="app type-result entry-result";
  var c=calcType(),key=c.key,t=c.t,names=c.names,rows=c.rows;RKEY=key;
- app.innerHTML=signupHeader(false,"DDTI")+bar(Q.length)+'<h1>DDTI 결과가 나왔어요.</h1>'+ddtiResultCard(c)+ddtiResultActions(c.key)
+ app.innerHTML=signupHeader(false,"DDTI")+ost(2)+'<h1>DDTI 결과가 나왔어요.</h1>'+ddtiResultCard(c)+ddtiResultActions(c.key)
  +'<div class="sec type-analysis"><h3>DDTI 자세히 보기</h3>'+rows+'</div>'
- +'<div class="foot rsf"><button class="btn ghost" id="re">다시 하기</button><button class="btn" id="go">홈으로 가기</button></div>';
- document.getElementById("go").onclick=completeSignupHome;
+ +'<div class="foot rsf"><button class="btn ghost" id="re">다시 하기</button><button class="btn" id="go">독서 목표 추천받기</button></div>';
+ document.getElementById("go").onclick=goal;
  cardWire(key,t,names);
  document.getElementById("re").onclick=function(){step=0;ans=[null,null,null,null];ask()};
 }
-var AGE=null,GOAL=null,AGES=["10대","20대","30대","40대","50대 이상"],GO=[[10,""],[30,""],[50,""]],RDY={d:"",p:{}};
+var AGE=null,GOAL=null,AGES=["10대","20대","30대","40대","50대 이상"],RDY={d:"",p:{}};
+function validDailyGoal(pages){return Number.isInteger(pages)&&pages>=1&&pages<=300}
 function signupHeader(back,title="회원가입"){return '<div class="sh2 signup-heading">'+(back?'<button class="ib" id="signup-back" aria-label="뒤로" title="계정 정보로 돌아가기">'+ic("back")+'</button>':'<span class="sp3"></span>')+'<h2>'+title+'</h2><span class="sp3"></span></div>'}
-function ost(n){return'<ol class="ost" aria-label="가입 단계 '+n+'/3">'+["기본 정보","독서 목표","DDTI"].map(function(t,i){return'<li class="'+(i+1<n?"dn":i+1===n?"on":"")+'"'+(i+1===n?' aria-current="step"':'')+'><b>'+(i+1)+'</b><span>'+t+'</span></li>'}).join("")+'</ol>'}
+function ost(n){return'<ol class="ost" aria-label="가입 단계 '+n+'/3">'+["기본 정보","DDTI","독서 목표"].map(function(t,i){return'<li class="'+(i+1<n?"dn":i+1===n?"on":"")+'"'+(i+1===n?' aria-current="step"':'')+'><b>'+(i+1)+'</b><span>'+t+'</span></li>'}).join("")+'</ol>'}
 var SIGNUP_AGE_CONFIRMED=false;
 function info(confirmExisting){
  var verifyExisting=typeof confirmExisting==='function';
@@ -4686,26 +4698,63 @@ function info(confirmExisting){
    catch(e){age.disabled=back.disabled=false;authNotice(e.message);update()}
    return
   }
-  SIGNUP_AGE_CONFIRMED=true;ME=nm.value.trim();goal()
+  SIGNUP_AGE_CONFIRMED=true;ME=nm.value.trim();tiIntro()
  };
  update()
 }
-function gTip(v){return v<=15?"독서를 이제 막 시작해 보는 분께 추천해요.":v<=35?"가끔 책을 읽어 온 분께 추천해요.":"책 읽는 습관이 이미 있는 분께 추천해요."}
+var DDTI_GOALS={
+ FADI:[12,"배운 점을 정리하며 읽기","한 권을 이어 읽고, 배운 점을 한 줄로 정리해 봐요."],
+ FADJ:[12,"이야기의 단서 따라가기","읽던 책을 이어 읽으며 다음에 일어날 일을 떠올려 봐요."],
+ FAWI:[10,"여러 분야의 생각 연결하기","읽던 책에서 다른 분야와 이어지는 생각을 한 가지 찾아봐요."],
+ FAWJ:[10,"새로운 장르 맛보기","낯선 장르에서 다음 이야기가 궁금해지는 책을 찾아봐요."],
+ FEDI:[8,"한 주제에 깊이 머물기","관심 있는 주제를 읽고, 더 알고 싶은 질문을 하나 남겨 봐요."],
+ FEDJ:[8,"좋아하는 이야기 이어 읽기","좋아하는 인물의 이야기를 따라가며 기억에 남는 장면을 골라 봐요."],
+ FEWI:[10,"여러 이야기에서 발견한 점 적기","서로 다른 삶을 만나고, 새로 알게 된 점을 한 줄 남겨 봐요."],
+ FEWJ:[10,"이야기를 나누며 읽기","누군가에게 들려주고 싶은 장면을 한 가지 골라 봐요."],
+ SADI:[6,"필요한 부분부터 읽기","궁금한 내용이 나오는 부분을 읽고, 핵심을 한 줄로 정리해 봐요."],
+ SADJ:[6,"궁금한 대목에 머물기","마음이 가는 장면을 골라 단서나 인물의 선택을 살펴봐요."],
+ SAWI:[8,"책마다 관점 비교하기","같은 주제를 다룬 책을 펼치고, 두 책의 다른 시선을 찾아봐요."],
+ SAWJ:[5,"끌리는 책부터 맛보기","새로운 장르의 첫 장을 펼쳐 내 취향에 맞는지 살펴봐요."],
+ SEDI:[5,"마음에 남는 문장 모으기","마음에 남은 문장을 골라, 왜 남았는지 한 줄 적어 봐요."],
+ SEDJ:[4,"마음에 남는 문장 따라 읽기","오늘 마음에 남은 문장 한 줄에 형광펜을 칠해 봐요."],
+ SEWI:[6,"여러 책에서 마음에 닿는 문장 찾기","궁금한 책을 골라, 새롭게 와닿은 문장을 한 줄 기록해 봐요."],
+ SEWJ:[5,"기분에 따라 가볍게 읽기","지금 기분에 어울리는 책을 골라 마음에 드는 장면을 만나 봐요."]
+};
+function signupGoalOptions(key){
+ var recommended=DDTI_GOALS[key];
+ if(!recommended)return [
+  [10,"꾸준히 이어 읽기","읽던 책을 조금씩 이어 읽어 봐요."],
+  [5,"가볍게 시작하기","지금 끌리는 책부터 펼쳐 봐요."],
+  [20,"조금 더 읽기","여유가 있는 날에는 다음 장면까지 읽어 봐요."]
+ ];
+ var pages=recommended[0],wide=key[2]==="W",reflect=key[1]==="E";
+ return [recommended,
+  [Math.max(2,Math.floor(pages/2)),"가볍게 시작하기",wide?"오늘 끌리는 책의 첫 장부터 읽어 봐요.":"읽던 책에서 기억에 남는 장면부터 이어 읽어 봐요."],
+  [pages+(key[0]==="F"?6:4),reflect?"여운을 한 줄로 남기기":"생각을 이어 가며 읽기",reflect?"읽고 나서 가장 오래 남은 느낌을 한 줄로 적어 봐요.":"읽고 나서 더 궁금해진 점을 한 줄로 적어 봐요."]
+ ];
+}
 function goal(){
  app.className="app signup signup-goal";
- var customSelected=GOAL!==null&&GO.every(function(g){return g[0]!==GOAL});
- var options=GO.map(function(g){return'<button class="opt" type="button" data-v="'+g[0]+'" aria-pressed="'+(GOAL===g[0])+'"><span>하루 '+g[0]+'쪽<small>'+gTip(g[0])+'</small></span><span class="mk" aria-hidden="true"></span></button>'}).join("");
+ var key=!SKT&&Object.hasOwn(DDTI_GOALS,RKEY)?RKEY:"",plans=signupGoalOptions(key);
+ var chosen=validDailyGoal(GOAL)?GOAL:plans[0][0];
+ var customSelected=plans.every(function(plan){return plan[0]!==chosen});
+ var options=plans.map(function(plan,index){
+  return '<button class="opt goal-option" type="button" data-v="'+plan[0]+'" aria-pressed="'+(chosen===plan[0])+'"><span><span class="goal-option-head"><span>'+plan[1]+'</span><b>하루 '+plan[0]+'쪽</b>'
+   +(key&&index===0?'<em>DDTI 추천</em>':'')+'</span><small>'+plan[2]+'</small></span><span class="mk" aria-hidden="true"></span></button>';
+ }).join("");
+ var typeProfile=key?'<div class="goal-profile">'+ddtiReelCard(key,false)+'<div><small>나의 DDTI · '+key+'</small><strong>'+esc(T[key][0])+'</strong></div></div>':'';
  var customOption='<div class="goal-custom"><button class="opt gcu" id="goal-custom" type="button" aria-controls="goal-editor" aria-pressed="'+customSelected+'"><span>직접 설정</span><span class="mk" aria-hidden="true"></span></button>'
   +'<div class="goal-editor" id="goal-editor"'+(customSelected?'':' hidden')+'><label class="goal-input"><span>하루</span><input id="gsr" type="text" inputmode="numeric" enterkeyhint="next" autocomplete="off" aria-label="하루 목표 쪽수" aria-describedby="goal-error"><span>쪽</span></label><p class="goal-error" id="goal-error" role="status"></p></div></div>';
- app.innerHTML=signupHeader()+ost(2)+'<h1>하루에 얼마나 읽어 볼까요?</h1><p class="hint">하루에 읽을 페이지 수를 정해 주세요.<br>목표를 채우면 알려 드려요.</p>'
- +'<div class="opts">'+options+customOption+'</div><div class="foot goal-actions"><button class="btn ghost" id="bk1">이전</button><button class="btn" id="nx2">다음</button></div>';
+ app.innerHTML=signupHeader(false,"독서 목표")+ost(3)+'<h1>나에게 맞는 독서 목표를 골라 볼까요?</h1>'
+  +'<p class="hint">하루에 읽을 쪽수를 골라 주세요.<br>나중에 프로필에서 바꿀 수 있어요.</p>'+typeProfile
+  +'<div class="opts" role="group" aria-label="하루 독서 목표">'+options+customOption+'</div>'
+  +'<div class="foot goal-actions"><button class="btn ghost" id="bk1">이전</button><button class="btn" id="nx2">이 목표로 시작하기</button></div>';
  var nx=document.getElementById("nx2"),custom=document.getElementById("goal-custom"),editor=document.getElementById("goal-editor"),input=document.getElementById("gsr"),error=document.getElementById("goal-error"),buttons=app.querySelectorAll(".opts .opt");
- input.value=customSelected?GOAL:"";
- nx.disabled=GOAL===null;
+ input.value=customSelected?chosen:"";
  function updateCustomGoal(){
-  var text=input.value.trim(),pages=Number(text),valid=/^\d+$/.test(text)&&pages>=1&&pages<=300;
+  var text=input.value.trim(),pages=Number(text),valid=/^\d+$/.test(text)&&validDailyGoal(pages);
   var invalid=!!text&&!valid;
-  GOAL=valid?pages:null;
+  chosen=valid?pages:null;
   nx.disabled=!valid;
   input.setAttribute("aria-invalid",String(invalid));
   error.textContent=invalid?"1쪽부터 300쪽까지 정수로 입력해 주세요.":"";
@@ -4715,22 +4764,22 @@ function goal(){
   buttons.forEach(function(option){option.setAttribute("aria-pressed",option===button)});
   editor.hidden=button!==custom;
   if(button===custom){updateCustomGoal();input.focus({preventScroll:true});editor.scrollIntoView({block:"nearest"})}
-  else{GOAL=Number(button.dataset.v);nx.disabled=false}
+  else{chosen=Number(button.dataset.v);nx.disabled=false}
  }});
  input.oninput=updateCustomGoal;
  input.onkeydown=function(e){if(e.key==="Enter"&&!e.isComposing&&!nx.disabled){e.preventDefault();nx.click()}};
- document.getElementById("bk1").onclick=info;
- nx.onclick=tiIntro;
- if(customSelected)editor.scrollIntoView({block:"nearest"});
+ document.getElementById("bk1").onclick=key?result:tiIntro;
+ nx.onclick=function(){if(chosen===null)return;GOAL=chosen;completeSignupHome()};
+ if(customSelected)updateCustomGoal();
 }
 function tiIntro(){
  app.className="app signup signup-intro";
  var art='<div class="ddti-art" aria-hidden="true">'+entryDdtiScene(1)+'</div>';
- app.innerHTML=signupHeader(false,"DDTI")+ost(3)+'<div class="tin">'+art+'<div><h1>나의 DDTI 알아보기</h1><p class="hint tis">네 가지 질문에 답하면<br>취향에 맞는 책을 추천해요.</p></div>'
+ app.innerHTML=signupHeader(false,"DDTI")+ost(2)+'<div class="tin">'+art+'<div><h1>나의 DDTI 알아보기</h1><p class="hint tis">네 가지 질문에 답하면<br>나에게 맞는 책과 독서 목표를 추천해요.</p></div>'
  +'<button class="btn" id="tig" type="button">시작하기</button></div>'
  +'<div class="foot"><button class="btn ghost" id="tib" type="button">이전</button><button class="tsk" id="tsk" type="button">검사 건너뛰기</button></div>';
- document.getElementById("tib").onclick=goal;document.getElementById("tig").onclick=function(){SKT=0;step=0;ask()};
- document.getElementById("tsk").onclick=function(){var x=pop('<h3>정말 건너뛸까요?</h3><p style="word-break:keep-all">지금 건너뛰어도 괜찮아요.<br>홈에서 언제든 검사할 수 있어요.</p><div class="dbt"><button class="btn ghost" id="skn">취소</button><button class="btn" id="sky">건너뛰기</button></div>');document.getElementById("skn").onclick=x;document.getElementById("sky").onclick=function(){x();SKT=1;completeSignupHome()}}}
+ document.getElementById("tib").onclick=info;document.getElementById("tig").onclick=function(){SKT=0;step=0;ask()};
+ document.getElementById("tsk").onclick=function(){var x=pop('<h3>정말 건너뛸까요?</h3><p style="word-break:keep-all">목표를 직접 고를 수 있어요.<br>홈에서 언제든 검사할 수 있어요.</p><div class="dbt"><button class="btn ghost" id="skn">취소</button><button class="btn" id="sky">건너뛰기</button></div>');document.getElementById("skn").onclick=x;document.getElementById("sky").onclick=function(){x();SKT=1;ans=[null,null,null,null];RKEY="";goal()}}}
 var SKT=0,RK={4:"FEDJ",5:"SEWJ",6:"FADJ",7:"FADI",8:"FADI",9:"FEDJ",10:"SAWJ"},RKEY="",PICKED=0;
 function tWrap(t,n){var w=t.split(" "),L=[],c="";w.forEach(function(x){if((c+" "+x).trim().length>n&&c){L.push(c);c=x}else c=(c+" "+x).trim()});if(c)L.push(c);return L}
 /* 결과 1458:2032의 16개 카드 원본 SVG 조각과 배치를 HTML 안에 보관해요. */
@@ -4880,7 +4929,7 @@ function sbAnswersValid(a){return Array.isArray(a)&&a.length===4&&a.every(functi
 async function sbSaveMember(overrides){
  if(!SB_SESSION||!SB_SESSION.user)throw Error('로그인한 뒤 저장해 주세요.');
  var values=Object.assign({nickname:ME,avatar_url:MEP||null,daily_goal:GOAL,reading_answers:ans.slice(),discoverable:!!RECV&&!PRIV},overrides||{}),id=SB_SESSION.user.id;
- values.nickname=String(values.nickname||'').trim();if(!values.nickname||[...values.nickname].length>10||!Number.isInteger(values.daily_goal)||values.daily_goal<1||values.daily_goal>300||!sbAnswersValid(values.reading_answers))throw Error('닉네임과 독서 목표를 확인해 주세요.');
+ values.nickname=String(values.nickname||'').trim();if(!values.nickname||[...values.nickname].length>10||!validDailyGoal(values.daily_goal)||!sbAnswersValid(values.reading_answers))throw Error('닉네임과 독서 목표를 확인해 주세요.');
  var type=values.reading_answers.every(Number.isInteger)?calcType().key:null;
  var publicProfile={id:id,nickname:values.nickname,avatar_url:values.avatar_url,reading_type:type,discoverable:values.discoverable};
  var settings={id:id,age:null,daily_goal:values.daily_goal,reading_answers:values.reading_answers,onboarded:true};
@@ -4892,11 +4941,12 @@ async function sbAdoptMember(){
  if(cmIsDemo()){cmResetFeed();AUTH_SESSION={signedIn:false,provider:null}}
  var user=await sbRequest('/auth/v1/user',{member:true});if(!user||!user.id)throw Error('회원 정보를 확인하지 못했어요.');SB_SESSION.user=user;sbRemember(SB_SESSION);
  var rows=await Promise.all([sbRequest('/rest/v1/profiles?id=eq.'+encodeURIComponent(user.id)+'&select=id,nickname,avatar_url,reading_type,discoverable',{member:true}),sbRequest('/rest/v1/member_settings?id=eq.'+encodeURIComponent(user.id)+'&select=id,age,daily_goal,reading_answers,onboarded',{member:true})]);
- var p=rows[0][0]||{},s=rows[1][0]||{};SB_MEMBER={profile:p,settings:s};AUTH_SESSION={signedIn:false,provider:null};NEW_ACCOUNT=true;LOGIN_STATE=null;beginSignup(false);
- var meta=user.user_metadata||{};ME=[...(p.nickname||meta.nickname||meta.full_name||meta.name||'')].slice(0,10).join('');MEP=p.avatar_url||'';AGE=ageOk(s.age)?s.age:null;GOAL=Number.isInteger(s.daily_goal)?s.daily_goal:10;ans=sbAnswersValid(s.reading_answers)?s.reading_answers.slice():[null,null,null,null];RKEY=p.reading_type||'';RECV=p.discoverable===false?0:1;PRIV=p.discoverable===false?1:0;
+ var p=rows[0][0]||{},s=rows[1][0]||{},onboarded=s.onboarded&&p.nickname;SB_MEMBER={profile:p,settings:s};AUTH_SESSION={signedIn:false,provider:null};NEW_ACCOUNT=true;LOGIN_STATE=null;beginSignup(false);
+ var meta=user.user_metadata||{};ME=[...(p.nickname||meta.nickname||meta.full_name||meta.name||'')].slice(0,10).join('');MEP=p.avatar_url||'';AGE=ageOk(s.age)?s.age:null;
+ GOAL=validDailyGoal(s.daily_goal)?s.daily_goal:(onboarded?10:null);ans=sbAnswersValid(s.reading_answers)?s.reading_answers.slice():[null,null,null,null];RKEY=p.reading_type||'';RECV=p.discoverable===false?0:1;PRIV=p.discoverable===false?1:0;
  try{sessionStorage.removeItem('ddok_preview_auth')}catch(e){}
  SB_ONBOARDING_PENDING=true;
- if(!s.onboarded||!p.nickname){info();return}
+ if(!onboarded){info();return}
  async function finishLogin(){NEW_ACCOUNT=false;SB_ONBOARDING_PENDING=false;archiveLoad();await sbSyncStart();loginComplete('supabase')}
  var status=await cmAgeRequest('status');
  if(status&&!status.age){info(async function(){await cmConfirmSignupAge();await finishLogin()});return}
@@ -8584,16 +8634,19 @@ function startTestAccount(){
 async function completeSignupHome(){
  if(SB_ONBOARDING_SAVING)return;
  if(!SIGNUP_AGE_CONFIRMED){info();return}
+ if(!SKT&&(!sbAnswersValid(ans)||!ans.every(Number.isInteger))){tiIntro();return}
+ if(!validDailyGoal(GOAL)){goal();return}
  if(TEST_ACCOUNT_PENDING){
-  if(!SKT&&!ans.every(Number.isInteger)){tiIntro();return}
   TEST_ACCOUNT_PENDING=false;SIGNUP_AGE_CONFIRMED=false;loginComplete('demo');NEW_ACCOUNT=false;return
  }
  if(!SB_SESSION){if(!sbPreviewAllowed()){sbPreviewNotice();return}SIGNUP_AGE_CONFIRMED=false;loginComplete('google');return}SB_ONBOARDING_SAVING=true;
- var button=document.getElementById('go');if(button){button.disabled=true;button.setAttribute('aria-busy','true')}
+ var button=document.getElementById('nx2'),back=document.getElementById('bk1');
+ if(button){button.disabled=true;button.setAttribute('aria-busy','true')}
+ if(back)back.disabled=true;
  var finishLoading=uiLoadingBegin('연결하고 있어요.');
  try{await cmConfirmSignupAge();await sbSaveMember();SIGNUP_AGE_CONFIRMED=false;SB_ONBOARDING_PENDING=false;NEW_ACCOUNT=false;LOGIN_STATE=null;await sbSyncStart();loginComplete('supabase')}
  catch(e){authNotice(e.message||'연결을 확인하고 다시 시도해 주세요.')}
- finally{finishLoading();SB_ONBOARDING_SAVING=false;if(button){button.disabled=false;button.removeAttribute('aria-busy')}}
+ finally{finishLoading();SB_ONBOARDING_SAVING=false;if(back)back.disabled=false;if(button){button.disabled=false;button.removeAttribute('aria-busy')}}
 }
 </script>
 <script>
