@@ -3174,20 +3174,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .profile-settings-label{display:grid;gap:6px;min-width:0;font-size:14px;font-weight:650;color:var(--ink)}
 .profile-settings-identity .profile-settings-label{flex:1}
 #app.profile-settings .profile-settings-label input{width:100%;min-height:48px;min-width:0;margin:0;background:var(--bg)}
-#app.profile-settings #profile-settings-form :is(#mnm,#mgr){min-height:56px!important;min-width:0;margin:0;padding:10px 12px;border:1px solid #91A599;border-radius:10px;background:var(--card);color:var(--ink);font:400 16px/1.5 Pretendard,sans-serif}
-#app.profile-settings #profile-settings-form :is(#mnm,#mgr):focus-visible{outline:2px solid var(--pri);outline-offset:2px}
-#app.profile-settings #profile-settings-form #mgr[aria-invalid=true]{border-color:var(--state-error)}
+#app.profile-settings #profile-settings-form #mnm{min-height:56px!important;min-width:0;margin:0;padding:10px 12px;border:1px solid #91A599;border-radius:10px;background:var(--card);color:var(--ink);font:400 16px/1.5 Pretendard,sans-serif}
+#app.profile-settings #profile-settings-form #mnm:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
 .profile-settings-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:56px;padding:8px 0;border-top:1px solid var(--line);word-break:keep-all}
 .profile-settings-row :is(label,b){color:var(--ink);font-size:14px;font-weight:650}
 .profile-settings-goal{flex-wrap:wrap}
-.profile-settings-goal .profile-goal-input{display:flex;align-items:center;gap:8px;margin:0}
-.profile-settings-goal #mgr-fixed:not([hidden]){display:contents}
-.profile-goal-schedule{width:100%;padding:6px 0}
-.profile-goal-schedule #mgr-flat{margin-top:8px;padding:6px 0;min-height:44px;border:0;background:none;color:#174D37;text-align:left;font:650 14px/1.5 Pretendard,sans-serif}
-#app.profile-settings .profile-goal-input #mgr{width:96px;text-align:center;appearance:textfield}
-#mgr::-webkit-inner-spin-button,#mgr::-webkit-outer-spin-button{appearance:none;margin:0}
-.profile-goal-error{flex-basis:100%;margin:0;color:var(--state-error)}
-.profile-goal-error:empty,.profile-settings-status:empty{display:none}
+.profile-settings-goal .reading-plan-editor{width:100%}
+.profile-settings-status:empty{display:none}
 .profile-settings-status{margin:0;font-size:14px;white-space:pre-line;color:var(--sub)}
 .profile-settings-status.is-error{color:var(--state-error,#A02D40)}
 .profile-settings-card .profile-settings-submit{width:100%;margin-top:10px}
@@ -3402,12 +3395,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.signup-goal .goal-custom:has(.gcu[aria-pressed=true]){background:#DAEAE1;box-shadow:inset 0 0 0 1px #174D37}
 #app.signup-goal .gcu{width:100%;min-height:60px;padding-top:12px!important;padding-bottom:12px!important}
 #app.signup-goal .goal-custom .gcu[aria-pressed=true]{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
-#app.signup-goal .goal-editor{padding:0 20px 14px}
-#app.signup-goal .goal-input{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink)}
-#app.signup-goal #gsr{box-sizing:border-box;width:96px;height:48px;padding:0 12px;border:1px solid #91A599;background:var(--card);font:inherit;font-size:16px;color:var(--ink);text-align:center}
-#app.signup-goal #gsr[aria-invalid=true]{border-color:var(--state-error)}
-#app.signup-goal .goal-error{margin:8px 0 0;color:var(--state-error);font-size:14px;word-break:keep-all}
-#app.signup-goal .goal-error:empty{margin:0}
+#app.signup-goal .goal-custom .reading-plan-editor{padding:0 16px 16px}
+.reading-plan-controls,.reading-plan-fields{display:grid;gap:8px}
+.reading-plan-controls{grid-template-columns:repeat(auto-fit,minmax(min(100%,116px),1fr))}
+.reading-plan-fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,82px),1fr));margin-top:10px}
+.reading-plan-fields[data-daily]{grid-template-columns:minmax(0,120px)}
+.reading-plan-editor label{min-width:0;color:#17241C;font-size:14px;font-weight:650}
+.reading-plan-editor label>span{display:block;margin-bottom:5px;line-height:1.45}
+.reading-plan-editor :is(select,input){box-sizing:border-box;width:100%;min-width:0;min-height:48px;margin:0;padding:0 8px;border:1px solid #91A599;border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:16px}
+.reading-plan-editor input{text-align:center}
+.reading-plan-editor input[aria-invalid=true]{border-color:var(--state-error)}
+.reading-plan-editor :is(input,select):focus-visible{outline:2px solid #174D37;outline-offset:2px}
+.reading-plan-editor :is(.reading-plan-help,.reading-plan-error){margin:8px 0 0;font-size:14px;line-height:1.55;word-break:keep-all;color:#34483B}
+.reading-plan-editor .reading-plan-error{color:var(--state-error)}
+.reading-plan-editor .reading-plan-error:empty{display:none}
 
 /* 가입 화면에도 온보딩의 유형 카드 움직임을 써요. */
 #app.signup-intro .tin{justify-content:center;gap:20px;margin:0;padding:24px 20px;background:var(--onboarding-art-bg);border-radius:15px;flex:1 0 auto;min-height:320px;color:#17241C;text-align:center}
@@ -4683,16 +4684,59 @@ function readingGoalDay(day){
  return Number.isFinite(time)&&new Date(time).toISOString().slice(0,10)===iso?time/86400000:NaN;
 }
 function savedReadingGoal(plan){
- if(!plan||!Array.isArray(plan.pages)||![1,3].includes(plan.pages.length)||!plan.pages.every(validDailyGoal)||!Number.isFinite(readingGoalDay(plan.start)))return null;
- return {pages:plan.pages.slice(),start:plan.start};
+ if(!plan||!Array.isArray(plan.pages)||!Number.isFinite(readingGoalDay(plan.start)))return null;
+ var pages=plan.pages,mode=plan.mode||(pages.length===1?"daily":"cycle");
+ if(!(mode==="daily"?pages.length===1:mode==="cycle"?pages.length>=2&&pages.length<=7:mode==="weekly"&&pages.length===7)
+  ||!pages.every(n=>n===0||validDailyGoal(n))||!pages.some(validDailyGoal))return null;
+ return {mode:mode,pages:pages.slice(),start:plan.start};
 }
-function dailyReadingGoal(day=todayStr()){
- if(!GOAL_PLAN)return GOAL||10;
- var index=Math.max(0,readingGoalDay(day)-readingGoalDay(GOAL_PLAN.start))%GOAL_PLAN.pages.length;
- return GOAL_PLAN.pages[index]??GOAL_PLAN.pages[0];
+function dailyReadingGoal(day=todayStr(),plan=GOAL_PLAN){
+ if(!plan)return GOAL||10;
+ var date=readingGoalDay(day);
+ var index=plan.mode==="weekly"?((date+3)%7+7)%7:Math.max(0,date-readingGoalDay(plan.start))%plan.pages.length;
+ return plan.pages[index]??plan.pages[0];
 }
+function goalPagesText(count){return count===0?"쉬는 날":count+"쪽"}
 function goalCycleMarkup(pages,labels){
  return '<span class="goal-cycle">'+pages.map(function(count,i){return '<span>'+labels[i]+'<b>'+count+'쪽</b></span>'}).join('')+'</span>';
+}
+var GOAL_WEEKDAYS=["월요일","화요일","수요일","목요일","금요일","토요일","일요일"];
+function readingGoalEditorMarkup(id,hidden){
+ return '<div class="reading-plan-editor" id="'+id+'"'+(hidden?' hidden':'')+'><div class="reading-plan-controls"><label><span>읽는 방식</span><select data-plan-mode><option value="daily">매일 같은 쪽수</option><option value="cycle">주기별로 읽기</option><option value="weekly">요일별로 읽기</option></select></label>'
+  +'<label data-plan-period hidden><span>반복 주기</span><select data-plan-length>'+[2,3,4,5,6,7].map(n=>'<option value="'+n+'">'+n+'일마다</option>').join("")+'</select></label></div>'
+  +'<div class="reading-plan-fields"></div><p class="reading-plan-help" id="'+id+'-help"></p><p class="reading-plan-error" id="'+id+'-error" role="status"></p></div>';
+}
+function wireReadingGoalEditor(editor,initial,onChange){
+ var base=initial.pages.find(validDailyGoal)||10;
+ var drafts={daily:[String(base)],cycle:Array(7).fill(String(base)),weekly:Array(7).fill(String(base))};
+ initial.pages.forEach(function(pages,i){drafts[initial.mode][i]=String(pages)});
+ var mode=editor.querySelector('[data-plan-mode]'),length=editor.querySelector('[data-plan-length]'),period=editor.querySelector('[data-plan-period]');
+ var fields=editor.querySelector('.reading-plan-fields'),help=editor.querySelector('.reading-plan-help'),error=editor.querySelector('.reading-plan-error');
+ mode.value=initial.mode;length.value=initial.mode==="cycle"?String(initial.pages.length):"3";
+ function update(){
+  var inputs=Array.from(fields.querySelectorAll('input')),pages=inputs.map(function(input){
+   var text=input.value.trim(),n=Number(text);
+   var valid=/^\d+$/.test(text)&&(validDailyGoal(n)||(mode.value!=="daily"&&n===0));
+   input.setAttribute('aria-invalid',String(!valid));return valid?n:null;
+  });
+  var minimum=mode.value==="daily"?1:0,allValid=!pages.includes(null),anyReading=pages.some(validDailyGoal);
+  error.textContent=!allValid?minimum+'쪽부터 300쪽까지 입력해 주세요.':!anyReading?'하루 이상은 읽을 쪽수를 정해 주세요.':'';
+  var start=mode.value===initial.mode&&initial.pages.length===pages.length?initial.start:todayStr();
+  onChange(allValid&&anyReading?{mode:mode.value,pages:pages,start:start}:null);
+ }
+ function renderFields(){
+  var daily=mode.value==="daily",cycle=mode.value==="cycle",count=daily?1:cycle?+length.value:7;
+  fields.toggleAttribute('data-daily',daily);period.hidden=!cycle;
+  fields.innerHTML=Array.from({length:count},function(_,i){
+   var label=daily?'하루 목표 쪽수':cycle?(i+1)+'일 차 쪽수':GOAL_WEEKDAYS[i]+' 쪽수';
+   return '<label><span>'+label+'</span><input type="text" inputmode="numeric" autocomplete="off" data-plan-day="'+i+'" aria-describedby="'+editor.id+'-help '+editor.id+'-error"></label>';
+  }).join('');
+  Array.from(fields.querySelectorAll('input')).forEach(function(input,i){input.value=drafts[mode.value][i]});
+  help.textContent=daily?'매일 같은 쪽수를 목표로 읽어요.':cycle?'입력한 순서대로 반복해요. 0쪽인 날은 쉬어요.':'정한 요일마다 같은 목표로 읽어요. 0쪽인 날은 쉬어요.';
+  update();
+ }
+ fields.oninput=function(e){drafts[mode.value][+e.target.dataset.planDay]=e.target.value;update()};
+ mode.onchange=length.onchange=renderFields;renderFields();
 }
 function signupHeader(back,title="회원가입"){return '<div class="sh2 signup-heading">'+(back?'<button class="ib" id="signup-back" aria-label="뒤로" title="계정 정보로 돌아가기">'+ic("back")+'</button>':'<span class="sp3"></span>')+'<h2>'+title+'</h2><span class="sp3"></span></div>'}
 function ost(n){return'<ol class="ost" aria-label="가입 단계 '+n+'/3">'+["기본 정보","DDTI","독서 목표"].map(function(t,i){return'<li class="'+(i+1<n?"dn":i+1===n?"on":"")+'"'+(i+1===n?' aria-current="step"':'')+'><b>'+(i+1)+'</b><span>'+t+'</span></li>'}).join("")+'</ol>'}
@@ -4765,10 +4809,10 @@ function signupGoalOptions(key){
 function goal(){
  app.className="app signup signup-goal";
  var key=!SKT&&Object.hasOwn(DDTI_GOALS,RKEY)?RKEY:"",plans=signupGoalOptions(key);
- var chosen=GOAL_PLAN?.pages||(validDailyGoal(GOAL)?[GOAL]:plans[0][0]);
- var selected=plans.findIndex(function(plan){return plan[0].join(",")===chosen.join(",")});
+ function preset(pages){return {mode:pages.length===1?"daily":"cycle",pages:pages.slice(),start:todayStr()}}
+ var chosen=GOAL_PLAN||preset(validDailyGoal(GOAL)?[GOAL]:plans[0][0]);
+ var selected=chosen.mode==="weekly"?-1:plans.findIndex(function(plan){return plan[0].join(",")===chosen.pages.join(",")});
  var customSelected=selected<0;
- if(customSelected&&chosen.length>1){chosen=plans[0][0];selected=0;customSelected=false}
  var options=plans.map(function(plan,index){
   var rotating=plan[0].length===3;
   return '<button class="opt goal-option" type="button" data-plan="'+index+'" aria-pressed="'+(selected===index)+'"><span><span class="goal-option-head"><span>'+plan[1]+'</span>'
@@ -4777,36 +4821,33 @@ function goal(){
  }).join("");
  var typeProfile=key?'<div class="goal-profile">'+ddtiReelCard(key,false)+'<div><small>나의 DDTI · '+key+'</small><strong>'+esc(T[key][0])+'</strong></div></div>':'';
  var customOption='<div class="goal-custom"><button class="opt gcu" id="goal-custom" type="button" aria-controls="goal-editor" aria-pressed="'+customSelected+'"><span>직접 설정</span><span class="mk" aria-hidden="true"></span></button>'
-  +'<div class="goal-editor" id="goal-editor"'+(customSelected?'':' hidden')+'><label class="goal-input"><span>하루</span><input id="gsr" type="text" inputmode="numeric" enterkeyhint="next" autocomplete="off" aria-label="하루 목표 쪽수" aria-describedby="goal-error"><span>쪽</span></label><p class="goal-error" id="goal-error" role="status"></p></div></div>';
+  +readingGoalEditorMarkup("goal-editor",!customSelected)+'</div>';
  app.innerHTML=signupHeader(false,"독서 목표")+ost(3)+'<h1>나에게 맞는 독서 목표를 골라 볼까요?</h1>'
-  +'<p class="hint">'+(key?'3일 목표는 오늘부터 차례대로 반복돼요.':'하루에 읽을 쪽수를 골라 주세요.')+'<br>나중에 프로필에서 바꿀 수 있어요.</p>'+typeProfile
+  +'<p class="hint">'+(key?'추천 목표를 고르거나 읽는 주기를 정해 보세요.':'나에게 맞는 읽는 주기와 쪽수를 정해 보세요.')+'<br>나중에 프로필에서 바꿀 수 있어요.</p>'+typeProfile
   +'<div class="opts" role="group" aria-label="독서 목표">'+options+customOption+'</div>'
   +'<div class="foot goal-actions"><button class="btn ghost" id="bk1">이전</button><button class="btn" id="nx2">이 목표로 시작하기</button></div>';
- var nx=document.getElementById("nx2"),custom=document.getElementById("goal-custom"),editor=document.getElementById("goal-editor"),input=document.getElementById("gsr"),error=document.getElementById("goal-error"),buttons=app.querySelectorAll(".opts .opt");
- input.value=customSelected?chosen[0]:"";
- function updateCustomGoal(){
-  var text=input.value.trim(),pages=Number(text),valid=/^\d+$/.test(text)&&validDailyGoal(pages);
-  var invalid=!!text&&!valid;
-  chosen=valid?[pages]:null;
-  nx.disabled=!valid;
-  input.setAttribute("aria-invalid",String(invalid));
-  error.textContent=invalid?"1쪽부터 300쪽까지 정수로 입력해 주세요.":"";
-  if(invalid)error.scrollIntoView({block:"nearest"});
+ var nx=document.getElementById("nx2"),custom=document.getElementById("goal-custom"),editor=document.getElementById("goal-editor"),buttons=app.querySelectorAll(".opts .opt");
+ var editorReady=false,customDraft=null;
+ function openCustom(){
+  if(!editorReady){
+   wireReadingGoalEditor(editor,chosen,function(plan){customDraft=plan;chosen=plan;nx.disabled=!plan});
+   editorReady=true;
+  }
+  chosen=customDraft;nx.disabled=!chosen;
  }
  buttons.forEach(function(button){button.onclick=function(){
   buttons.forEach(function(option){option.setAttribute("aria-pressed",option===button)});
   editor.hidden=button!==custom;
-  if(button===custom){updateCustomGoal();input.focus({preventScroll:true});editor.scrollIntoView({block:"nearest"})}
-  else{chosen=plans[+button.dataset.plan][0];nx.disabled=false}
+  if(button===custom){openCustom();editor.querySelector("select").focus({preventScroll:true});editor.scrollIntoView({block:"nearest"})}
+  else{chosen=preset(plans[+button.dataset.plan][0]);nx.disabled=false}
  }});
- input.oninput=updateCustomGoal;
- input.onkeydown=function(e){if(e.key==="Enter"&&!e.isComposing&&!nx.disabled){e.preventDefault();nx.click()}};
+ editor.onkeydown=function(e){if(e.target.matches("input")&&e.key==="Enter"&&!e.isComposing&&!nx.disabled){e.preventDefault();nx.click()}};
  document.getElementById("bk1").onclick=key?result:tiIntro;
  nx.onclick=function(){
   if(chosen===null)return;
-  GOAL=chosen[0];GOAL_PLAN={pages:chosen.slice(),start:todayStr()};completeSignupHome();
+  GOAL_PLAN=chosen;GOAL=chosen.pages.find(validDailyGoal);completeSignupHome();
  };
- if(customSelected)updateCustomGoal();
+ if(customSelected)openCustom();
 }
 function tiIntro(){
  app.className="app signup signup-intro";
@@ -4964,7 +5005,7 @@ async function sbRequest(path,options){
 function sbAnswersValid(a){return Array.isArray(a)&&a.length===4&&a.every(function(v){return v===null||Number.isInteger(v)&&v>=0&&v<=3})}
 async function sbSaveMember(overrides){
  if(!SB_SESSION||!SB_SESSION.user)throw Error('로그인한 뒤 저장해 주세요.');
- var values=Object.assign({nickname:ME,avatar_url:MEP||null,daily_goal:GOAL,reading_answers:ans.slice(),discoverable:!!RECV&&!PRIV},overrides||{}),id=SB_SESSION.user.id;
+ var values=Object.assign({nickname:ME,avatar_url:MEP||null,daily_goal:GOAL?dailyReadingGoal()||GOAL:null,reading_answers:ans.slice(),discoverable:!!RECV&&!PRIV},overrides||{}),id=SB_SESSION.user.id;
  values.nickname=String(values.nickname||'').trim();if(!values.nickname||[...values.nickname].length>10||!validDailyGoal(values.daily_goal)||!sbAnswersValid(values.reading_answers))throw Error('닉네임과 독서 목표를 확인해 주세요.');
  var type=values.reading_answers.every(Number.isInteger)?calcType().key:null;
  var publicProfile={id:id,nickname:values.nickname,avatar_url:values.avatar_url,reading_type:type,discoverable:values.discoverable};
@@ -5087,7 +5128,7 @@ function sbStateValid(data){
 function sbApplyState(data){
  if(!sbStateValid(data))throw Error('저장된 기록의 형식을 확인해 주세요.');
  var r=data.reading,t=data.stationery,object=function(v){return v&&typeof v==='object'&&!Array.isArray(v)?v:{}},array=function(v){return Array.isArray(v)?v:[]};
- GOAL_PLAN=savedReadingGoal(r.goalPlan);if(GOAL_PLAN)GOAL=GOAL_PLAN.pages[0];
+ GOAL_PLAN=savedReadingGoal(r.goalPlan);if(GOAL_PLAN)GOAL=GOAL_PLAN.pages.find(validDailyGoal);
  var book=function(k){return Number.isInteger(k)&&k>=0&&!!LB[k]};
  DEF=book(r.DEF)?r.DEF:6;OPN=array(r.OPN).filter(book);ST=object(r.ST);SDT=object(r.SDT);DNB=object(r.DNB);PICKED=OPN.length?1:0;
  RDB=array(r.RDB).filter(function(b){return Array.isArray(b)&&typeof b[0]==='string'&&typeof b[1]==='string'&&typeof b[3]==='string'});SHB=array(r.SHB).filter(book);window.SHR=array(r.SHR).slice(0,3).map(function(a){return array(a).filter(book)});while(window.SHR.length<3)window.SHR.push([]);HB=object(r.HB);
@@ -5125,7 +5166,7 @@ async function sbSyncStart(signupPlan){
  SB_SYNC={uid:SB_SESSION.user.id,cache:cache,ready:false,capture:false,busy:null,timer:null,nextTry:0,blocked:false,remote:null,notice:false,conflictShown:false};
  sbApplyState(cache.state);
  try{await sbSyncConnect()}catch(error){sbSyncMessage(error)}
- if(signupPlan){GOAL_PLAN=signupPlan;GOAL=signupPlan.pages[0];SB_SYNC.cache.dirty=true}
+ if(signupPlan){GOAL_PLAN=signupPlan;GOAL=signupPlan.pages.find(validDailyGoal);SB_SYNC.cache.dirty=true}
  SB_SYNC.capture=true;SB_SYNC.cache.state=sbSnapshot();SB_SYNC.last=JSON.stringify(SB_SYNC.cache.state);if(SB_SYNC.cache.revision===0&&(OPN.length||ARCH.quotes.length||MY.length||GOAL_PLAN))SB_SYNC.cache.dirty=true;sbSyncPersist();
  setTimeout(function(){if(SB_SYNC.blocked)sbSyncConflict();else sbSyncFlush()},500);
 }
@@ -5137,7 +5178,7 @@ function sbCheckpoint(){
 async function sbSyncDailyGoal(day){
  if(!GOAL_PLAN)return;
  var goal=dailyReadingGoal(day),settings=SB_MEMBER?.settings,uid=SB_SESSION.user.id;
- if(settings?.daily_goal===goal)return;
+ if(!goal||settings?.daily_goal===goal)return;
  await sbRequest('/rest/v1/member_settings?id=eq.'+encodeURIComponent(uid),{method:'PATCH',member:true,background:true,body:{daily_goal:goal},prefer:'return=minimal'});
  if(settings&&SB_SESSION?.user?.id===uid)settings.daily_goal=goal;
 }
@@ -5155,6 +5196,7 @@ async function sbSyncFlush(){
     var claim=SB_SYNC.cache.rewards[0];
     if(!PCFG.ACT[claim.mission]){SB_SYNC.cache.rewards.shift();sbSyncPersist();continue}
     if(claim.day!==todayStr()){SB_SYNC.cache.rewards.shift();sbSyncPersist();ptToast('지난 날짜의 미션은 적립하지 못했어요.\n독서 기록은 그대로 보관했어요.');continue}
+    if(claim.mission==='jeong'&&!dailyReadingGoal(claim.day)){SB_SYNC.cache.rewards.shift();sbSyncPersist();continue}
     try{if(claim.mission==='jeong')await sbSyncDailyGoal(claim.day);var wallet=await sbWalletRequest('/rest/v1/rpc/ddok_claim_point',{p_mission:claim.mission,p_day:claim.day,p_book:claim.book},true);SB_SYNC.cache.rewards.shift();sbSyncPersist();if(wallet.granted&&!claim.quiet)ptToast('미션 달성 · +'+wallet.granted+'P','success')}
     catch(error){if(error.code==='22023'){SB_SYNC.cache.rewards.shift();sbSyncPersist();if(error.detail==='reward_expired')ptToast('지난 날짜의 미션은 적립하지 못했어요.');else if(!(claim.mission==='streak'&&error.detail==='mission_not_ready'))ptToast('아직 미션 조건을 채우지 못했어요.');continue}throw error}
    }
@@ -5453,7 +5495,7 @@ function profile(){
  var hh=hm.map(function(h,i){return'<button class="hc" data-k="'+i+'"><span>'+ic(h[0])+'</span>'+h[1]+'</button>'}).join("");
  var tabs=[["book","도서관"],["basket","똑독 문구점"],["home","홈"],["chat","커뮤니티"],["person","마이페이지"]].map(function(t){return'<button'+(t[0]==="person"?' aria-current="page"':'')+'>'+ic(t[0])+t[1]+'</button>'}).join("");
  app.innerHTML='<div class="pfb"><section class="box pbx2 profile-card" aria-label="내 프로필"><div class="profile-identity"><div class="av3" style="'+avS()+'" role="img" aria-label="프로필 사진">'+(MEP?'':nickname?esc(nickname).charAt(0):ic('person'))+'</div><div class="profile-name"><h2>'+esc(nickname||DEFAULT_PROFILE_NAME)+'</h2>'+(ageOk(AGE)?'<small>'+ageTxt(AGE)+'</small>':'')+'</div><button class="profile-edit" id="pme" aria-label="프로필 설정">'+ic("pen")+'</button></div>'
- +'<div class="profile-daily"><span>'+ic("book")+'<span>'+(GOAL_PLAN?.pages.length===3?'오늘 목표':'하루 독서 목표')+'</span></span><strong>'+dailyReadingGoal()+'<small>쪽</small></strong></div>'
+ +'<div class="profile-daily"><span>'+ic("book")+'<span>'+(GOAL_PLAN?.pages.length>1?'오늘 목표':'하루 독서 목표')+'</span></span><strong>'+(dailyReadingGoal()?dailyReadingGoal()+'<small>쪽</small>':'쉬는 날')+'</strong></div>'
  +(function(){var k=RKEY||(ans.indexOf(null)<0?calcType().key:""),t=k&&T[k],colors=t&&DDTI_PROFILE_COLORS[k];return'<button class="profile-type" id="rp"'+(colors?' data-ddti="'+k+'" style="--ddti-profile-bg:'+colors[0]+';--ddti-profile-accent:'+colors[1]+'"':'')+'><span class="profile-type-copy"><small>DDTI</small><strong>'+(t?esc(t[0]):'나의 DDTI 알아보기')+'</strong>'+(t?'<em>'+k+'</em>':'')+'</span><span class="profile-type-arrow" aria-hidden="true">'+ic("next")+'</span></button>'})()
  +'</section>'
  +'<section class="fs profile-archives"><div class="fsh"><h3>아카이빙</h3></div><div class="archive-actions">'+[['plm','찜한 책','heart'],['p-vault','문구 보관함','basket'],['p-quotes','문장 보관함','quoteMarks'],['mym','내 글 보관함','pen']].map(function(a){return '<button class="archive-action" id="'+a[0]+'"><span aria-hidden="true">'+ic(a[2])+'</span><b>'+a[1]+'</b></button>'}).join('')+'</div></section>'
@@ -5588,17 +5630,16 @@ function profileAccountAction(id,label){
  return '<button class="profile-account-action" id="'+id+'" type="button">'+label+ic('next')+'</button>';
 }
 function meEdit(draft,message){
- var nickname=profileNickname(),v=draft&&typeof draft.n==='string'?draft:{n:nickname,p:MEP,go:dailyReadingGoal(),plan:GOAL_PLAN?.pages.length===3?GOAL_PLAN:null,discoverable:!!RECV&&!PRIV};
+ var nickname=profileNickname(),v=draft&&typeof draft.n==='string'?draft:{n:nickname,p:MEP,plan:GOAL_PLAN,discoverable:!!RECV&&!PRIV};
  var visibility='친구 찾기·추천에 프로필 보이기';
- var schedule=v.plan?'<div class="profile-goal-schedule"><b>3일 독서 목표</b>'+goalCycleMarkup([0,1,2].map(function(offset){return dailyReadingGoal(dshift(todayStr(),offset))}),["오늘","내일","모레"])+'<button id="mgr-flat" type="button">매일 같은 목표로 바꾸기</button></div>':'';
  app.className='app profile-settings';
  app.innerHTML=profileSettingsHeader('프로필 설정')+'<div class="profile-settings-body">'
  +'<form class="profile-settings-card" id="profile-settings-form"><h3>프로필 정보</h3><div class="profile-settings-identity"><button class="av3" id="mav" type="button" aria-label="프로필 사진 바꾸기"></button><input type="file" id="mfi" hidden accept="image/*,.heic,.heif,.jpg,.jpeg,.png,.gif,.webp"><label class="profile-settings-label">닉네임<input id="mnm" maxlength="10" autocomplete="off" required></label></div>'
- +'<div class="profile-settings-row profile-settings-goal">'+schedule+'<div id="mgr-fixed"'+(v.plan?' hidden':'')+'><label for="mgr">하루 독서 목표</label><div class="profile-goal-input"><input type="number" id="mgr" inputmode="numeric" min="1" max="300" step="1" aria-describedby="mgr-error" required'+(v.plan?' disabled':'')+'><span>쪽</span></div><p class="profile-goal-error" id="mgr-error" role="status"></p></div></div>'
+ +'<div class="profile-settings-row profile-settings-goal"><b>독서 목표</b>'+readingGoalEditorMarkup("profile-goal-editor")+'</div>'
  +'<div class="profile-settings-row"><b>'+visibility+'</b>'+switchControl('mpr',visibility,v.discoverable)+'</div><p class="profile-settings-status is-error" id="mer" role="status"></p><button class="btn profile-settings-submit" id="msv" type="submit">저장</button></form>'
  +'<section class="profile-settings-card" id="profile-account-info" aria-labelledby="profile-account-title"></section></div>';
  var form=app.querySelector('#profile-settings-form'),account=app.querySelector('#profile-account-info'),back=app.querySelector('#profile-settings-back');
- var nm=form.querySelector('#mnm'),fi=form.querySelector('#mfi'),photo=form.querySelector('#mav'),daily=form.querySelector('#mgr'),save=form.querySelector('#msv'),error=form.querySelector('#mer');
+ var nm=form.querySelector('#mnm'),fi=form.querySelector('#mfi'),photo=form.querySelector('#mav'),save=form.querySelector('#msv'),error=form.querySelector('#mer');
  back.onclick=profile;
  function drawAccount(user,loadError){
   var demo=cmIsDemo(),live=AUTH_SESSION.provider==='supabase'&&!!SB_SESSION,providers=profileAccountProviders(user),labels={email:'이메일',kakao:'카카오',google:'구글'};
@@ -5643,23 +5684,12 @@ function meEdit(draft,message){
   photo.innerHTML=v.p?'':v.n.trim()?esc(v.n.trim().charAt(0)):ic('person');
   photo.style.background=v.p?'var(--pri) center/cover no-repeat url('+v.p+')':'';
  }
- nm.value=v.n;daily.value=v.go??10;drawPhoto();
+ nm.value=v.n;drawPhoto();
  nm.oninput=function(){v.n=nm.value;drawPhoto()};
  photo.onclick=function(){fi.click()};
  form.querySelector('#mpr').onclick=function(){v.discoverable=!v.discoverable;this.setAttribute('aria-checked',v.discoverable)};
-  var fixedGoal=form.querySelector('#mgr-flat');
-  if(fixedGoal)fixedGoal.onclick=function(){
-   v.plan=null;fixedGoal.closest('.profile-goal-schedule').hidden=true;form.querySelector('#mgr-fixed').hidden=false;
-   daily.disabled=false;updateGoal();daily.focus();
-  };
- function updateGoal(){
-   if(v.plan){save.disabled=save.hasAttribute('aria-busy');return}
-  var valid=daily.validity.valid&&Number.isInteger(daily.valueAsNumber);
-  if(valid)v.go=daily.valueAsNumber;
-  daily.setAttribute('aria-invalid',String(!valid));form.querySelector('#mgr-error').textContent=valid?'':'1쪽부터 300쪽까지 입력해 주세요.';
-  save.disabled=!valid||save.hasAttribute('aria-busy');
- }
- daily.oninput=updateGoal;updateGoal();
+  function updateGoal(){save.disabled=!v.plan||save.hasAttribute('aria-busy')}
+  wireReadingGoalEditor(form.querySelector('#profile-goal-editor'),v.plan||{mode:"daily",pages:[GOAL||10],start:todayStr()},function(plan){v.plan=plan;updateGoal()});
  fi.onchange=function(){
   var file=fi.files?.[0];if(!file)return;error.textContent='';fi.value='';
   if(!/^image\//.test(file.type)&&!/\.(heic|heif|jpe?g|png|gif|webp|bmp)$/i.test(file.name)){error.textContent='이미지 파일만 올릴 수 있어요.';return}
@@ -5686,9 +5716,10 @@ function meEdit(draft,message){
   if(!name){error.textContent='닉네임을 입력해 주세요.';nm.focus();return}
   error.textContent='';save.disabled=back.disabled=true;save.setAttribute('aria-busy','true');
   try{
-   if(SB_SESSION)await sbSaveMember({nickname:name,avatar_url:v.p||null,daily_goal:v.plan?dailyReadingGoal():v.go,discoverable:v.discoverable});
+   var plan=v.plan,base=plan.pages.find(validDailyGoal);
+   if(SB_SESSION)await sbSaveMember({nickname:name,avatar_url:v.p||null,daily_goal:dailyReadingGoal(todayStr(),plan)||base,discoverable:v.discoverable});
    var changed=(!!RECV&&!PRIV)!==v.discoverable;
-   ME=name;MEP=v.p;GOAL_PLAN=v.plan||{pages:[v.go],start:todayStr()};GOAL=GOAL_PLAN.pages[0];RECV=v.discoverable?1:0;PRIV=v.discoverable?0:1;archiveSave();
+   ME=name;MEP=v.p;GOAL_PLAN=plan;GOAL=base;RECV=v.discoverable?1:0;PRIV=v.discoverable?0:1;archiveSave();
    if(form.isConnected){
     profile();
     if(changed)ptToast(v.discoverable?'친구 찾기와 추천에 프로필을 보여 줘요.':'친구 찾기와 추천에서 프로필을 숨겼어요.','success');
@@ -6367,7 +6398,12 @@ function stamp(c,on,k){
  return'<div class="stw"><svg viewBox="0 0 60 72" class="stp" aria-hidden="true"><rect x="2" y="2" width="56" height="68" style="fill:'+c+'"/><g style="fill:var(--bg)">'+h+'</g>'+(on?'<rect x="9" y="9" width="42" height="54" fill="none" stroke="#F6F1EC" stroke-opacity=".6" stroke-width="1.5"/>':'')+m+'</svg>'+(on&&k===undefined?ic("book"):'')+'</div>'}
 I.bellOn="M6 16v-5a6 6 0 0 1 9-5.2M18 11v5l1.5 2h-15M10 20a2 2 0 0 0 4 0";
 var NTF=[{k:"rq",q:1,t:"하린님이 『메밀꽃 필 무렵』 함께 읽기를 신청했어요.",tm:"방금 전",rd:0},{k:"fr",u:2,t:"하린님이 친구 신청을 보냈어요.",tm:"방금 전",rd:0},{k:"rm",t:"",tm:"10분 전",rd:0},{k:"pp",u:0,t:"지민님이 같은 책에 코멘트를 남겼어요.",tm:"1시간 전",rd:0},{k:"pt",t:"출석 포인트 10P가 쌓였어요.",tm:"어제",rd:1}],NIC={fr:"users",rm:"book",pp:"chat",pt:"gift",rq:"mail"};
-function ntfT(n){return n.k==="rm"?(GOAL?"오늘 목표 "+dailyReadingGoal()+"쪽, 아직 읽을 시간이 남았어요.\n이어 읽어 볼까요?":"오늘도 한 쪽만 가볍게 읽어 볼까요?"):n.t}
+function ntfT(n){
+ if(n.k!=="rm")return n.t;
+ var goal=dailyReadingGoal();
+ if(!goal)return "오늘은 쉬는 날이에요.";
+ return GOAL?"오늘 목표 "+goal+"쪽, 아직 읽을 시간이 남았어요.\n이어 읽어 볼까요?":"오늘도 한 쪽만 가볍게 읽어 볼까요?";
+}
 function unread(){return NTF.filter(function(n){return!n.rd}).length+REQ.filter(function(r){return r.st===0}).length}
 var NFC="all",NCAT=[["all","전체"],["fr","친구"],["rm","독서"],["pp","커뮤니티"],["pt","포인트"]];
 function bindCategoryFilters(filters,onPick){
@@ -6569,7 +6605,7 @@ function home(){
  var hero=NEW_ACCOUNT&&!OPN.length&&!REC?'<section class="hero hempty"><h2>첫 책을 골라 볼까요?</h2><p>읽고 싶은 책을 고르면<br>이곳에 독서 기록이 쌓여요.</p><button class="hgo" id="first-book">도서관에서 책 고르기</button></section>':SKT&&!RKEY&&!PICKED?'<section class="hero hrc hsk"><small>추천 독서</small><h2>RBTI 검사 받고<br>첫 책 추천 받기!</h2><button class="hgo" id="hsk">검사하기</button></section>':REC?'<section class="hero hrc"><small>추천 독서</small><h2>'+esc(ME)+'님께 맞는<br>첫 책을 골라 보세요.</h2><div class="hrl">'+recList(RKEY).map(function(r){var b=LB[r.k];return'<button class="rck" data-k="'+r.k+'" aria-label="'+b[0]+' 읽기 시작"><i style="background:'+b[2]+'"></i><b>'+b[0]+'</b><small>일치도 '+r.m.length*25+'%</small></button>'}).join("")+'</div></section>'
   :(OPN.length&&!OPN.some(function(k){return bprog(k).c<100}))?(function(){var f=LB[OPN[0]][0],R=recNext();return'<section class="hero hrc"><small>추천 독서</small><h2 class="hfin"><span class="hf1t">『'+esc(f)+'』'+((f.charCodeAt(f.length-1)-44032)%28?"을":"를")+' 완독했어요.</span><span>다음 책을 골라볼까요?</span></h2><div class="hrl">'+R.map(function(r){var b=LB[r.k];return'<button class="rck" data-k="'+r.k+'" aria-label="'+b[0]+' 책 정보 보기"><i style="background:'+b[2]+'"></i><b>'+b[0]+'</b><small>일치도 '+r.p+'%</small></button>'}).join("")+'</div></section>'})()
   :(function(){var L=RLs().filter(function(k){return bprog(k).c<100}).slice(0,3);if(!L.length)L=[RLs()[0]];var h=L.map(function(k,i){var B=LB[k],q=bprog(k);return'<section class="hero"'+(i?'':' id="rc"')+'><div class="htp"><div class="hcv" data-k="'+k+'" style="background:'+B[2]+'"><b>'+B[0]+'</b>'+(function(){var L=mpFor(k);return L.length?'<span class="hmt" aria-label="같이 읽는 메이트 '+L.map(function(m){return m[0]}).join(", ")+'">'+L.slice(0,3).map(function(m){return'<i style="background:'+m[2]+'">'+m[0].charAt(0)+'</i>'}).join("")+'</span>':''})()+'</div><div class="hif"><small>'+(i?"최근에 읽던 책":"지금 읽는 책")+'</small><h2>'+B[0]+'</h2><p>'+B[1]+'</p><div class="hpg" role="progressbar" aria-label="진행률" aria-valuenow="'+q.c+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+q.c+'%"></i></div><p class="hpt"><span>'+q.p+'/'+q.t+'쪽</span><b>'+q.c+'%</b></p><button class="hgo" data-k="'+k+'"><span>이어읽기</span>'+ic("next")+'</button></div></div>'
-  +'<div class="hgl"><span>오늘 목표</span><div class="hgm"><i style="width:'+Math.min(100,Math.round(tdp*100/G))+'%"></i></div><b>'+tdp+' / '+G+'쪽</b></div></section>'}).join("");
+  +'<div class="hgl"><span>오늘 목표</span>'+(G?'<div class="hgm"><i style="width:'+Math.min(100,Math.round(tdp*100/G))+'%"></i></div><b>'+tdp+' / '+G+'쪽</b>':'<b>쉬는 날</b>')+'</div></section>'}).join("");
   return L.length>1?'<div class="rcwrap"><div class="rcscroll" id="rcscroll" aria-label="최근에 읽던 책, 옆으로 넘겨 보기">'+h+'</div><div class="rcdots" id="hdots">'+L.map(function(_,i){return'<button aria-label="'+(i+1)+'번째 책 보기" aria-current="'+(i===0)+'"></button>'}).join("")+'</div></div>':h})();
  app.innerHTML='<header class="hd hgt hg2 hg3"><h1 class="sr">찜한 책장</h1></header>'
  +hero
@@ -7136,7 +7172,7 @@ function reader(k){
   var t=todayStr();if(RDY.d!==t)RDY={d:t,p:{},ok:0};
   var firstPage=!Object.keys(RDY.p).length;RDY.p[BK+"-"+pg]=1;readToday(firstPage);
   var goal=dailyReadingGoal(t);
-  if(Object.keys(RDY.p).length<goal)return;
+  if(!goal||Object.keys(RDY.p).length<goal)return;
   award("jeong");
   if(GOAL&&!RDY.ok){RDY.ok=1;ptToast("오늘의 목표 "+goal+"쪽을 달성했어요.","success",3200)}
  }
@@ -8575,9 +8611,9 @@ function cxHomeCard(state,books,k,q,pages,goal,recs){
   progress='<div class="cx-state-progress"><div class="cx-state-percent"><strong>'+q.c+'<small>%</small></strong><p>읽었어요.</p></div><div class="cx-inline-meter" role="progressbar" aria-label="독서 진도" aria-valuenow="'+q.c+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+q.c+'%"></i></div></div>';
   footer='<button class="cx-continue" id="cx-read">이어서 읽기'+ic('next')+'</button>';
  }
- if(state==="reading"||(state!=="guest"&&GOAL_PLAN?.pages.length===3)){
-  var nextGoals=GOAL_PLAN?.pages.length===3?'<p class="cx-goal-upcoming">내일 '+dailyReadingGoal(dshift(todayStr(),1))+'쪽 · 모레 '+dailyReadingGoal(dshift(todayStr(),2))+'쪽</p>':'';
-  footer='<div class="cx-state-goal"><span>오늘 목표</span><b>'+pages+' / '+goal+'쪽</b></div>'+nextGoals+footer;
+ if(state==="reading"||(state!=="guest"&&GOAL_PLAN?.pages.length>1)){
+  var nextGoals=GOAL_PLAN?.pages.length>1?'<p class="cx-goal-upcoming">내일 '+goalPagesText(dailyReadingGoal(dshift(todayStr(),1)))+' · 모레 '+goalPagesText(dailyReadingGoal(dshift(todayStr(),2)))+'</p>':'';
+  footer='<div class="cx-state-goal"><span>오늘 목표</span><b>'+(goal?pages+' / '+goal+'쪽':'쉬는 날')+'</b></div>'+nextGoals+footer;
  }
  var heading='<div class="cx-state-heading"><h2 id="cx-title">'+esc(title)+'</h2><p>'+esc(copy)+'</p></div>';
  var content=state==='reading'?'<div class="cx-state-art">'+art+'<div class="cx-state-book-info">'+heading+progress+'</div></div>':heading+art;
