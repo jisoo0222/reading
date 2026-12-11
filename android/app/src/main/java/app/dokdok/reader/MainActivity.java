@@ -1,5 +1,6 @@
 package app.dokdok.reader;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.ContentValues;
 import android.content.Intent;
@@ -13,6 +14,7 @@ import android.os.Bundle;
 import android.os.CancellationSignal;
 import android.os.Environment;
 import android.provider.MediaStore;
+import android.provider.Settings;
 import android.util.Base64;
 import android.view.Gravity;
 import android.view.View;
@@ -66,6 +68,7 @@ import java.util.Map;
 public class MainActivity extends Activity {
     private static final int REQ_FILE = 41;
     private static final int REQ_SHARE = 42;
+    private static final int REQ_NOTIFICATIONS = 43;
     private static final String ASSET_URL = "file:///android_asset/index.html";
     private static final String PUBLISHED_URL = "https://jisoo0222.github.io/reading/Reading_app.html";
     private static final String SUPABASE_AUTH_HOST = "zgsodnnlblfnrbcwatvs.supabase.co";
@@ -81,6 +84,7 @@ public class MainActivity extends Activity {
     private boolean fallbackLoaded;
     private boolean bridgeAttached;
     private CancellationSignal googleSignIn;
+    private String appPushRequest;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -218,6 +222,26 @@ public class MainActivity extends Activity {
             setBridgeAttached(true);
             web.loadUrl(socialReturn);
         }
+    }
+
+    private void sendPushResult(String request, String status, String token) {
+        if (isPublishedPage()) web.evaluateJavascript(
+                "window.ddokPushResult?.(" + JSONObject.quote(request) + "," + JSONObject.quote(status)
+                        + "," + JSONObject.quote(token) + ")", null);
+    }
+
+    private void getPushToken(String request) {
+        sendPushResult(request, "ready", PushNotifications.deviceSecret(this));
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(code, permissions, results);
+        if (code != REQ_NOTIFICATIONS || appPushRequest == null) return;
+        String request = appPushRequest;
+        appPushRequest = null;
+        if (PushNotifications.allowed(this)) getPushToken(request);
+        else sendPushResult(request, "denied", "");
     }
 
     private String socialReturnPage(Intent intent) {
@@ -400,6 +424,50 @@ public class MainActivity extends Activity {
 
     /** 웹 쪽에서 부르는 기능: 이미지 저장, 공유 */
     private class Bridge {
+        @JavascriptInterface
+        public void requestPushToken(String request, boolean prompt) {
+            if (request == null || !request.matches("[0-9a-f-]{36}")) return;
+            runOnUiThread(() -> {
+                if (!isPublishedPage()) return;
+                if (PushNotifications.allowed(MainActivity.this)) {
+                    getPushToken(request);
+                } else if (prompt && Build.VERSION.SDK_INT >= 33 && appPushRequest == null
+                        && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                        != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                    appPushRequest = request;
+                    requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIFICATIONS);
+                } else {
+                    sendPushResult(request, "denied", "");
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void configurePush(String user, String installation, String apiKey, String kinds) {
+            if (user == null || kinds == null || kinds.length() > 100) return;
+            if (!user.isEmpty() && (!user.matches("[0-9a-f-]{36}") || installation == null
+                    || !installation.matches("[0-9a-f-]{36}") || apiKey == null
+                    || !apiKey.matches("sb_publishable_[a-zA-Z0-9_-]{16,100}"))) return;
+            runOnUiThread(() -> {
+                if (isPublishedPage()) PushNotifications.configure(MainActivity.this, user, installation, apiKey, kinds);
+            });
+        }
+
+        @JavascriptInterface
+        public void refreshPush() {
+            runOnUiThread(() -> {
+                if (isPublishedPage()) PushNotifications.refresh(MainActivity.this);
+            });
+        }
+
+        @JavascriptInterface
+        public void openNotificationSettings() {
+            runOnUiThread(() -> {
+                if (isPublishedPage()) startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()));
+            });
+        }
+
         @JavascriptInterface
         public void signInInBrowser(String provider, String challenge) {
             if (!("google".equals(provider) || "kakao".equals(provider))

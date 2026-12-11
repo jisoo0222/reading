@@ -12,6 +12,12 @@ Supabase Auth의 허용 주소에 `app.dokdok.reader://auth/callback`을 추가�
 카카오는 프로필 닉네임을 요청해요. 첫 가입 때는 직접 입력한 이메일의 확인 코드를 입력한 뒤 기본 정보를 설정해요.
 이 흐름에는 Supabase의 카카오 이메일 선택 설정과 이메일 변경 템플릿의 확인 코드가 필요해요.
 
+## 휴대폰 알림
+
+Supabase에서 `community.sql`, `social.sql`, `reading-comments.sql`을 적용한 뒤 `supabase/push.sql`을 실행해요.
+안드로이드 앱에서 **설정 → 알림 설정 → 휴대폰 알림 받기**를 눌러 기기 권한을 허용하면 책 코멘트, 커뮤니티 반응, 친구 신청을 받을 수 있어요.
+앱이 열려 있을 때는 약 30초마다 확인하고, 앱을 닫으면 안드로이드가 배터리와 네트워크 상태에 따라 15분 단위 작업의 실행 시간을 정해요.
+
 ## 에뮬레이터에서 실행하기
 1. [Android Studio](https://developer.android.com/studio)를 설치하고 실행해요.
 2. **Open** → 이 저장소의 `android` 폴더를 선택해요. (처음 열면 Gradle 동기화에 몇 분 걸려요.)
