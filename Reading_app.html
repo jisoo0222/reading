@@ -2574,8 +2574,8 @@ body:has(.app.hso) #pawf{display:none!important}
 #app.signup-account .account-form{flex:none}
 #app.signup-account .account-field>input{flex:none;min-height:51px}
 .account-field{display:flex;flex-direction:column;gap:8px;font-size:16px;font-weight:600;color:var(--ink)}
-#app.signup-account #account-form input{display:block;width:100%;min-width:0;flex:1;height:51px;margin:0;padding:0 12px;font:400 14px Pretendard,sans-serif;color:var(--ink);border:1px solid var(--bd);border-radius:10px;background:var(--card)}
-#app.signup-account #account-form input:disabled{opacity:.55;background:var(--bg)}
+#app.signup-account .account-form .account-field>input{display:block;width:100%;min-width:0;flex:1;height:51px;margin:0;padding:0 12px;font:400 14px Pretendard,sans-serif;color:var(--ink);border:1px solid var(--bd);border-radius:10px;background:var(--card)}
+#app.signup-account .account-form .account-field>input:disabled{opacity:.55;background:var(--bg)}
 .account-status{font-size:14px;line-height:18px;min-height:18px;color:var(--strong);word-break:keep-all;margin:0 0 10px}
 .account-help{font-size:14px;line-height:18px;color:var(--sub);word-break:keep-all}
 .account-status.account-error{color:#E4195B}
@@ -2922,7 +2922,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app:not(.hm):not(.rd) :is(.box,.po,.quote-entry,.ax,.bkm,.drow,.cr,.alr){background:#FFFFFF!important;border:0!important;border-radius:20px!important;box-shadow:none!important}
 #app:not(.hm):not(.rd) .btn:not(.ghost){background:#174D37!important;color:#FFFFFF!important;border-color:#174D37!important;box-shadow:none!important;border-radius:12px!important;min-height:48px}
 #app:not(.hm):not(.rd) .btn.ghost{color:#174D37!important;background:#FFFFFF!important;border-color:#AABDB0!important;border-radius:12px!important;min-height:48px}
-#app:not(.hm):not(.rd) :is(.auth-field input,.fld input,#account-form input){background:#FFFFFF;border-color:#AFBDB3;border-radius:12px!important;color:#17241C}
+#app:not(.hm):not(.rd) :is(.auth-field input,.fld input,.account-field>input){background:#FFFFFF;border-color:#AFBDB3;border-radius:12px!important;color:#17241C}
 :root{--placeholder-text:#89938D}
 #app :is(input,textarea)::placeholder{color:var(--placeholder-text);opacity:1}
 #app:not(.hm):not(.rd) .ib{background:transparent;color:#34483B;border:0;min-width:48px;min-height:48px}
@@ -3323,8 +3323,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.signup-account .sc>h1{font-size:26px!important;font-weight:750;line-height:1.35;text-align:left;letter-spacing:-.035em;margin:0!important;word-break:keep-all}
 #app.signup-account .account-intro{margin:12px 0 24px;font-size:14px;line-height:1.65;color:#34483B;text-align:left}
 #app.signup-account .account-field{font-size:14px;line-height:1.5;font-weight:650;color:#17241C;margin-bottom:8px;display:block}
-#app.signup-account #account-form input{height:56px!important;min-height:56px;border:1px solid #91A599!important;border-radius:10px!important;background:#FFFFFF!important;font-size:16px;padding:0 12px}
-#app.signup-account #account-form input:disabled{opacity:1!important;background:#EFF3EF!important;color:#526A5B}
+#app.signup-account .account-form .account-field>input{height:56px!important;min-height:56px;border:1px solid #91A599!important;border-radius:10px!important;background:#FFFFFF!important;font-size:16px;padding:0 12px}
+#app.signup-account .account-form .account-field>input:disabled{opacity:1!important;background:#EFF3EF!important;color:#526A5B}
 #app.signup-account .account-field>input{margin-top:8px!important}
 #app.signup-account .account-field:has(#account-password-confirm){margin-top:20px}
 #app.signup-account .account-status,#app.signup-account .account-help{font-size:14px;line-height:1.65;color:#34483B;margin-top:8px}
@@ -8757,7 +8757,7 @@ home=function(){
 </script>
 <script>(function(){
  var route={title:'',group:2},queued=false;
- var routes={library:['도서관',0],genrePg:['장르별 책',0],rankPg:['오늘의 인기 책',0],bookDt:['책 정보',0],lsearch:['책 검색',0],catPg:['분류별 책',0],themeList:['테마 독서',0],shop:['똑독 문구점',1],profile:['마이페이지',4],readPg:['읽은 책',4],shelfPg:['내 책장',4],likedPg:['찜한 책',4],quoteArchive:['문장 보관함',4],setPg:['설정',4],meEdit:['프로필 설정',null],accountInfoEdit:['계정 정보 수정',null],frList:['독서 메이트',4],inbox:['알림',4],community:['커뮤니티',3],loginPage:['로그인',null],signupAccount:['회원가입',null],info:['회원가입',null],goal:['회원가입',null],ask:['회원가입',null],tiIntro:['DDTI',null],testPg:['DDTI 검사',null],typePg:['DDTI 분석',4],testRes:['DDTI 결과',null],result:['DDTI 결과',null]};
+ var routes={library:['도서관',0],genrePg:['장르별 책',0],rankPg:['오늘의 인기 책',0],bookDt:['책 정보',0],lsearch:['책 검색',0],catPg:['분류별 책',0],themeList:['테마 독서',0],shop:['똑독 문구점',1],profile:['마이페이지',4],readPg:['읽은 책',4],shelfPg:['내 책장',4],likedPg:['찜한 책',4],quoteArchive:['문장 보관함',4],setPg:['설정',4],meEdit:['프로필 설정',null],accountInfoEdit:['계정 정보 수정',null],frList:['독서 메이트',4],inbox:['알림',4],community:['커뮤니티',3],loginPage:['로그인',null],signupAccount:['회원가입',null],kakaoEmailSignup:['이메일 확인',null],info:['회원가입',null],goal:['회원가입',null],ask:['회원가입',null],tiIntro:['DDTI',null],testPg:['DDTI 검사',null],typePg:['DDTI 분석',4],testRes:['DDTI 결과',null],result:['DDTI 결과',null]};
  function schedule(){if(queued)return;queued=true;(document.hidden?setTimeout:requestAnimationFrame)(function(){queued=false;adapt()})}
  Object.keys(routes).forEach(function(name){var fn=window[name];if(typeof fn!=='function')return;window[name]=function(){var previous=uiRenderView;uiRenderView=name;try{route={title:routes[name][0],group:routes[name][1]};var out=fn.apply(this,arguments);adapt();return out}finally{uiRenderView=previous}}});
  function adapt(){
