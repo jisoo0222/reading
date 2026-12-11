@@ -87,7 +87,7 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         content = new FrameLayout(this);
         web = new WebView(this);
-        int background = Color.parseColor("#F3EDE7");
+        int background = getColor(R.color.launch_surface);
         content.setBackgroundColor(background);
         web.setBackgroundColor(background);
         content.addView(web, new FrameLayout.LayoutParams(

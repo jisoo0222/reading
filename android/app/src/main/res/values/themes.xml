@@ -1,10 +1,11 @@
 <resources>
     <style name="Theme.DokDok" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">@color/bg</item>
-        <item name="android:statusBarColor">@color/bg</item>
-        <item name="android:navigationBarColor">@color/bg</item>
+        <item name="android:windowBackground">@color/launch_surface</item>
+        <item name="android:statusBarColor">@color/launch_surface</item>
+        <item name="android:navigationBarColor">@color/launch_surface</item>
         <item name="android:windowLightStatusBar">true</item>
     </style>
     <color name="bg">#F3EDE7</color>
+    <color name="launch_surface">#F5F5F5</color>
     <color name="plum">#6A4F6A</color>
 </resources>
