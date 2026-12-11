@@ -5176,14 +5176,53 @@ async function sbBootstrap(){
  }catch(error){if((!emailSignup||SB_SESSION)&&(error.status===401||error.status===400)){SB_SESSION=null;localStorage.removeItem(SB_STORAGE)}loginPage();authNotice(emailSignup&&!SB_SESSION&&error.status===400?'가입할 때 정한 이메일과 비밀번호로 로그인해 주세요.':error.message||'연결을 확인하고 다시 로그인해 주세요.')}
  finally{if(finishLoading)finishLoading()}
 }
-// 개인 독서 기록은 revision을 비교해 저장해 다른 기기의 변경을 덮어쓰지 않아요.
-var SB_SYNC={uid:null,cache:null,ready:false,capture:false,busy:null,timer:null,nextTry:0,blocked:false,remote:null,notice:false,conflictShown:false};
+// 개인 독서 기록은 마지막으로 맞춘 버전에서 바뀐 내용을 비교해 저장해요.
+var SB_SYNC={uid:null,cache:null,base:null,ready:false,capture:false,busy:null,timer:null,nextTry:0};
 var SB_WALLET_CHAIN=Promise.resolve();
 function sbWalletRequest(path,body,background){
- var uid=SB_SESSION.user.id,result=SB_WALLET_CHAIN.catch(function(){}).then(async function(){var wallet=await sbRequest(path,{member:true,body:body,background:background});if(SB_SESSION&&SB_SESSION.user.id===uid)sbWalletApply(wallet);return wallet});SB_WALLET_CHAIN=result;return result;
+ var uid=SB_SESSION.user.id,result=SB_WALLET_CHAIN.catch(function(){}).then(async function(){
+  if(SB_SESSION?.user?.id!==uid)throw Error('다시 로그인해 주세요.');
+  var wallet=await sbRequest(path,{member:true,body:body,background:background});
+  if(SB_SESSION?.user?.id===uid)sbWalletApply(wallet);
+  return wallet;
+ });SB_WALLET_CHAIN=result;return result;
 }
 function sbSyncKey(){return 'ddok_sync_v1:'+SB_SESSION.user.id}
 function sbSameState(a,b){function sorted(v){return Array.isArray(v)?v.map(sorted):v&&typeof v==='object'?Object.keys(v).sort().reduce(function(o,k){o[k]=sorted(v[k]);return o},{}):v}return JSON.stringify(sorted(a))===JSON.stringify(sorted(b))}
+function sbMergeState(base,local,remote){
+ function record(value){return value&&typeof value==='object'&&!Array.isArray(value)}
+ function listKey(path){
+  if(path==='reading.OPN'||/^reading\.ST\.\d+\.BM$/.test(path))return String;
+  if(path==='reading.RDB')return function(book){return JSON.stringify(book.slice(0,2))};
+  if(/^reading\.RLOG\./.test(path))return JSON.stringify;
+  if(path==='reading.CMTS')return function(note){return Number.isInteger(note.bookId)&&note.sentenceId?JSON.stringify([note.bookId,note.sentenceId]):JSON.stringify(note)};
+  if(path==='quotes')return function(quote){return JSON.stringify([quote.q,quote.bt,quote.au])};
+ }
+ function merge(before,here,there,path){
+  if(sbSameState(here,there)||sbSameState(there,before))return here;
+  if(sbSameState(here,before))return there;
+  if(Array.isArray(here)&&Array.isArray(there)){
+   var key=listKey(path);
+   if(key){
+    var map=function(list){return new Map(list.map(function(item){return [key(item),item]}))};
+    var initial=map(Array.isArray(before)?before:[]),left=map(here),right=map(there);
+    return Array.from(new Set([...left.keys(),...right.keys()]),function(id){
+     var original=initial.get(id),a=left.get(id),b=right.get(id);
+     return sbSameState(a,original)?b:a;
+    }).filter(function(item){return item!==undefined});
+   }
+  }
+  if(record(here)&&record(there)){
+   if(path==='reading.RDY'&&here.d!==there.d)return here.d>there.d?here:there;
+   if(/^reading\.ST\.\d+$/.test(path)&&here.layout!==there.layout)return (here.layout||0)>(there.layout||0)?here:there;
+   return Object.fromEntries(Array.from(new Set([...Object.keys(here),...Object.keys(there)]),function(key){
+    return [key,merge(record(before)?before[key]:undefined,here[key],there[key],path?path+'.'+key:key)];
+   }).filter(function(entry){return entry[1]!==undefined}));
+  }
+  return here;
+ }
+ return merge(base,local,remote,'');
+}
 function sbSnapshot(){
  var books=JSON.parse(JSON.stringify(ST));if(OPN.indexOf(BK)>=0)books[BK]=currentBookState();
  return JSON.parse(JSON.stringify({version:1,reading:{DEF:DEF,OPN:OPN,ST:books,SDT:SDT,DNB:DNB,PICKED:PICKED,RDB:RDB,SHB:SHB,SHR:window.SHR||[[],[],[]],HB:HB,RDY:RDY,RDAYS:RDAYS,RLOG:RLOG,WK:WK,S:S||null,CMTS:CMTS,...(GOAL_PLAN?{goalPlan:GOAL_PLAN}:{}),...(Object.keys(BMT).length?{bookMates:BMT}:{})},quotes:ARCH.quotes,stationery:{CS:CS,OP:OP,MY:MY,SLOT:SLOT,AP:AP,THI:THI,UL:UL,BMV:BMV,MMC:MMC}}));
@@ -5209,26 +5248,44 @@ function sbApplyState(data){
  ARCH.quotes=data.quotes.filter(function(q){return q&&typeof q.q==='string'&&typeof q.bt==='string'&&typeof q.au==='string'&&typeof q.at==='string'&&Number.isInteger(q.th)&&q.th>=0&&q.th<QTH.length&&(q.sf===0||q.sf===1)});
  BK=-999;und={};my={};BM=[];MMO={};cur=0;pg=0;useBk(DEF);delete ST[-999];cur=Math.max(0,Math.min(Number.isInteger(cur)?cur:0,PAGES.length-1));pg=PGN[cur];window.hpRef=null;
 }
-function sbSyncPersist(){try{localStorage.setItem(sbSyncKey(),JSON.stringify(SB_SYNC.cache))}catch(e){ptToast('이 기기에 기록을 보관하지 못했어요.\n저장 공간을 확인해 주세요.',"error")}}
-function sbSyncMessage(error){
- if(SB_SYNC.notice)return;SB_SYNC.notice=true;
- ptToast(error.code==='PGRST202'||error.code==='42P01'||error.code==='PGRST205'?'서버 기록 저장 준비가 필요해요.\nSupabase에서 sync.sql을 실행해 주세요.':'기록을 이 기기에 보관했어요.\n연결되면 다시 저장할게요.');
+function sbSyncPersist(){
+ var sync=SB_SYNC,cache=sync.cache;
+ if(!cache)return;
+ var key='ddok_sync_v1:'+sync.uid;
+ try{localStorage.setItem(key,JSON.stringify({...cache,base:cache.dirty?sync.base:undefined}))}
+ catch(e){try{localStorage.setItem(key,JSON.stringify(cache))}catch(e){}}
 }
 function sbWalletApply(wallet){
  if(!wallet||!Number.isInteger(wallet.balance)||wallet.balance<0||!wallet.owned||!Array.isArray(wallet.points)||!wallet.day)throw Error('포인트 정보를 확인하지 못했어요.');
- PT=wallet.balance;OWN=wallet.owned;ARCH.points=wallet.points;PS=wallet.day;msSync();archiveSave();
+ PT=wallet.balance;OWN=wallet.owned;ARCH.points=wallet.points;PS=wallet.day;msSync();archiveSave(true);
 }
-async function sbSyncConnect(){
- var uid=SB_SYNC.uid,rows=await sbRequest('/rest/v1/ddok_states?user_id=eq.'+encodeURIComponent(uid)+'&select=revision,state',{member:true,background:true}),wallet=await sbWalletRequest('/rest/v1/rpc/ddok_wallet',{},true);
- if(uid!==SB_SYNC.uid)return;if(SB_SYNC.capture)sbCheckpoint();var row=rows[0]||{revision:0,state:null},cache=SB_SYNC.cache;
- if(row.revision<(cache.revision||0))return;
- if(row.state&&!sbStateValid(row.state)&&row.revision!==0)throw Error('저장된 기록의 형식을 확인해 주세요.');
- if(cache.dirty&&row.state&&sbSameState(cache.state,row.state)){cache.revision=row.revision;cache.dirty=false}
- if(cache.dirty&&row.revision!==(cache.revision===null?0:cache.revision)){
-  SB_SYNC.blocked=true;SB_SYNC.remote=row;
- }else if(!cache.dirty&&row.revision>0){sbApplyState(row.state);cache.state=sbSnapshot();cache.revision=row.revision;SB_SYNC.last=JSON.stringify(cache.state)}
- else cache.revision=row.revision;
- SB_SYNC.ready=true;SB_SYNC.notice=false;sbWalletApply(wallet);sbSyncPersist();
+function sbSyncCanApply(){
+ return !document.hidden&&!document.querySelector('dialog[open],#dlg')&&(app.classList.contains('hm')||document.getElementById('pme'));
+}
+function sbSyncCurrent(sync){return sync===SB_SYNC&&SB_SESSION?.user?.id===sync.uid}
+async function sbSyncConnect(sync){
+ var rows=await sbRequest('/rest/v1/ddok_states?user_id=eq.'+encodeURIComponent(sync.uid)+'&select=revision,state',{member:true,background:true});
+ if(!sbSyncCurrent(sync))return false;
+ await sbWalletRequest('/rest/v1/rpc/ddok_wallet',{},true);
+ if(!sbSyncCurrent(sync))return false;
+ if(sync.capture)sbCheckpoint();
+ var row=rows[0]||{revision:0,state:null},cache=sync.cache;
+ if(row.revision<(cache.revision||0)||row.revision>0&&!sbStateValid(row.state))return false;
+ var changed=row.revision!==(cache.revision||0),matching=row.state&&sbSameState(cache.state,row.state);
+ if(changed&&row.state&&!matching){
+  if(sync.capture&&!sbSyncCanApply())return false;
+  if(cache.dirty){
+   try{localStorage.setItem(sbSyncKey()+':conflict-backup',JSON.stringify(row))}catch(e){}
+  }
+  var merged=cache.dirty?sbMergeState(sync.base,cache.state,row.state):row.state;
+  sbApplyState(JSON.parse(JSON.stringify(merged)));
+  cache.state=sbSnapshot();
+  cache.dirty=cache.dirty&&!sbSameState(cache.state,row.state);
+  sync.last=JSON.stringify(cache.state);
+  if(sync.capture){if(app.classList.contains('hm'))home();else profile()}
+ }else if(matching)cache.dirty=false;
+ cache.revision=row.revision;sync.base=row.state||sync.base||cache.state;
+ sync.ready=true;sbSyncPersist();return true;
 }
 async function sbSyncStart(signupPlan,freshSignup){
  clearTimeout(SB_SYNC.timer);var cache=null;
@@ -5236,17 +5293,23 @@ async function sbSyncStart(signupPlan,freshSignup){
  PT=0;OWN={};ARCH.points=[];PS={d:todayStr(),act:0,got:{}};
  if(!cache||cache.version!==1||cache.uid!==SB_SESSION.user.id||!sbStateValid(cache.state))cache={version:1,uid:SB_SESSION.user.id,revision:null,dirty:false,state:sbSnapshot(),rewards:[]};
  cache.rewards=Array.isArray(cache.rewards)?cache.rewards:[];
- SB_SYNC={uid:SB_SESSION.user.id,cache:cache,ready:false,capture:false,busy:null,timer:null,nextTry:0,blocked:false,remote:null,notice:false,conflictShown:false};
- sbApplyState(cache.state);
- try{await sbSyncConnect()}catch(error){sbSyncMessage(error)}
+ var base=sbStateValid(cache.base)?cache.base:cache.dirty?null:cache.state;
+ delete cache.base;
+ var sync=SB_SYNC={uid:SB_SESSION.user.id,cache:cache,base:base,ready:false,capture:false,busy:null,timer:null,nextTry:0};
+ sbApplyState(JSON.parse(JSON.stringify(cache.state)));
+ try{await sbSyncConnect(sync)}catch(error){}
+ if(!sbSyncCurrent(sync))return;
  if(signupPlan){GOAL_PLAN=signupPlan;GOAL=signupPlan.pages.find(validDailyGoal);SB_SYNC.cache.dirty=true}
  SB_SYNC.capture=true;SB_SYNC.cache.state=sbSnapshot();SB_SYNC.last=JSON.stringify(SB_SYNC.cache.state);if(SB_SYNC.cache.revision===0&&(OPN.length||ARCH.quotes.length||MY.length||GOAL_PLAN))SB_SYNC.cache.dirty=true;sbSyncPersist();
- setTimeout(function(){if(SB_SYNC.blocked)sbSyncConflict();else sbSyncFlush()},500);
+ setTimeout(function(){if(sbSyncCurrent(sync))sbSyncFlush()},500);
 }
 function sbCheckpoint(){
  if(!SB_SESSION||!AUTH_SESSION.signedIn||AUTH_SESSION.provider!=='supabase'||!SB_SYNC.capture||SB_SYNC.uid!==SB_SESSION.user.id)return;
  var state=sbSnapshot(),text=JSON.stringify(state);if(text!==SB_SYNC.last){SB_SYNC.last=text;SB_SYNC.cache.state=state;SB_SYNC.cache.dirty=true;sbSyncPersist()}
- if(!SB_SYNC.timer&&(SB_SYNC.cache.dirty||SB_SYNC.cache.rewards.length||!SB_SYNC.ready))SB_SYNC.timer=setTimeout(function(){SB_SYNC.timer=null;sbSyncFlush()},900);
+ var sync=SB_SYNC;
+ if(!sync.timer&&(sync.cache.dirty||sync.cache.rewards.length||!sync.ready)){
+  sync.timer=setTimeout(function(){sync.timer=null;if(sbSyncCurrent(sync))sbSyncFlush()},Math.max(900,sync.nextTry-Date.now()));
+ }
 }
 async function sbSyncDailyGoal(day){
  if(!GOAL_PLAN)return;
@@ -5255,47 +5318,43 @@ async function sbSyncDailyGoal(day){
  await sbRequest('/rest/v1/member_settings?id=eq.'+encodeURIComponent(uid),{method:'PATCH',member:true,background:true,body:{daily_goal:goal},prefer:'return=minimal'});
  if(settings&&SB_SESSION?.user?.id===uid)settings.daily_goal=goal;
 }
-async function sbSyncFlush(){
- if(!SB_SYNC.capture||!SB_SESSION||SB_SYNC.uid!==SB_SESSION.user.id||SB_SYNC.blocked||Date.now()<SB_SYNC.nextTry)return;
- if(SB_SYNC.busy)return SB_SYNC.busy;
- SB_SYNC.busy=Promise.resolve().then(async function(){
+async function sbSyncFlush(refresh){
+ var sync=SB_SYNC;
+ if(!sync.capture||!sbSyncCurrent(sync)||Date.now()<sync.nextTry)return;
+ if(sync.busy)return sync.busy;
+ sync.busy=Promise.resolve().then(async function(){
   try{
-   if(!SB_SYNC.ready)await sbSyncConnect();if(SB_SYNC.blocked){sbSyncConflict();return}
-   while(SB_SYNC.cache.dirty){
-    var state=SB_SYNC.cache.state,text=JSON.stringify(state),saved=await sbRequest('/rest/v1/rpc/ddok_save_state',{member:true,background:true,body:{p_state:state,p_revision:SB_SYNC.cache.revision||0}});
-    SB_SYNC.cache.revision=saved.revision;SB_SYNC.cache.dirty=JSON.stringify(SB_SYNC.cache.state)!==text;sbSyncPersist();
+   if((refresh||!sync.ready)&&!await sbSyncConnect(sync)){sync.nextTry=Date.now()+30000;return}
+   var cache=sync.cache;
+   while(sbSyncCurrent(sync)&&cache.dirty){
+    var state=cache.state,saved=await sbRequest('/rest/v1/rpc/ddok_save_state',{member:true,background:true,body:{p_state:state,p_revision:cache.revision||0}});
+    if(!sbSyncCurrent(sync))return;
+    cache.revision=saved.revision;sync.base=state;cache.dirty=cache.state!==state;sbSyncPersist();
    }
-   while(SB_SYNC.cache.rewards.length){
-    var claim=SB_SYNC.cache.rewards[0];
-    if(!PCFG.ACT[claim.mission]){SB_SYNC.cache.rewards.shift();sbSyncPersist();continue}
-    if(claim.day!==todayStr()){SB_SYNC.cache.rewards.shift();sbSyncPersist();ptToast('지난 날짜의 미션은 적립하지 못했어요.\n독서 기록은 그대로 보관했어요.');continue}
-    if(claim.mission==='jeong'&&!dailyReadingGoal(claim.day)){SB_SYNC.cache.rewards.shift();sbSyncPersist();continue}
-    try{if(claim.mission==='jeong')await sbSyncDailyGoal(claim.day);var wallet=await sbWalletRequest('/rest/v1/rpc/ddok_claim_point',{p_mission:claim.mission,p_day:claim.day,p_book:claim.book},true);SB_SYNC.cache.rewards.shift();sbSyncPersist();if(wallet.granted&&!claim.quiet)ptToast('미션 달성 · +'+wallet.granted+'P','success')}
-    catch(error){if(error.code==='22023'){SB_SYNC.cache.rewards.shift();sbSyncPersist();if(error.detail==='reward_expired')ptToast('지난 날짜의 미션은 적립하지 못했어요.');else if(!(claim.mission==='streak'&&error.detail==='mission_not_ready'))ptToast('아직 미션 조건을 채우지 못했어요.');continue}throw error}
+   while(sbSyncCurrent(sync)&&cache.rewards.length){
+    var claim=cache.rewards[0];
+    if(!PCFG.ACT[claim.mission]||claim.day!==todayStr()||claim.mission==='jeong'&&!dailyReadingGoal(claim.day)){
+     cache.rewards.shift();sbSyncPersist();continue;
+    }
+    try{
+     if(claim.mission==='jeong')await sbSyncDailyGoal(claim.day);
+     if(!sbSyncCurrent(sync))return;
+     var wallet=await sbWalletRequest('/rest/v1/rpc/ddok_claim_point',{p_mission:claim.mission,p_day:claim.day,p_book:claim.book},true);
+     if(!sbSyncCurrent(sync))return;
+     cache.rewards.shift();sbSyncPersist();if(wallet.granted&&!claim.quiet)ptToast('미션 달성 · +'+wallet.granted+'P','success');
+    }catch(error){
+     if(!sbSyncCurrent(sync))return;
+     if(error.code!=='22023')throw error;
+     cache.rewards.shift();sbSyncPersist();
+     if(!claim.quiet&&error.detail!=='reward_expired'&&!(claim.mission==='streak'&&error.detail==='mission_not_ready'))ptToast('아직 미션 조건을 채우지 못했어요.');
+    }
    }
-   SB_SYNC.notice=false;SB_SYNC.nextTry=0;sbSyncStatus();if(app.classList.contains('hm')&&typeof hpRef==='function')hpRef();
+   sync.nextTry=0;if(sbSyncCurrent(sync)&&app.classList.contains('hm')&&typeof hpRef==='function')hpRef();
   }catch(error){
-   if(error.code==='40001'){try{var rows=await sbRequest('/rest/v1/ddok_states?user_id=eq.'+encodeURIComponent(SB_SYNC.uid)+'&select=revision,state',{member:true,background:true});if(rows[0]&&sbSameState(rows[0].state,SB_SYNC.cache.state)){SB_SYNC.cache.revision=rows[0].revision;SB_SYNC.cache.dirty=false;sbSyncPersist()}else{SB_SYNC.remote=rows[0];SB_SYNC.blocked=true;sbSyncConflict()}}catch(retryError){SB_SYNC.nextTry=Date.now()+30000;sbSyncMessage(retryError)}}
-   else{SB_SYNC.nextTry=Date.now()+30000;sbSyncMessage(error)}
-  }finally{SB_SYNC.busy=null;sbSyncStatus()}
- });return SB_SYNC.busy;
-}
-function sbSyncConflict(){
- if(!SB_SYNC.blocked||SB_SYNC.conflictShown)return;SB_SYNC.conflictShown=true;
- var dialog=document.createElement('dialog');dialog.className='consent-popup';dialog.setAttribute('aria-labelledby','sync-conflict-title');
- dialog.innerHTML='<h2 id="sync-conflict-title">다른 기기에서 기록이 바뀌었어요.</h2><p style="white-space:pre-line">서버 기록을 불러오거나 이 기기 기록을 저장할 수 있어요.\n고른 기록으로 독서 진도와 보관함을 맞춰요.\n포인트와 구매 내역은 서버 기록을 유지해요.</p><div class="dbt"><button class="btn ghost" id="sync-remote">서버 기록 불러오기</button><button class="btn" id="sync-local">이 기기 기록 저장하기</button></div>';
- app.appendChild(dialog);dialog.showModal();
- dialog.onclose=function(){SB_SYNC.conflictShown=false;dialog.remove()};
- async function choose(local){
-  try{
-   var row=SB_SYNC.remote;if(!row)throw Error('서버 기록을 다시 확인해 주세요.');
-   // 선택하지 않은 기록도 이 기기의 복구 사본으로 남겨요.
-   localStorage.setItem(sbSyncKey()+':conflict-backup',JSON.stringify(local?row:{state:SB_SYNC.cache.state,revision:SB_SYNC.cache.revision}));
-   if(!local){sbApplyState(row.state);SB_SYNC.cache.state=sbSnapshot();SB_SYNC.cache.dirty=false;SB_SYNC.last=JSON.stringify(SB_SYNC.cache.state)}
-   SB_SYNC.cache.revision=row.revision;SB_SYNC.blocked=false;SB_SYNC.remote=null;sbSyncPersist();dialog.close();if(!local)home();await sbSyncFlush();
-  }catch(error){ptToast(error.message,'error')}
- }
- dialog.querySelector('#sync-remote').onclick=function(){choose(false)};dialog.querySelector('#sync-local').onclick=function(){sbCheckpoint();choose(true)};
+   if(error.code==='40001')sync.ready=false;
+   sync.nextTry=Date.now()+(error.code==='40001'?1500:30000);
+  }finally{sync.busy=null}
+ });return sync.busy;
 }
 function sbQueuePoint(mission,quiet){
  if(!SB_SYNC.capture)return 0;var day=todayStr(),rewards=SB_SYNC.cache.rewards;
@@ -5303,27 +5362,24 @@ function sbQueuePoint(mission,quiet){
  rewards.push({mission:mission,day:day,book:mission==='done'?BK:null,quiet:!!quiet});sbCheckpoint();sbSyncPersist();sbSyncFlush();return 0;
 }
 async function sbBuyItem(id){
- if(!SB_SYNC.ready||SB_SYNC.blocked){if(SB_SYNC.blocked)sbSyncConflict();else ptToast('서버에 연결한 뒤 구매할 수 있어요.');return false}
- try{await sbSyncFlush();if(SB_SYNC.blocked){sbSyncConflict();return false}await sbWalletRequest('/rest/v1/rpc/ddok_buy_item',{p_item:id});return true}
+ try{await sbSyncFlush();await sbWalletRequest('/rest/v1/rpc/ddok_buy_item',{p_item:id});return true}
  catch(error){ptToast(error.detail==='insufficient_points'?'포인트가 부족해요.':error.message,'error');return false}
 }
-function sbSyncStatus(){
- var button=document.getElementById('cloud-sync-status');if(!button)return;
- button.textContent=SB_SYNC.blocked?'기록 동기화 · 다른 기기 기록 확인':!SB_SYNC.ready?'기록 동기화 · 연결 준비 중':SB_SYNC.cache.dirty||SB_SYNC.cache.rewards.length?'기록 동기화 · 저장 대기 중':'기록 동기화 · 저장됨';
-}
-async function sbSyncRefresh(){
- if(!SB_SESSION||!SB_SYNC.capture||SB_SYNC.busy||SB_SYNC.blocked||document.hidden||document.querySelector('dialog[open],#dlg')||!(app.classList.contains('hm')||document.getElementById('pme')))return;
- sbCheckpoint();if(SB_SYNC.cache.dirty||SB_SYNC.cache.rewards.length){await sbSyncFlush();return}
- var before=SB_SYNC.cache.revision;
- try{await sbSyncConnect();if(before!==SB_SYNC.cache.revision){if(app.classList.contains('hm'))home();else if(document.getElementById('pme'))profile()}else if(app.classList.contains('hm')&&typeof hpRef==='function')hpRef();sbSyncStatus()}
- catch(error){sbSyncMessage(error)}
+function sbSyncRefresh(){
+ if(!SB_SESSION||!SB_SYNC.capture||SB_SYNC.busy||!sbSyncCanApply())return;
+ sbCheckpoint();return sbSyncFlush(!SB_SYNC.cache.dirty&&!SB_SYNC.cache.rewards.length);
 }
 function archiveStorageKey(){return SB_SESSION&&SB_SESSION.user?'ddok_archive_v1:'+SB_SESSION.user.id:'ddok_archive_v1'}
 var AUTH_SESSION={signedIn:false,provider:null},AUTH_NEXT=null;
 // 이메일·Google 미리보기는 로컬에서만 유지하고 배포 화면에서는 Supabase 세션을 확인해요.
 try{if(!sbCloudPage()&&sessionStorage.getItem('ddok_preview_auth')==='google'){AUTH_SESSION.signedIn=true;AUTH_SESSION.provider='google'}}catch(e){}
 var ARCH={quotes:[],points:[]};
-function archiveSave(){if(!AUTH_SESSION.signedIn||AUTH_SESSION.provider==='demo')return;try{localStorage.setItem(archiveStorageKey(),JSON.stringify({version:1,quotes:ARCH.quotes,points:ARCH.points,balance:PT,day:PS,owned:OWN,colors:CS}));sbCheckpoint()}catch(e){ptToast('이 기기에 기록을 저장하지 못했어요.\n저장 공간을 확인해 주세요.',"error")}}
+function archiveSave(quiet){
+ if(!AUTH_SESSION.signedIn||AUTH_SESSION.provider==='demo')return;
+ try{localStorage.setItem(archiveStorageKey(),JSON.stringify({version:1,quotes:ARCH.quotes,points:ARCH.points,balance:PT,day:PS,owned:OWN,colors:CS}))}
+ catch(e){if(!quiet)ptToast('이 기기에 기록을 저장하지 못했어요.\n저장 공간을 확인해 주세요.',"error")}
+ sbCheckpoint();
+}
 function archiveLoad(){try{var a=JSON.parse(localStorage.getItem(archiveStorageKey())||'null');if(!a||a.version!==1)return;
  ARCH.quotes=Array.isArray(a.quotes)?a.quotes.filter(function(q){return q&&typeof q.q==='string'&&typeof q.bt==='string'&&typeof q.au==='string'&&typeof q.at==='string'&&Number.isInteger(q.th)&&q.th>=0&&q.th<QTH.length&&(q.sf===0||q.sf===1)}):[];
  ARCH.points=Array.isArray(a.points)?a.points.filter(function(p){return p&&typeof p.label==='string'&&typeof p.day==='string'&&typeof p.at==='string'&&Number.isFinite(p.amount)&&p.amount!==0}):[];
@@ -10578,7 +10634,7 @@ function loginComplete(provider){
 (function(){
  var checkpointTimer;
  ['click','input','change','pointerup','keyup'].forEach(function(name){document.addEventListener(name,function(){clearTimeout(checkpointTimer);checkpointTimer=setTimeout(sbCheckpoint,100)})});
- setInterval(function(){sbCheckpoint();sbSyncStatus()},2000);
+ setInterval(sbCheckpoint,2000);
  function refreshReadingExchange(){
   if(document.visibilityState==='hidden')return;
   if(devicePushEnabled)devicePushBridge()?.refreshPush();
@@ -10590,8 +10646,6 @@ function loginComplete(provider){
  window.addEventListener('online',function(){SB_SYNC.nextTry=0;sbCheckpoint();sbSyncFlush()});
  document.addEventListener('visibilitychange',function(){sbCheckpoint();if(document.visibilityState==='hidden')sbSyncFlush();else{sbSyncRefresh();refreshReadingExchange()}});
  window.addEventListener('pagehide',sbCheckpoint);
- var originalProfile=profile;
- profile=function(){var result=originalProfile.apply(this,arguments);if(SB_SESSION&&AUTH_SESSION.signedIn){var host=app.querySelector('.pfb')||app.querySelector('.sc');if(host){var button=document.createElement('button');button.className='btn ghost';button.id='cloud-sync-status';button.style.cssText='width:100%;margin-top:16px;white-space:normal';button.onclick=function(){SB_SYNC.notice=false;SB_SYNC.nextTry=0;if(SB_SYNC.blocked)sbSyncConflict();else{sbCheckpoint();sbSyncFlush()}};host.appendChild(button);sbSyncStatus()}}return result};
 })();
 /* 출시용 커뮤니티: 화면의 mine/admin 값이 아니라 서버가 권한을 검사해요. */
 var COMMUNITY_VERSION='2026-11-24.1',CM_LIVE={posts:[],ids:{},status:null},ACCOUNT_DELETING=false;
