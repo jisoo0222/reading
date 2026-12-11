@@ -69,9 +69,13 @@ public class MainActivity extends Activity {
     private static final String ASSET_URL = "file:///android_asset/index.html";
     private static final String PUBLISHED_URL = "https://jisoo0222.github.io/reading/Reading_app.html";
     private static final String SUPABASE_AUTH_HOST = "zgsodnnlblfnrbcwatvs.supabase.co";
+    private static final Uri SOCIAL_CALLBACK = Uri.parse("app.dokdok.reader://auth/callback");
+    private static final String SOCIAL_STARTED_AT = "social_started_at";
+    private static final long SOCIAL_TIMEOUT_MS = 600_000L;
     /** 앱에 들어 있는 Pretendard 글꼴을 웹 화면에 건네줄 때 쓰는 가상 주소 */
     private static final String FONT_URL = "https://dokdok.app.font/PretendardVariable.woff2";
     private WebView web;
+    private FrameLayout content;
     private TextView activeToast;
     private ValueCallback<Uri[]> fileCb;
     private boolean fallbackLoaded;
@@ -81,21 +85,26 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        content = new FrameLayout(this);
         web = new WebView(this);
-        web.setBackgroundColor(Color.parseColor("#F3EDE7"));
-        setContentView(web);
-        // API 35 이상에서 강제되는 edge-to-edge에서도 조작이 시스템 바에 가리지 않게 해요.
-        web.setOnApplyWindowInsetsListener((view, insets) -> {
+        int background = Color.parseColor("#F3EDE7");
+        content.setBackgroundColor(background);
+        web.setBackgroundColor(background);
+        content.addView(web, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        setContentView(content);
+        // 웹뷰 자체의 크기를 줄여서 화면 하단에 붙는 버튼도 시스템 바 위에 둬요.
+        content.setOnApplyWindowInsetsListener((view, insets) -> {
             if (Build.VERSION.SDK_INT >= 30) {
                 Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
                 view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
-                return WindowInsets.CONSUMED;
+                return insets.inset(bars.left, bars.top, bars.right, bars.bottom);
             }
             view.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(),
                     insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
             return insets.consumeSystemWindowInsets();
         });
-        web.requestApplyInsets();
+        content.requestApplyInsets();
         if (Build.VERSION.SDK_INT >= 33) {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
                     OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::onBackPressed);
@@ -190,14 +199,63 @@ public class MainActivity extends Activity {
             }
         });
 
-        web.loadUrl(startPage());
+        String socialReturn = socialReturnPage(getIntent());
+        web.loadUrl(socialReturn != null ? socialReturn : startPage());
     }
 
     @Override
     public void onConfigurationChanged(Configuration configuration) {
         super.onConfigurationChanged(configuration);
-        web.requestApplyInsets();
+        content.requestApplyInsets();
         web.invalidate();
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        String socialReturn = socialReturnPage(intent);
+        if (socialReturn != null) {
+            setBridgeAttached(true);
+            web.loadUrl(socialReturn);
+        }
+    }
+
+    private String socialReturnPage(Intent intent) {
+        Uri uri = intent.getData();
+        if (!Intent.ACTION_VIEW.equals(intent.getAction()) || uri == null || !uri.isHierarchical()
+                || !SOCIAL_CALLBACK.equals(uri.buildUpon().clearQuery().fragment(null).build())) return null;
+        var preferences = getPreferences(MODE_PRIVATE);
+        long started = preferences.getLong(SOCIAL_STARTED_AT, 0);
+        long elapsed = System.currentTimeMillis() - started;
+        if (started == 0 || elapsed < 0 || elapsed > SOCIAL_TIMEOUT_MS) return null;
+        String code = uri.getQueryParameter("code");
+        Uri.Builder page = Uri.parse(PUBLISHED_URL).buildUpon().appendQueryParameter("ddok_login", "android-oauth");
+        if (code != null && code.matches("[A-Za-z0-9_-]{1,200}")) {
+            page.appendQueryParameter("code", code);
+        } else if (uri.getQueryParameter("error") != null || uri.getQueryParameter("error_code") != null
+                || (uri.getFragment() != null && uri.getFragment().startsWith("error="))) {
+            page.appendQueryParameter("error", "oauth");
+        } else return null;
+        preferences.edit().remove(SOCIAL_STARTED_AT).apply();
+        return page.build().toString();
+    }
+
+    private void startSocialSignIn(String provider, String challenge) {
+        if (!isPublishedPage()) return;
+        Uri.Builder authorize = new Uri.Builder().scheme("https").authority(SUPABASE_AUTH_HOST)
+                .path("/auth/v1/authorize").appendQueryParameter("provider", provider)
+                .appendQueryParameter("redirect_to", SOCIAL_CALLBACK.toString())
+                .appendQueryParameter("code_challenge", challenge)
+                .appendQueryParameter("code_challenge_method", "s256");
+        if ("kakao".equals(provider)) authorize.appendQueryParameter("scope", "profile_nickname");
+        var preferences = getPreferences(MODE_PRIVATE);
+        preferences.edit().putLong(SOCIAL_STARTED_AT, System.currentTimeMillis()).apply();
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, authorize.build()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (android.content.ActivityNotFoundException e) {
+            preferences.edit().remove(SOCIAL_STARTED_AT).apply();
+            toast("로그인에 쓸 브라우저를 찾지 못했어요.");
+        }
     }
 
     private static String startPage() {
@@ -343,6 +401,13 @@ public class MainActivity extends Activity {
     /** 웹 쪽에서 부르는 기능: 이미지 저장, 공유 */
     private class Bridge {
         @JavascriptInterface
+        public void signInInBrowser(String provider, String challenge) {
+            if (!("google".equals(provider) || "kakao".equals(provider))
+                    || challenge == null || !challenge.matches("[A-Za-z0-9_-]{43}")) return;
+            runOnUiThread(() -> startSocialSignIn(provider, challenge));
+        }
+
+        @JavascriptInterface
         public void signInWithGoogle(String requestId) {
             if (requestId == null || !requestId.matches("[0-9a-f-]{36}")) return;
             runOnUiThread(() -> startGoogleSignIn(requestId));
@@ -406,8 +471,8 @@ public class MainActivity extends Activity {
             FrameLayout.LayoutParams layout = new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
                     Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-            layout.setMargins(dp(16), 0, dp(16), web.getPaddingBottom() + dp(96));
-            addContentView(message, layout);
+            layout.setMargins(dp(16), 0, dp(16), dp(96));
+            content.addView(message, layout);
             message.setText(m);
             message.postDelayed(() -> dismissToast(message), 4000);
         });
