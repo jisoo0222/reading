@@ -203,8 +203,8 @@ public class MainActivity extends Activity {
             }
         });
 
-        String socialReturn = socialReturnPage(getIntent());
-        web.loadUrl(socialReturn != null ? socialReturn : startPage());
+        String authReturn = authReturnPage(getIntent());
+        web.loadUrl(authReturn != null ? authReturn : startPage());
     }
 
     @Override
@@ -217,10 +217,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
-        String socialReturn = socialReturnPage(intent);
-        if (socialReturn != null) {
+        String authReturn = authReturnPage(intent);
+        if (authReturn != null) {
             setBridgeAttached(true);
-            web.loadUrl(socialReturn);
+            web.loadUrl(authReturn);
         }
     }
 
@@ -244,23 +244,45 @@ public class MainActivity extends Activity {
         else sendPushResult(request, "denied", "");
     }
 
-    private String socialReturnPage(Intent intent) {
+    private String authReturnPage(Intent intent) {
         Uri uri = intent.getData();
-        if (!Intent.ACTION_VIEW.equals(intent.getAction()) || uri == null || !uri.isHierarchical()
-                || !SOCIAL_CALLBACK.equals(uri.buildUpon().clearQuery().fragment(null).build())) return null;
+        if (!Intent.ACTION_VIEW.equals(intent.getAction()) || uri == null || !uri.isHierarchical()) return null;
+        if ("app.dokdok.reader".equals(uri.getScheme()) && "auth".equals(uri.getEncodedAuthority())) {
+            String path = uri.getPath();
+            if ("/email-change".equals(path)) return emailReturnPage(uri, "email-change", null);
+            var parts = uri.getPathSegments();
+            if (parts.size() == 2 && "email-confirm".equals(parts.get(0))
+                    && parts.get(1).matches("[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")) {
+                return emailReturnPage(uri, "email-signup", parts.get(1));
+            }
+        }
+        if (!SOCIAL_CALLBACK.equals(uri.buildUpon().clearQuery().fragment(null).build())) return null;
         var preferences = getPreferences(MODE_PRIVATE);
         long started = preferences.getLong(SOCIAL_STARTED_AT, 0);
         long elapsed = System.currentTimeMillis() - started;
         if (started == 0 || elapsed < 0 || elapsed > SOCIAL_TIMEOUT_MS) return null;
         String code = uri.getQueryParameter("code");
         Uri.Builder page = Uri.parse(PUBLISHED_URL).buildUpon().appendQueryParameter("ddok_login", "android-oauth");
-        if (code != null && code.matches("[A-Za-z0-9_-]{1,200}")) {
+        if (isAuthCode(code)) {
             page.appendQueryParameter("code", code);
         } else if (uri.getQueryParameter("error") != null || uri.getQueryParameter("error_code") != null
                 || (uri.getFragment() != null && uri.getFragment().startsWith("error="))) {
             page.appendQueryParameter("error", "oauth");
         } else return null;
         preferences.edit().remove(SOCIAL_STARTED_AT).apply();
+        return page.build().toString();
+    }
+
+    private static boolean isAuthCode(String code) {
+        return code != null && code.matches("[A-Za-z0-9_-]{1,200}");
+    }
+
+    private static String emailReturnPage(Uri callback, String type, String flow) {
+        var page = Uri.parse(PUBLISHED_URL).buildUpon().appendQueryParameter("ddok_login", type);
+        if (flow != null) page.appendQueryParameter("ddok_signup", flow);
+        String code = callback.getQueryParameter("code");
+        if (isAuthCode(code)) page.appendQueryParameter("code", code);
+        else page.appendQueryParameter("error", "email-confirmation");
         return page.build().toString();
     }
 
@@ -424,6 +446,11 @@ public class MainActivity extends Activity {
 
     /** 웹 쪽에서 부르는 기능: 이미지 저장, 공유 */
     private class Bridge {
+        @JavascriptInterface
+        public boolean supportsEmailReturn() {
+            return true;
+        }
+
         @JavascriptInterface
         public void requestPushToken(String request, boolean prompt) {
             if (request == null || !request.matches("[0-9a-f-]{36}")) return;

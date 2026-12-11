@@ -9,6 +9,7 @@
 
 카카오와 구글은 휴대폰의 브라우저에서 인증한 뒤 똑독으로 돌아와요.
 Supabase Auth의 허용 주소에 `app.dokdok.reader://auth/callback`을 추가해요.
+가입 메일과 이메일 변경 확인 뒤 앱에서 이어가려면 `app.dokdok.reader://auth/email-confirm/*`과 `app.dokdok.reader://auth/email-change`도 허용해요.
 카카오는 프로필 닉네임을 요청해요. 첫 가입 때는 직접 입력한 이메일의 확인 코드를 입력한 뒤 기본 정보를 설정해요.
 이 흐름에는 Supabase의 카카오 이메일 선택 설정과 이메일 변경 템플릿의 확인 코드가 필요해요.
 

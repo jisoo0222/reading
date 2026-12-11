@@ -4997,6 +4997,14 @@ var SB_SIGNUP_PKCE='ddok_email_signup_pkce_v1:',SB_SIGNUP_LINK_AGE=86400000,SB_A
 var SB_OAUTH_LABELS={kakao:'카카오',google:'구글'};
 function sbPreviewAllowed(){return !window.AndroidBridge&&!sbCloudPage()&&(location.protocol==='file:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')}
 function sbCloudPage(){return location.origin==='https://jisoo0222.github.io'&&location.pathname==='/reading/Reading_app.html'}
+function sbEmailRedirect(type,flow){
+ if(sbCloudPage()&&window.AndroidBridge?.supportsEmailReturn?.()){
+  return type==='email-signup'?'app.dokdok.reader://auth/email-confirm/'+flow:'app.dokdok.reader://auth/email-change';
+ }
+ var redirect=new URL(SB_CONFIG.redirect);
+ if(type==='email-signup')redirect.hash=new URLSearchParams({ddok_login:type,ddok_signup:flow}).toString();
+ return redirect.href;
+}
 function sbRemember(session){
  if(!session||!session.access_token||!session.refresh_token)throw Error('로그인 정보를 확인하지 못했어요.\n다시 로그인해 주세요.');
  SB_SESSION={access_token:session.access_token,refresh_token:session.refresh_token,expires_at:session.expires_at||Math.floor(Date.now()/1000)+(session.expires_in||3600),user:session.user||SB_SESSION&&SB_SESSION.user};
@@ -5086,9 +5094,7 @@ async function sbMakePkce(){
 async function sbSendSignupEmail(email,password){
  var settings=await sbRequest('/auth/v1/settings',{background:true});
  if(settings.disable_signup||!settings.external?.email||settings.mailer_autoconfirm!==false)throw Error('지금은 이메일로 가입할 수 없어요.\n카카오나 구글로 가입해 주세요.');
- var pair=await sbMakePkce(),flow=crypto.randomUUID(),key=SB_SIGNUP_PKCE+flow,now=Date.now(),redirect=new URL(SB_CONFIG.redirect);
- // 배포 앱 주소의 리디렉션 허용 규칙은 유지하고, 이 브라우저의 가입 요청을 연결해요.
- redirect.hash=new URLSearchParams({ddok_login:'email-signup',ddok_signup:flow}).toString();
+ var pair=await sbMakePkce(),flow=crypto.randomUUID(),key=SB_SIGNUP_PKCE+flow,now=Date.now(),redirect=sbEmailRedirect('email-signup',flow);
  Object.keys(localStorage).filter(function(k){return k.startsWith(SB_SIGNUP_PKCE)}).forEach(function(k){
   try{if(now-JSON.parse(localStorage.getItem(k)).at<SB_SIGNUP_LINK_AGE)return}catch(e){}
   localStorage.removeItem(k);
@@ -5098,7 +5104,7 @@ async function sbSendSignupEmail(email,password){
  var endpoint=password===undefined?'/auth/v1/resend':'/auth/v1/signup';
  if(password===undefined)body.type='signup';else body.password=password;
  try{
-  var result=await sbRequest(endpoint+'?'+new URLSearchParams({redirect_to:redirect.href}),{body:body,background:true});
+  var result=await sbRequest(endpoint+'?'+new URLSearchParams({redirect_to:redirect}),{body:body,background:true});
   if(result?.access_token||result?.refresh_token||(password!==undefined&&!result?.id&&!result?.user?.id)){
    throw Error('이메일 확인을 시작하지 못했어요.\n잠시 후 다시 시도해 주세요.');
   }
@@ -5126,14 +5132,16 @@ async function sbOAuthStart(provider){
 async function sbBootstrap(){
  if(!sbCloudPage()){splash();return}AUTH_SESSION={signedIn:false,provider:null};try{sessionStorage.removeItem('ddok_preview_auth')}catch(e){}
  var url=new URL(location.href),fragment=new URLSearchParams(url.hash.slice(1)),code=url.searchParams.get('code'),failure=url.searchParams.get('error')||fragment.get('error'),start=url.searchParams.get('ddok_login');
- var emailSignup=fragment.get('ddok_login')==='email-signup',flow=fragment.get('ddok_signup'),signupKey=emailSignup&&/^[0-9a-f-]{36}$/i.test(flow)?SB_SIGNUP_PKCE+flow:null;
+ var emailSignup=start==='email-signup'||fragment.get('ddok_login')==='email-signup',flow=url.searchParams.get('ddok_signup')||fragment.get('ddok_signup'),signupKey=emailSignup&&/^[0-9a-f-]{36}$/i.test(flow)?SB_SIGNUP_PKCE+flow:null;
  var androidOAuth=start==='android-oauth';
  var finishLoading;
  try{
-  if(code||failure||emailSignup){
+  if(code||failure||emailSignup||start==='email-change'){
    var request=null;
    if(emailSignup){
     if(signupKey)request=localStorage.getItem(signupKey);
+   }else if(start==='email-change'){
+    request=localStorage.getItem(SB_EMAIL_PKCE);localStorage.removeItem(SB_EMAIL_PKCE);
    }else if(androidOAuth){
     request=localStorage.getItem(SB_ANDROID_PKCE);localStorage.removeItem(SB_ANDROID_PKCE);
    }else{
@@ -5143,6 +5151,7 @@ async function sbBootstrap(){
    sbCleanCallback();
    var pending=JSON.parse(request||'null');
    if(emailSignup&&(failure||!code)){signupAccount();authNotice('이메일 확인을 마치지 못했어요.\n확인 메일을 다시 받아 주세요.');return}
+   if(start==='email-change'&&(failure||!code)){loginPage();authNotice('이메일 변경을 마치지 못했어요.\n다시 로그인한 뒤 확인해 주세요.');return}
    if(failure){
     if(!pending&&(url.searchParams.get('error_code')||fragment.get('error_code'))==='otp_expired'){
      signupAccount();authNotice('확인 링크가 만료됐거나 이미 사용됐어요.\n새 확인 메일을 받거나 이미 가입한 계정으로 로그인해 주세요.');return;
@@ -5916,7 +5925,7 @@ async function profileUpdateCredentials(user,password,values){
  if(values.email){
   var pair=await sbMakePkce();
   if(SB_SESSION?.user?.id!==user.id)throw Error('다시 로그인해 주세요.');
-  path+='?redirect_to='+encodeURIComponent(SB_CONFIG.redirect);
+  path+='?redirect_to='+encodeURIComponent(sbEmailRedirect('email-change'));
   Object.assign(body,{code_challenge:pair.challenge,code_challenge_method:'s256'});
   previous=localStorage.getItem(SB_EMAIL_PKCE);
   pending=JSON.stringify({provider:'email-change',verifier:pair.verifier,uid:user.id,at:Date.now()});
@@ -7131,7 +7140,8 @@ var PUBLIC_DOMAIN_BOOKS={};
   return pages;
  }});
 });
-function paginatePublicDomain(text){
+var PUBLIC_DOMAIN_LAYOUT_VERSION=2,PUBLIC_DOMAIN_SENTENCE_SEGMENT_BASE=500;
+function paginatePublicDomain(text,previousLayout){
  var source='',fragments=[],oldCuts=[];
  var sentenceEnd=/[.!?…。！？]+["'”’」』》〉)\]]*$/u;
  text.split('\u001e').forEach(function(page,pi){
@@ -7144,68 +7154,99 @@ function paginatePublicDomain(text){
    source+=paragraph;
   });
  });
- var stops=Array.from(source.matchAll(/[.!?…。！？]+["'”’」』》〉)\]]*(?=\s|$)|\n/gu),function(hit){
-  return hit.index+(hit[0]==='\n'?0:hit[0].length);
- });
- var cuts=[0],stopIndex=0;
- oldCuts.slice(1).forEach(function(target){
-  while(stopIndex<stops.length&&stops[stopIndex]<target)stopIndex++;
-  var left=stops[stopIndex-1],right=stops[stopIndex];
-  var last=cuts[cuts.length-1],cut=right===undefined||target-left<=right-target?left:right;
-  if(cut>last&&cut<source.length)cuts.push(cut);
- });
- cuts.push(source.length);
+ function chooseCuts(boundary){
+  var stops=Array.from(source.matchAll(boundary),function(hit){return hit.index+(hit[0]==='\n'?0:hit[0].length)});
+  var cuts=[0],stopIndex=0;
+  oldCuts.slice(1).forEach(function(target){
+   while(stopIndex<stops.length&&stops[stopIndex]<target)stopIndex++;
+   var left=stops[stopIndex-1],right=stops[stopIndex];
+   var last=cuts[cuts.length-1],cut=right===undefined||target-left<=right-target?left:right;
+   if(cut>last&&cut<source.length)cuts.push(cut);
+  });
+  cuts.push(source.length);
+  return cuts;
+ }
+ var previousCuts=chooseCuts(/[.!?…。！？]+["'”’」』》〉)\]]*(?=\s|$)|\n/gu);
+ var cuts=previousLayout?previousCuts:chooseCuts(/[.!?…。！？]+["'”’」』》〉)\]]*(?=\s|[“‘「『《〈]|$)/gu);
  var pages=[],byAnchor=new Map(),byPosition=new Map(),legacy=new Map(),oldPage=[];
- var fragmentIndex=0;
+ var fragmentIndex=0,previousCutIndex=0;
  for(var pi=0;pi<cuts.length-1;pi++){
   var page=[],end=cuts[pi+1];
   for(var fi=fragmentIndex;fi<fragments.length&&fragments[fi].start<end;fi++){
    var fragment=fragments[fi],start=Math.max(cuts[pi],fragment.start);
-   var value=source.slice(start,Math.min(end,fragment.end)),part=value.trim();
-   if(part){
-    if(!page.length||fragment.newParagraph&&start===fragment.start)page.push([]);
-    var paragraph=page[page.length-1],position=[pages.length,page.length-1,paragraph.length];
-    var original=[fragment.page,fragment.paragraph,fragment.pieces.length],offset=start-fragment.start+value.length-value.trimStart().length;
-    paragraph.push(part);
-    var piece={id:position.join('-'),start:offset,end:offset+part.length};
-    fragment.pieces.push(piece);
-    legacy.set([fragment.page,fragment.paragraph,0].join('-'),fragment.pieces);
-    byAnchor.set(original.join('-'),position);
-    byPosition.set(piece.id,original);
-    if(oldPage[fragment.page]===undefined)oldPage[fragment.page]=pages.length;
+   var fragmentEnd=Math.min(end,fragment.end);
+   while(start<fragmentEnd){
+    while(previousCuts[previousCutIndex]<=start)previousCutIndex++;
+    var partEnd=previousLayout?fragmentEnd:Math.min(fragmentEnd,previousCuts[previousCutIndex]??fragmentEnd);
+    var value=source.slice(start,partEnd),part=value.trim();
+    if(part){
+     if(!page.length||fragment.newParagraph&&start===fragment.start)page.push([]);
+     var paragraph=page[page.length-1],position=[pages.length,page.length-1,paragraph.length];
+     var original=[fragment.page,fragment.paragraph,fragment.pieces.length],offset=start-fragment.start+value.length-value.trimStart().length;
+     paragraph.push(part);
+     var piece={id:position.join('-'),start:offset,end:offset+part.length};
+     fragment.pieces.push(piece);
+     legacy.set([fragment.page,fragment.paragraph,0].join('-'),fragment.pieces);
+     byAnchor.set(original.join('-'),position);
+     byPosition.set(piece.id,original);
+     if(oldPage[fragment.page]===undefined)oldPage[fragment.page]=pages.length;
+    }
+    start=partEnd;
    }
    if(fragment.end<=end)fragmentIndex=fi+1;
   }
   if(page.length)pages.push(page);
  }
- Object.defineProperty(pages,'layout',{value:{byAnchor:byAnchor,byPosition:byPosition,legacy:legacy,oldPage:oldPage}});
+ var earlier;
+ Object.defineProperty(pages,'layout',{value:{byAnchor:byAnchor,byPosition:byPosition,legacy:legacy,oldPage:oldPage,
+  previous:function(){return earlier||(earlier=paginatePublicDomain(text,true).layout)}
+ }});
  return pages;
 }
+function priorPublicDomainPieces(layout,original){
+ var group=[original[0],original[1],0].join('-');
+ var earlier=layout.previous().legacy.get(group)?.[original[2]];
+ if(!earlier)return {start:0,pieces:[]};
+ return {start:earlier.start,pieces:(layout.legacy.get(group)||[]).filter(function(piece){
+  return piece.start<earlier.end&&piece.end>earlier.start;
+ })};
+}
 function applyPublicDomainLayout(state,layout){
- if(!state||state.layout===1)return state;
+ if(!state||state.layout===PUBLIC_DOMAIN_LAYOUT_VERSION)return state;
+ var earlier=state.layout===1?layout.previous():null;
+ function mapSegment(id){
+  if(!earlier)return {start:0,pieces:layout.legacy.get(id)||[]};
+  var original=earlier.byPosition.get(id);
+  return original?priorPublicDomainPieces(layout,original):{start:0,pieces:[]};
+ }
+ function mapPage(page){
+  if(!earlier)return layout.oldPage[page];
+  var first=mapSegment(page+'-0-0').pieces[0];
+  return first?Number(first.id.split('-')[0]):undefined;
+ }
  var marks={},notes={},stickers={};
  Object.entries(state.und||{}).forEach(function(entry){
-  var ranges=entry[1],pieces=layout.legacy.get(entry[0])||[];
+  var ranges=entry[1],{pieces,start}=mapSegment(entry[0]);
   pieces.forEach(function(piece){
    if(ranges===true){marks[piece.id]=true;return}
    if(!Array.isArray(ranges))return;
-   var kept=ranges.filter(function(range){return range[0]<piece.end&&range[1]>piece.start}).map(function(range){
-    return [Math.max(range[0],piece.start)-piece.start,Math.min(range[1],piece.end)-piece.start,...range.slice(2)];
+   var kept=ranges.filter(function(range){return range[0]+start<piece.end&&range[1]+start>piece.start}).map(function(range){
+    return [Math.max(range[0]+start,piece.start)-piece.start,Math.min(range[1]+start,piece.end)-piece.start,...range.slice(2)];
    });
    if(kept.length)marks[piece.id]=kept;
   });
  });
  Object.entries(state.my||{}).forEach(function(entry){
-  var first=layout.legacy.get(entry[0])?.[0];
+  var first=mapSegment(entry[0]).pieces[0];
   if(first)notes[first.id]=entry[1];
  });
  Object.entries(state.mm||{}).forEach(function(entry){
-  var page=layout.oldPage[entry[0]];
+  var page=mapPage(entry[0]);
   if(page!==undefined)stickers[page]=(stickers[page]||[]).concat(entry[1]);
  });
- var current=layout.oldPage[state.cur]??0;
- var bookmarks=(state.BM||[]).map(function(page){return layout.oldPage[page-1]}).filter(function(page){return page!==undefined});
- return {...state,layout:1,und:marks,my:notes,mm:stickers,cur:current,pg:current+1,BM:Array.from(new Set(bookmarks)).map(function(page){return page+1})};
+ var current=mapPage(state.cur)??0;
+ var bookmarks=(state.BM||[]).map(function(page){return mapPage(page-1)}).filter(function(page){return page!==undefined});
+ return {...state,layout:PUBLIC_DOMAIN_LAYOUT_VERSION,und:marks,my:notes,mm:stickers,cur:current,pg:current+1,BM:Array.from(new Set(bookmarks)).map(function(page){return page+1})};
 }
 function hasReadableBook(k){
  return !!PUBLIC_DOMAIN_BOOKS[k]||!!LB[k]&&Array.isArray(BD[k])&&BD[k].some(function(page){
@@ -7902,7 +7943,7 @@ function readList(){var U=[],D=[],T=new Set(RDB.map(function(b){return JSON.stri
  return U.concat(D,RDB.map(function(b,k){return{t:b[0],a:b[1],c:BC[k%3],done:true,s:"완독 "+b[3]}}))}
 function mpg(m){return Math.max(1,Math.round(m[1]*TOT/200))}
 function currentBookState(){
- return {und:und,my:my,BM:BM,cur:cur,pg:pg,mm:MMO,...(PUBLIC_DOMAIN_BOOKS[BK]?{layout:1}:{})};
+ return {und:und,my:my,BM:BM,cur:cur,pg:pg,mm:MMO,...(PUBLIC_DOMAIN_BOOKS[BK]?{layout:PUBLIC_DOMAIN_LAYOUT_VERSION}:{})};
 }
 function useBk(k){
  if(k===BK)return;
@@ -7910,7 +7951,7 @@ function useBk(k){
  if(k===-1){PAGES=SPG;PGN=SPN;TOT=200;BT="너는 지금도 충분해"}
  else if(!BD[k]){PAGES=[[]];PGN=[1];TOT=1;BT=LB[k][0]}
  else{PAGES=BD[k].map(function(p){return p.map(function(r){return r.map(function(t){return{t:t}})})});PGN=PAGES.map(function(_,i){return i+1});TOT=PAGES.length;BT=LB[k][0];(BCM[k]||[]).forEach(function(c){var x=PAGES[c[0]]&&PAGES[c[0]][c[1]]&&PAGES[c[0]][c[1]][c[2]];if(x){if(c[6]===undefined){c[6]=CM.length;CM.push({n:c[3],c:MTC[c[3]],t:c[4],sp:!!c[5]})}x.c=c[6]}})}
- if(s&&!s.layout&&PUBLIC_DOMAIN_BOOKS[k])s=ST[k]=applyPublicDomainLayout(s,BD[k].layout);
+ if(s&&s.layout!==PUBLIC_DOMAIN_LAYOUT_VERSION&&PUBLIC_DOMAIN_BOOKS[k])s=ST[k]=applyPublicDomainLayout(s,BD[k].layout);
  und=s&&s.und||{};my=s&&s.my||{};BM=s&&s.BM||[];MMO=s&&s.mm||{};cur=s&&s.cur||0;pg=s&&s.pg||PGN[0];MP=mpFor(k)}
 var CH=[],AVC=["#666161","#898585","#444141","#1F1E1E","#666161","#898585"],TXC=["var(--pri)","var(--sec)","#C9B3C9","#C08F6A"];function esc(t){return t.replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]})}
 var CM=[{n:"지민",c:"#6A4F6A",t:"저도 이 장면에서 괜히 울컥했어요.",sp:false},{n:"은우",c:"#B2A5D6",t:"이 말이 뒤에서 다시 나오는 게 소름이에요.",sp:true},{n:"지민",c:"#6A4F6A",t:"저도 이런 목록을 써 보고 싶어졌어요.",sp:false},{n:"은우",c:"#B2A5D6",t:"마지막 문장이 이 책 제목으로 이어지는 거예요.",sp:true}];
@@ -7986,13 +8027,17 @@ function reader(k,sharedNote){
  +'<div class="prg" id="pg"></div><div id="ov"></div><div id="sheet" role="dialog"></div><div id="np" role="tooltip"></div>';
  var tx=document.getElementById("tx"),lf=document.getElementById("lf"),un=document.getElementById("un"),sheet=document.getElementById("sheet"),ov=document.getElementById("ov"),hn=document.getElementById("hn"),np=document.getElementById("np");
  var scrollFirst=0,scrollEnd=0,scrollFrame=0,dictionaryRange=null;
- var signedReader=readingUser(),receivedNotes=new Map(),visibleNotes=new Map(),outgoingNotes=new Set();
+ var signedReader=readingUser(),receivedNotes=new Map(),visibleNotes=new Map(),outgoingNotes=new Map();
  var mateButton=document.getElementById('mt');
  function updateMateButton(){if(mateButton.isConnected&&signedReader===readingUser())mateButton.innerHTML=mtIn()}
  if(signedReader&&BMT[k]?.length)loadRealFriends().then(updateMateButton);
  var readingPending=null,readingSignature=sharedNote?JSON.stringify([[sharedNote.id,sharedNote.peer_name,sharedNote.body,sharedNote.spoiler]]):'[]';
  function readingAnchor(note){
   var original=[note.page_no-1,note.paragraph_no,note.segment_no];
+  if(layout&&original[2]>0&&original[2]<PUBLIC_DOMAIN_SENTENCE_SEGMENT_BASE){
+   return priorPublicDomainPieces(layout,original).pieces[0]?.id||null;
+  }
+  if(layout&&original[2]>=PUBLIC_DOMAIN_SENTENCE_SEGMENT_BASE)original[2]-=PUBLIC_DOMAIN_SENTENCE_SEGMENT_BASE;
   var position=layout?layout.byAnchor.get(original.join('-')):original;
   return position&&PAGES[position[0]]?.[position[1]]?.[position[2]]?position.join('-'):null;
  }
@@ -8011,7 +8056,11 @@ function reader(k,sharedNote){
   if(readingPending)return readingPending;
   readingPending=readingExchange('book',{book:k}).then(function(rows){
    if(!lf.isConnected||signedReader!==readingUser())return;
-   outgoingNotes=new Set(rows.filter(function(note){return note.mine}).map(readingAnchor));
+   outgoingNotes.clear();
+   rows.forEach(function(note){
+    var id=note.mine&&readingAnchor(note);
+    if(id)addOutgoingNote(id,{book:k,page:note.page_no,paragraph:note.paragraph_no,segment:note.segment_no});
+   });
    var signature=JSON.stringify(rows.filter(function(note){return !note.mine}).map(function(note){return [note.id,note.peer_name,note.body,note.spoiler]}));
    if(busy||commentTrigger||lf.contains(document.activeElement))return;
    applySharedNotes(rows);
@@ -8322,7 +8371,8 @@ function reader(k,sharedNote){
    var button=this;
    if(signedReader&&(note.shared||outgoingNotes.has(id))){
     button.disabled=true;if(share)share.disabled=true;
-    try{await readingExchange('remove',commentAnchor(id))}
+    var anchors=outgoingNotes.has(id)?Array.from(outgoingNotes.get(id).values()):[commentAnchor(id)];
+    try{await Promise.all(anchors.map(function(anchor){return readingExchange('remove',anchor)}))}
     catch(error){if(button.isConnected){button.disabled=false;if(share)share.disabled=false;toast(error.message)}return}
     if(!lf.isConnected||signedReader!==readingUser())return;
     outgoingNotes.delete(id);
@@ -8335,9 +8385,14 @@ function reader(k,sharedNote){
  }
  function commentAnchor(id){
   var parts=layout?.byPosition.get(id);
-  if(parts)return {book:k,page:parts[0]+1,paragraph:parts[1],segment:parts[2]};
+  // 첫 조각의 기존 코멘트는 같은 위치에서 계속 읽을 수 있어요.
+  if(parts)return {book:k,page:parts[0]+1,paragraph:parts[1],segment:parts[2]?parts[2]+PUBLIC_DOMAIN_SENTENCE_SEGMENT_BASE:0};
   parts=id.split('-').map(Number);
   return {book:k,page:PGN[parts[0]],paragraph:parts[1],segment:parts[2]};
+ }
+ function addOutgoingNote(id,anchor){
+  if(!outgoingNotes.has(id))outgoingNotes.set(id,new Map());
+  outgoingNotes.get(id).set([anchor.page,anchor.paragraph,anchor.segment].join('-'),anchor);
  }
  async function shareComment(id,note){
   so('<section class="reader-note-panel"><h3>친구에게 코멘트 보내기</h3>'
@@ -8361,9 +8416,10 @@ function reader(k,sharedNote){
    var peer=list.value;if(!peer)return;
    send.disabled=true;list.disabled=true;back.disabled=true;
    try{
-    await readingExchange('send',Object.assign(commentAnchor(id),{peer:peer,body:note.t,spoiler:note.sp}));
+    var anchor=commentAnchor(id);
+    await readingExchange('send',{...anchor,peer:peer,body:note.t,spoiler:note.sp});
     if(!lf.isConnected||signedReader!==readingUser())return;
-    outgoingNotes.add(id);note.shared=true;sbCheckpoint();
+    addOutgoingNote(id,anchor);note.shared=true;sbCheckpoint();
     if(send.isConnected&&sheet.classList.contains('on'))ownComment(id);
     toast('친구에게 코멘트를 보냈어요.');
    }catch(error){
