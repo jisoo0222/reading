@@ -3659,6 +3659,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.rd #sheet .reader-note-body{margin:0 0 12px;padding:12px;border-radius:10px;background:var(--reader-canvas);line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
 #app.rd #sheet .reader-note-meta{display:block;margin:0 0 10px;color:var(--reader-muted);font-size:13px}
 #app.rd #sheet .reader-note-delete{width:100%}
+#app.rd #sheet #reader-note-share{width:100%;margin:0 0 8px}
+#app.rd #sheet .reader-note-panel>label{display:block;margin-bottom:6px;font-size:14px;font-weight:750}
+#app.rd #reader-note-friend{width:100%;min-height:48px;padding:0 12px;border:1px solid var(--reader-line);border-radius:10px;background:var(--reader-canvas);color:var(--reader-ink);font:inherit}
+#app.rd .reader-share-status{margin:10px 0 14px;color:var(--reader-muted);font-size:14px;line-height:1.5;white-space:pre-line}
+#app.rd .reader-shared-note .reader-comment-name{--comment-color:var(--reader-accent);--comment-name-ink:var(--reader-accent)}
 #app.rd mark.hl[data-highlight-start]:focus-visible{outline:2px solid var(--reader-accent);outline-offset:2px}
 /* 밤 모드의 공통 팝업에도 독서 화면 색을 적용해요. */
 #app.rd.night :is(#dlg,#sheet){
@@ -6914,7 +6919,36 @@ function ntfT(n){
  if(!goal)return "오늘은 쉬는 날이에요.";
  return GOAL?"오늘 목표 "+goal+"쪽, 아직 읽을 시간이 남았어요.\n이어 읽어 볼까요?":"오늘도 한 쪽만 가볍게 읽어 볼까요?";
 }
-function unread(){return NTF.filter(function(n){return!n.rd}).length+REQ.filter(function(r){return r.st===0}).length}
+var READING_ALERTS={user:null,rows:[],pending:null},readingBookView=null;
+function readingUser(){return realSocialMode()?SB_SESSION.user?.id:null}
+function readingExchange(action,data){
+ return sbRequest('/rest/v1/rpc/ddok_reading_exchange',{member:true,background:true,body:{p_action:action,p_data:data||{}}});
+}
+function readingAlertText(note){return (note.peer_name||'독자')+'님이 『'+note.book_title+'』에 코멘트를 남겼어요.'}
+function readingAlerts(){return READING_ALERTS.user===readingUser()?READING_ALERTS.rows:[]}
+function refreshReadingAlerts(notify){
+ var user=readingUser();if(!user)return;
+ if(READING_ALERTS.user!==user)READING_ALERTS={user:user,rows:[],pending:null};
+ var state=READING_ALERTS;
+ if(state.pending)return state.pending;
+ state.pending=readingExchange('inbox').then(function(rows){
+  if(state!==READING_ALERTS||user!==readingUser())return;
+  var previous=state.rows,known=new Set(previous.map(function(note){return note.id}));
+  state.rows=rows;
+  var fresh=rows.find(function(note){return !note.seen_at&&!known.has(note.id)});
+  var bell=app.querySelector('#cx-notice');
+  if(bell){var dot=bell.querySelector('.cx-dot');if(unread()&&!dot)bell.insertAdjacentHTML('beforeend','<i class="cx-dot"></i>');else if(dot&&!unread())dot.remove()}
+  if(notify&&fresh&&ALM.pp&&!app.querySelector('dialog[open],#sheet.on,#dlg'))ptToast(readingAlertText(fresh),'info',3500);
+  if(app.classList.contains('notification-page')&&JSON.stringify(previous)!==JSON.stringify(rows)&&!app.querySelector('.ntr:disabled,#nall:disabled[data-busy]')){
+   var focus=document.activeElement,filter=app.querySelector('#ntc'),scroll=filter?.scrollLeft;
+   var selector=focus?.dataset.readingAlert?'[data-reading-alert="'+focus.dataset.readingAlert+'"]':focus?.id?'#'+focus.id:'';
+   drawInbox(NFC,focus?.closest('#ntc')?scroll:undefined);
+   if(selector)app.querySelector(selector)?.focus({preventScroll:true});
+  }
+ }).catch(function(){}).finally(function(){state.pending=null});
+ return state.pending;
+}
+function unread(){return NTF.filter(function(n){return!n.rd}).length+REQ.filter(function(r){return r.st===0}).length+readingAlerts().filter(function(n){return !n.seen_at}).length}
 var NFC="all",NCAT=[["all","전체"],["fr","친구"],["rm","독서"],["pp","커뮤니티"],["pt","포인트"]];
 function bindCategoryFilters(filters,onPick){
  var buttons=Array.from(filters.children);
@@ -6939,20 +6973,44 @@ function bindCategoryFilters(filters,onPick){
  };
  updateEdges();
 }
-function inbox(c,filterScroll){if(typeof c==="string")NFC=c;
- app.className="app notification-page";var VIS=NTF.map(function(n,i){return i}).filter(function(i){return NFC==="all"||NTF[i].k===NFC});
- app.innerHTML='<div class="sh2"><button class="ib" id="nb0" aria-label="뒤로">'+ic("back")+'</button><h2>알림</h2><button class="nall" id="nall"'+(NTF.some(function(n){return !n.rd})?'':' disabled')+'>모두 읽기</button></div>'
+function inbox(c,filterScroll){drawInbox(c,filterScroll);refreshReadingAlerts(false)}
+function drawInbox(c,filterScroll){if(typeof c==="string")NFC=c;
+ app.className="app notification-page";
+ var notes=readingAlerts(),newNotes=notes.filter(function(n){return !n.seen_at}).length;
+ var VIS=NTF.map(function(n,i){return i}).filter(function(i){return NFC==="all"||NTF[i].k===NFC});
+ var exchanges=(NFC==="all"||NFC==="rm")?notes.map(function(n){
+  return '<button class="ntr'+(n.seen_at?'':' new')+'" data-reading-alert="'+esc(n.id)+'"><span class="nti">'+ic('chat')+'</span><span class="ntx"><b>'+esc(readingAlertText(n))+'</b><small>'+n.page_no+'쪽 · '+new Date(n.created_at).toLocaleDateString('ko-KR')+'</small></span>'+(n.seen_at?'':'<i class="ntd" aria-label="읽지 않음"></i>')+'</button>';
+ }).join(''):'';
+ app.innerHTML='<div class="sh2"><button class="ib" id="nb0" aria-label="뒤로">'+ic("back")+'</button><h2>알림</h2><button class="nall" id="nall"'+(NTF.some(function(n){return !n.rd})||newNotes?'':' disabled')+'>모두 읽기</button></div>'
  +(REQ.length?(function(){var nw=REQ.filter(function(r){return r.st===0}).length;return'<button class="ntm" id="ntm"><span class="nti">'+envSvg(0)+'</span><span class="ntx"><b>우체통</b><small>새 편지 '+nw+'통</small></span>'+(nw?'<i class="ntd" aria-label="새 편지"></i>':'')+ic("next")+'</button>'})():'')
- +'<div class="category-filters" role="group" aria-label="알림 분류" id="ntc">'+NCAT.map(function(t){var u=NTF.filter(function(n){return !n.rd&&(t[0]==="all"||n.k===t[0])}).length;return'<button type="button" data-kind="'+t[0]+'" aria-pressed="'+(NFC===t[0])+'">'+t[1]+(u?'<i class="ntu" aria-label="읽지 않음 '+u+'개">'+u+'</i>':'')+'</button>'}).join("")+'</div>'
- +(VIS.length?'<div class="ntl">'+VIS.map(function(i){var n=NTF[i];return'<button class="ntr'+(n.rd?"":" new")+'" data-i="'+i+'"><span class="nti">'+ic(NIC[n.k])+'</span><span class="ntx"><b>'+esc(ntfT(n))+'</b><small>'+n.tm+'</small></span>'+(n.rd?'':'<i class="ntd" aria-label="읽지 않음"></i>')+'</button>'}).join("")+'</div>':'<div class="emp">새 알림이 없어요.</div>');
- document.getElementById("nb0").onclick=home;var ntm=document.getElementById("ntm");if(ntm)ntm.onclick=function(){var c=NFC;mailPg(function(){inbox(c)})};document.getElementById("nall").onclick=function(){NTF.forEach(function(n){n.rd=1});inbox(NFC)};
+ +'<div class="category-filters" role="group" aria-label="알림 분류" id="ntc">'+NCAT.map(function(t){var u=NTF.filter(function(n){return !n.rd&&(t[0]==="all"||n.k===t[0])}).length+(t[0]==="all"||t[0]==="rm"?newNotes:0);return'<button type="button" data-kind="'+t[0]+'" aria-pressed="'+(NFC===t[0])+'">'+t[1]+(u?'<i class="ntu" aria-label="읽지 않음 '+u+'개">'+u+'</i>':'')+'</button>'}).join("")+'</div>'
+ +(VIS.length||exchanges?'<div class="ntl">'+exchanges+VIS.map(function(i){var n=NTF[i];return'<button class="ntr'+(n.rd?"":" new")+'" data-i="'+i+'"><span class="nti">'+ic(NIC[n.k])+'</span><span class="ntx"><b>'+esc(ntfT(n))+'</b><small>'+n.tm+'</small></span>'+(n.rd?'':'<i class="ntd" aria-label="읽지 않음"></i>')+'</button>'}).join("")+'</div>':'<div class="emp">새 알림이 없어요.</div>');
+ document.getElementById("nb0").onclick=home;var ntm=document.getElementById("ntm");if(ntm)ntm.onclick=function(){var c=NFC;mailPg(function(){inbox(c)})};
+ document.getElementById("nall").onclick=async function(){
+  this.disabled=true;this.dataset.busy='1';
+  try{
+   if(newNotes){await readingExchange('seen_all');if(!this.isConnected)return;notes.forEach(function(note){note.seen_at=note.seen_at||new Date().toISOString()})}
+   NTF.forEach(function(n){n.rd=1});inbox(NFC);
+  }catch(error){if(this.isConnected){this.disabled=false;delete this.dataset.busy;ptToast(error.message,'info')}}
+ };
  var filters=document.getElementById('ntc');
  if(typeof filterScroll==='number'){
   filters.querySelector('[aria-pressed=true]').focus({preventScroll:true});
   filters.scrollLeft=filterScroll;
  }
  bindCategoryFilters(filters,function(kind){inbox(kind,filters.scrollLeft)});
- app.querySelectorAll(".ntr").forEach(function(b){b.onclick=function(){var n=NTF[+b.dataset.i];n.rd=1;
+ app.querySelectorAll('[data-reading-alert]').forEach(function(button){button.onclick=async function(){
+  var note=notes.find(function(n){return n.id===button.dataset.readingAlert});
+  if(!hasReadableBook(note.book_id)){ptToast('이 책의 본문을 열 수 없어요.','info');return}
+  button.disabled=true;
+  try{
+   var result=await readingExchange('seen',{id:note.id});
+   if(!button.isConnected)return;
+   if(!result.ok){ptToast('이 코멘트를 열 수 없어요.','info');inbox(NFC);return}
+   note.seen_at=note.seen_at||new Date().toISOString();reader(note.book_id,note);
+  }catch(error){if(button.isConnected){button.disabled=false;ptToast(error.message,'info')}}
+ }});
+ app.querySelectorAll(".ntr[data-i]").forEach(function(b){b.onclick=function(){var n=NTF[+b.dataset.i];n.rd=1;
   if(n.k==="rq"){inbox();if(reqBy(n.q))letter(n.q);else mailPg(inbox)}else if(n.k==="fr"){inbox();friend(n.u)}else if(n.k==="rm"||n.k==="pp")reader();else if(n.k==="pt")shop();else inbox()}})}
 var PLT={L:["#F6F6F6","#FFFFFF","#1F1E1E","#666161","#E3E3E3","#4CAE85","#FFFFFF","#E3E3E3"],D:["#1F1E1E","#444141","#F6F6F6","#C5C5C5","#666161","#D5D5D5","#1F1E1E","#D5D5D5"]},
 TOPT=[["기본",1,0],["새벽",1,1],["숲",1,2],["노을",1,3]],BMN=["리본","깃발","탭","화살표"];
@@ -7461,11 +7519,13 @@ function dictionaryLink(url,label){
 }
 var MMO={},eid=null,drg=null,MDF="#F3EDE7",csp,S,und,my,tool,cid,pg,cur,busy,BM,TH=["","형광펜을 칠할 문장을 눌러 주세요.","","코멘트를 남길 문장을 눌러 주세요."];
 var demoReaderGuideSeen=false;
-function reader(k){
+function reader(k,sharedNote){
  k=typeof k==="number"?k:DEF;
  if(!hasReadableBook(k)){ptToast('이 책의 본문을 열 수 없어요.','info');return}
  useBk(k);touchBk(BK);
  if(!S){S={f:1,n:0,m:0,s:0,ff:0};und={};my={};BM=[];MMO={}}tool=0;eid=null;drg=null;busy=false;cur=cur||0;pg=pg||PGN[0];
+ var sharedAnchor=sharedNote&&[sharedNote.page_no-1,sharedNote.paragraph_no,sharedNote.segment_no].join('-');
+ if(sharedNote&&PAGES[sharedNote.page_no-1]){cur=sharedNote.page_no-1;pg=PGN[cur]}
  app.className="app rd rfc";
  var tl=[["형광펜","ul"],["책갈피","bm"],["코멘트","chat"],["스티커","memo"]].map(function(t,i){return'<button class="tb" data-t="'+(i+1)+'"><span>'+t[0]+'</span><span class="fb">'+ic(t[1])+'</span></button>'}).join("");
  app.innerHTML='<header class="rh"><button class="ib" id="bk2" aria-label="뒤로">'+ic("back")+'</button><h2>'+esc(BT)+'</h2><button class="stk" id="mt" aria-label="같이 읽는 메이트">'+mtIn()+'</button></header><div id="hn" role="status"></div>'
@@ -7473,6 +7533,34 @@ function reader(k){
  +'<div class="prg" id="pg"></div><div id="ov"></div><div id="sheet" role="dialog"></div><div id="np" role="tooltip"></div>';
  var tx=document.getElementById("tx"),lf=document.getElementById("lf"),un=document.getElementById("un"),sheet=document.getElementById("sheet"),ov=document.getElementById("ov"),hn=document.getElementById("hn"),np=document.getElementById("np");
  var scrollFirst=0,scrollEnd=0,scrollFrame=0,dictionaryRange=null;
+ var signedReader=readingUser(),receivedNotes=new Map(),visibleNotes=new Map(),outgoingNotes=new Set();
+ var readingPending=null,readingSignature=sharedNote?JSON.stringify([[sharedNote.id,sharedNote.peer_name,sharedNote.body,sharedNote.spoiler]]):'[]';
+ function readingAnchor(note){return [note.page_no-1,note.paragraph_no,note.segment_no].join('-')}
+ function applySharedNotes(rows){
+  receivedNotes.clear();visibleNotes.clear();
+  rows.forEach(function(note){
+   var id=readingAnchor(note);
+   if(note.mine)return;
+   if(!PAGES[note.page_no-1]?.[note.paragraph_no]?.[note.segment_no])return;
+   if(!receivedNotes.has(id))receivedNotes.set(id,[]);
+   receivedNotes.get(id).push(note);visibleNotes.set(note.id,note);
+  });
+ }
+ if(sharedNote&&signedReader)applySharedNotes([sharedNote]);
+ function refreshSharedNotes(){
+  if(!signedReader||signedReader!==readingUser()||!lf.isConnected)return;
+  if(readingPending)return readingPending;
+  readingPending=readingExchange('book',{book:k}).then(function(rows){
+   if(!lf.isConnected||signedReader!==readingUser())return;
+   outgoingNotes=new Set(rows.filter(function(note){return note.mine}).map(readingAnchor));
+   var signature=JSON.stringify(rows.filter(function(note){return !note.mine}).map(function(note){return [note.id,note.peer_name,note.body,note.spoiler]}));
+   if(busy||commentTrigger||lf.contains(document.activeElement))return;
+   applySharedNotes(rows);
+   if(signature!==readingSignature){readingSignature=signature;rt()}
+  }).catch(function(){}).finally(function(){readingPending=null});
+  return readingPending;
+ }
+ readingBookView={leaf:lf,refresh:refreshSharedNotes};
  var foldSegments=matchMedia("(horizontal-viewport-segments: 2)");
  var foldWidth=matchMedia("(min-width: 600px) and (min-height: 480px) and (min-aspect-ratio: 3/4)");
  var spread=false;
@@ -7542,6 +7630,9 @@ function reader(k){
    var colorStyle=accent?' style="--comment-color:'+accent+';--comment-name-ink:'+commentNameInk(accent)+'"':'';
    var tg=vc?'<button class="ct" type="button" data-c="'+x.c+'" aria-haspopup="dialog" aria-controls="reader-comment-popover" aria-expanded="false"><span class="reader-comment-name"'+colorStyle+'><i class="ctv" aria-hidden="true"></i>'+esc(mate.n)+(S.s===0&&mate.sp?" (스포주의)":"")+'</span></button>':'';
   if(my[id])tg+='<button class="ct me" type="button" aria-haspopup="dialog" data-m="'+id+'">내 코멘트'+(my[id].sp?" (스포 방지)":"")+'</button>';
+   (receivedNotes.get(id)||[]).forEach(function(note){
+    tg+='<button class="ct reader-shared-note" type="button" data-reading-share="'+esc(note.id)+'" aria-haspopup="dialog" aria-controls="reader-comment-popover" aria-expanded="false"><span class="reader-comment-name"><i class="ctv" aria-hidden="true"></i>'+esc((note.peer_name||'독자')+'님')+(S.s===0&&note.spoiler?' (스포주의)':'')+'</span></button>';
+   });
    return'<span class="s'+(vc?" cm":"")+(my[id]?" me":"")+'" data-id="'+id+'"'+(accent?' style="--cmc:'+accent+'"':'')+'>'+h+'</span>'+tg+' '}).join("")+'</p>'}).join("")+(scrolling?'':bookmarkButton(page))+(MMO[pi]||[]).map(function(m,j){return mmH(m,pi+"-"+j)}).join("")+'<div class="fol">'+page+'</div>'}
  function hR(id,len){var v=und[id];return v===true?[[0,len]]:(v||[])}
  function hlH(t,id){var R=hR(id,t.length);if(!R.length)return nmr(esc(t));var o="",p=0;R.forEach(function(r){if(r[0]>p)o+=nmr(esc(t.slice(p,r[0])));o+=highlightMark(nmr(esc(t.slice(r[0],r[1]))),r[2],r[3],r);p=r[1]});if(p<t.length)o+=nmr(esc(t.slice(p)));return o}
@@ -7747,7 +7838,7 @@ function reader(k){
   quote=quote||lf.querySelector('.s[data-id="'+cid+'"]')?.textContent;
   so('<section class="reader-comment-editor"><h3>코멘트 남기기</h3>'
    +(quote?'<blockquote class="reader-note-quote">'+esc(quote)+'</blockquote>':'')
-   +'<label for="ta">코멘트</label><textarea id="ta" rows="4" placeholder="이 문장을 읽고 어떤 생각이 들었나요?"></textarea>'
+   +'<label for="ta">코멘트</label><textarea id="ta" rows="4" maxlength="2000" placeholder="이 문장을 읽고 어떤 생각이 들었나요?"></textarea>'
    +spoilerSwitch('comment-spoiler',false,'이 쪽을 아직 읽지 않은 메이트에게 코멘트를 가려요.')
    +'<div class="reader-comment-actions"><button class="btn ghost cl" type="button">취소</button><button class="btn" id="sv" type="button" disabled>저장</button></div></section>',false);
   var input=sheet.querySelector('#ta'),save=sheet.querySelector('#sv');
@@ -7764,11 +7855,59 @@ function reader(k){
   var note=my[id];if(!note)return;
   so('<section class="reader-note-panel"><h3>내 코멘트</h3><p class="reader-note-body">'+esc(note.t)+'</p>'
    +(note.sp?'<span class="reader-note-meta">스포 방지 켜짐</span>':'')
+   +(signedReader?'<button class="btn" id="reader-note-share" type="button">친구에게 보내기</button>':'')
    +'<button class="btn ghost reader-note-delete" type="button">코멘트 삭제</button></section>');
-  sheet.querySelector('.reader-note-delete').onclick=function(){
+  var share=sheet.querySelector('#reader-note-share');
+  if(share)share.onclick=function(){shareComment(id,note)};
+  sheet.querySelector('.reader-note-delete').onclick=async function(){
+   var button=this;
+   if(signedReader&&(note.shared||outgoingNotes.has(id))){
+    button.disabled=true;if(share)share.disabled=true;
+    try{await readingExchange('remove',commentAnchor(id))}
+    catch(error){if(button.isConnected){button.disabled=false;if(share)share.disabled=false;toast(error.message)}return}
+    if(!lf.isConnected||signedReader!==readingUser())return;
+    outgoingNotes.delete(id);
+   }
    var archiveIndex=commentArchiveIndex(id,note);
    if(archiveIndex!==-1)CMTS.splice(archiveIndex,1);
-   delete my[id];sc();rt();toast('코멘트를 삭제했어요.');
+   if(my[id]===note)delete my[id];
+   if(button.isConnected)sc();rt();toast('코멘트를 삭제했어요.');
+  };
+ }
+ function commentAnchor(id){
+  var parts=id.split('-').map(Number);
+  return {book:k,page:PGN[parts[0]],paragraph:parts[1],segment:parts[2]};
+ }
+ async function shareComment(id,note){
+  so('<section class="reader-note-panel"><h3>친구에게 코멘트 보내기</h3>'
+   +'<p class="reader-note-body">'+esc(note.t)+'</p>'
+   +'<label for="reader-note-friend">받는 친구</label><select id="reader-note-friend" disabled><option value="">친구를 골라 주세요</option></select>'
+   +'<p class="reader-share-status" role="status">친구를 불러오고 있어요.</p>'
+   +'<div class="reader-comment-actions"><button class="btn ghost" id="reader-share-back" type="button">이전</button><button class="btn" id="reader-share-send" type="button" disabled>보내기</button></div></section>',false);
+  var list=sheet.querySelector('#reader-note-friend'),status=sheet.querySelector('.reader-share-status'),send=sheet.querySelector('#reader-share-send'),back=sheet.querySelector('#reader-share-back');
+  back.onclick=function(){ownComment(id)};
+  var ready=await loadRealFriends(false);
+  if(!list.isConnected||!sheet.classList.contains('on')||signedReader!==readingUser())return;
+  var friends=REAL_SOCIAL.friends;
+  if(!ready){status.textContent='친구 목록을 불러오지 못했어요.\n잠시 후 다시 시도해 주세요.';return}
+  if(!friends.length){status.textContent='친구 신청을 서로 수락하면 코멘트를 보낼 수 있어요.';return}
+  list.append(...friends.map(function(friend){return new Option((friend.nickname||'독자')+'님',friend.id)}));
+  list.disabled=false;status.textContent='고른 친구의 책에 코멘트가 표시돼요.';
+  list.onchange=function(){send.disabled=!list.value};
+  send.onclick=async function(){
+   var peer=list.value;if(!peer)return;
+   send.disabled=true;list.disabled=true;back.disabled=true;
+   try{
+    await readingExchange('send',Object.assign(commentAnchor(id),{peer:peer,body:note.t,spoiler:note.sp}));
+    if(!lf.isConnected||signedReader!==readingUser())return;
+    outgoingNotes.add(id);note.shared=true;sbCheckpoint();
+    if(send.isConnected&&sheet.classList.contains('on'))ownComment(id);
+    toast('친구에게 코멘트를 보냈어요.');
+   }catch(error){
+    if(!send.isConnected)return;
+    status.textContent=error.detail==='reading_friend_required'?'친구 관계를 확인해 주세요.':error.message;
+    list.disabled=false;back.disabled=false;send.disabled=false;
+   }
   };
  }
  function highlightActions(mark){
@@ -7787,6 +7926,7 @@ function reader(k){
     var id=pi+'-'+pj+'-'+si,own=my[id],mate=CM[sentence.c];
     if(own)add(id,pi,'내 코멘트',own.t);
     if(mate&&cmOK(mate.n))add(id,pi,mate.n+'님',S.s===0&&mate.sp?'스포 방지 중이라 숨겨져 있어요.':mate.t);
+    (receivedNotes.get(id)||[]).forEach(function(note){add(id,pi,(note.peer_name||'독자')+'님',S.s===0&&note.spoiler?'스포 방지 중이라 숨겨져 있어요.':note.body)});
    })})});
    so('<h3>코멘트 모아보기</h3>'+(rows.length?'<div class="reader-comment-list" role="group" aria-label="이 책의 코멘트">'+rows.join('')+'</div>':'<p class="sm">이 책에 아직 코멘트가 없어요.</p>'));
   }
@@ -7844,7 +7984,7 @@ function reader(k){
   closeFriendComment();nmx();selHide();
   var hidden=S.s===0&&comment.sp;
   commentPopover.style.setProperty("--comment-color",commentAccent(comment));
-  commentPopover.innerHTML='<div class="reader-comment-popover-content"><p id="reader-comment-text">'+(hidden?'스포 방지 중이라 숨겨져 있어요.<br>설정에서 끌 수 있어요.':esc(comment.t))+'</p></div>'+(hidden?'':'<button class="hrt" type="button" aria-pressed="false" aria-label="공감">'+ic("heart")+'</button>');
+  commentPopover.innerHTML='<div class="reader-comment-popover-content"><p id="reader-comment-text">'+(hidden?'스포 방지 중이라 숨겨져 있어요.<br>설정에서 끌 수 있어요.':esc(comment.t))+'</p></div>'+(hidden||comment.shared?'':'<button class="hrt" type="button" aria-pressed="false" aria-label="공감">'+ic("heart")+'</button>');
   commentTrigger=trigger;trigger.setAttribute("aria-expanded","true");commentPopover.hidden=false;
   positionFriendComment();
   if(!commentPopover.hidden)commentPopover.focus({preventScroll:true});
@@ -7991,6 +8131,11 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
   if(mark&&!tool){highlightActions(mark);return}
   if(n&&!tool){nm(n);return}
   if(c&&c.dataset.m){ownComment(c.dataset.m);return}
+  if(c&&c.dataset.readingShare){
+   var note=visibleNotes.get(c.dataset.readingShare);
+   if(note&&signedReader===readingUser())showFriendComment(c,{t:note.body,sp:note.spoiler,c:'#337358',shared:true});
+   return;
+  }
   if(c){showFriendComment(c,CM[+c.dataset.c]);return}
   if(s&&tool){var id=s.dataset.id;
    if(tool===1){var L=s.textContent.length,remove=hR(id,L).length>0;updateHighlights([id],remove,function(){und[id]=remove?null:hPaint([],0,L)})}
@@ -8014,9 +8159,9 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
    var text=sheet.querySelector('#ta').value.trim();if(!text)return;
    var previous=my[cid],archiveIndex=previous?commentArchiveIndex(cid,previous):-1;
    if(archiveIndex!==-1)CMTS.splice(archiveIndex,1);
-   my[cid]={t:text,sp:csp};
+   my[cid]={t:text,sp:csp,shared:!!previous?.shared};
    CMTS.unshift({b:BT,t:text,d:todayStr(),tm:hm(),ts:Date.now(),bookId:BK,sentenceId:cid});
-   sc();rt();
+   sc();rt();if(signedReader)ownComment(cid);
   }
  });
  sheet.addEventListener("change",function(e){
@@ -8159,7 +8304,18 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
  }
  var readerGuideKey="ddokdok.reader-guide-v2",demoGuide=cmIsDemo(),readerGuideSeen=demoGuide?demoReaderGuideSeen:!!window.TUTD;
  if(!demoGuide)try{readerGuideSeen=readerGuideSeen||localStorage.getItem(readerGuideKey)==="1"}catch(e){}
- if(!readerGuideSeen)setTimeout(tut,400);
+ if(!readerGuideSeen&&!sharedNote)setTimeout(tut,400);
+ if(sharedAnchor)scrollToSharedNote();
+ refreshSharedNotes();
+ function scrollToSharedNote(){
+  requestAnimationFrame(function(){
+   if(!lf.isConnected)return;
+   var sentence=lf.querySelector('[data-id="'+sharedAnchor+'"]');
+   var marker=lf.querySelector('[data-reading-share="'+esc(sharedNote.id)+'"]');
+   if(sentence)sentence.scrollIntoView({block:'nearest'});
+   if(marker)marker.focus({preventScroll:true});
+  });
+ }
  function tut(returnTo){
   if(!lf.isConnected||app.querySelector("#tut,#sheet.on,#dlg,dialog[open]"))return;
   if(activeViewHandoff){activeViewHandoff.done.then(function(){if(returnTo||!readerGuideSeen)tut(returnTo)});return}
@@ -9397,10 +9553,11 @@ function requireLogin(reason,after){
 }
 function loginComplete(provider){
  REAL_SOCIAL={status:'idle',authenticated:false,friends:[],incoming:[],pending:null,at:0};
+ READING_ALERTS={user:null,rows:[],pending:null};
  AUTH_SESSION.signedIn=true;AUTH_SESSION.provider=provider;
  if(provider==='demo'){demoReaderGuideSeen=false;PT=5000;recordPoints(PT,'테스트 포인트 지급')}
  try{if(provider==='google')sessionStorage.setItem('ddok_preview_auth',provider);else sessionStorage.removeItem('ddok_preview_auth')}catch(e){}
- if(NEW_ACCOUNT)LOGIN_STATE=null;archiveSave();var next=AUTH_NEXT;AUTH_NEXT=null;if(next)next();else home();
+ if(NEW_ACCOUNT)LOGIN_STATE=null;archiveSave();var next=AUTH_NEXT;AUTH_NEXT=null;if(next)next();else home();refreshReadingAlerts(false);
 }
 (function(){
  var guarded={reader:'책을 읽으려면',bkStart:'책을 읽으려면',mateSel:'책을 읽으려면',profile:'마이페이지를 보려면',readPg:'독서 기록을 보려면',shelfPg:'내 책장을 보려면',likedPg:'찜한 책을 보려면',quoteArchive:'문장 보관함을 보려면',quoteShare:'문장을 저장하려면',archiveQuote:'문장을 저장하려면',pointHistory:'포인트 내역을 보려면',hMis:'포인트를 받으려면',calendar:'독서 기록을 보려면',frList:'독서 메이트를 보려면',friend:'독서 메이트를 보려면',inbox:'알림을 보려면',vault:'보관함을 보려면',craft:'문구를 만들려면',invitePop:'메이트를 초대하려면',applyItem:'문구를 적용하려면',typePg:'내 DDTI를 보려면'};
@@ -9425,9 +9582,15 @@ function loginComplete(provider){
  var checkpointTimer;
  ['click','input','change','pointerup','keyup'].forEach(function(name){document.addEventListener(name,function(){clearTimeout(checkpointTimer);checkpointTimer=setTimeout(sbCheckpoint,100)})});
  setInterval(function(){sbCheckpoint();sbSyncStatus()},2000);
+ function refreshReadingExchange(){
+  if(document.visibilityState==='hidden')return;
+  refreshReadingAlerts(true);
+  if(readingBookView?.leaf.isConnected)readingBookView.refresh();else readingBookView=null;
+ }
  setInterval(sbSyncRefresh,30000);
+ setInterval(refreshReadingExchange,30000);
  window.addEventListener('online',function(){SB_SYNC.nextTry=0;sbCheckpoint();sbSyncFlush()});
- document.addEventListener('visibilitychange',function(){sbCheckpoint();if(document.visibilityState==='hidden')sbSyncFlush();else sbSyncRefresh()});
+ document.addEventListener('visibilitychange',function(){sbCheckpoint();if(document.visibilityState==='hidden')sbSyncFlush();else{sbSyncRefresh();refreshReadingExchange()}});
  window.addEventListener('pagehide',sbCheckpoint);
  var originalProfile=profile;
  profile=function(){var result=originalProfile.apply(this,arguments);if(SB_SESSION&&AUTH_SESSION.signedIn){var host=app.querySelector('.pfb')||app.querySelector('.sc');if(host){var button=document.createElement('button');button.className='btn ghost';button.id='cloud-sync-status';button.style.cssText='width:100%;margin-top:16px;white-space:normal';button.onclick=function(){SB_SYNC.notice=false;SB_SYNC.nextTry=0;if(SB_SYNC.blocked)sbSyncConflict();else{sbCheckpoint();sbSyncFlush()}};host.appendChild(button);sbSyncStatus()}}return result};

@@ -23,6 +23,8 @@ async function main(){
  await db.exec(fs.readFileSync(path.join(root,'supabase/community.sql'),'utf8'));
  const socialSql=fs.readFileSync(path.join(root,'supabase/social.sql'),'utf8');
  await db.exec(socialSql);await db.exec(socialSql);
+ const readingSql=fs.readFileSync(path.join(root,'supabase/reading-comments.sql'),'utf8');
+ await db.exec(readingSql);await db.exec(readingSql);
  const users=['00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000003','00000000-0000-0000-0000-000000000004'];
  for(const u of users)await db.query('insert into auth.users values($1)',[u]);
  const pending=(await db.query('select (select count(*) from public.profiles)::int profiles,(select count(*) from public.member_settings)::int settings')).rows[0];
@@ -31,6 +33,7 @@ async function main(){
  async function as(u,role=u?'authenticated':null){await db.exec('reset role');await db.query("select set_config('request.jwt.claim.sub',$1,false)",[u||'']);if(role)await db.exec('set role '+role);}
  async function rpc(action,data={}){return (await db.query('select public.ddok_community($1,$2::jsonb) as data',[action,JSON.stringify(data)])).rows[0].data;}
  async function social(action,data={}){return (await db.query('select public.ddok_social($1,$2::jsonb) as data',[action,JSON.stringify(data)])).rows[0].data;}
+ async function exchange(action,data={}){return (await db.query('select public.ddok_reading_exchange($1,$2::jsonb) as data',[action,JSON.stringify(data)])).rows[0].data;}
  async function deny(fn,why){await assert.rejects(fn);checks++;}
  for(const u of [a,b,mod]){await as(u);await rpc('confirm_age',{age_band:'14plus'});await rpc('accept_terms',{version:'2026-11-24.1'});}
  await as(null,'anon');await deny(()=>rpc('create_post',{kind:'자유',body:'안녕',visibility:0}),'guest write');
@@ -129,11 +132,37 @@ async function main(){
  await deny(()=>rpc('detail',{id:friendPost}),'pending request is not a friend');
  assert.equal((await social('accept',{id:a})).relation,'friend');checks++;
  assert.ok((await rpc('feed')).some(p=>p.id===friendPost));checks++;
+ const anchor={book:65,page:2,paragraph:0,segment:1},note={...anchor,peer:b,body:'같은 문장을 읽고 남긴 코멘트',spoiler:true};
+ await as(null,'anon');await deny(()=>exchange('inbox'),'guest reading inbox');
+ await as(a);await deny(()=>exchange('send',{...note,peer:mod}),'only accepted friends');
+ await deny(()=>exchange('send',{...note,page:999999}),'invalid book page');
+ const shared=(await exchange('send',note)).id;
+ assert.equal((await exchange('send',note)).id,shared);checks++;
+ assert.equal((await exchange('book',{book:65}))[0].mine,true);checks++;
+ assert.deepEqual(await exchange('inbox'),[]);checks++;
+ await as(b);
+ const [received]=await exchange('book',{book:65});
+ assert.deepEqual([received.id,received.page_no,received.paragraph_no,received.segment_no,received.body,received.spoiler],[shared,2,0,1,note.body,true]);checks++;
+ assert.equal((await exchange('inbox'))[0].seen_at,null);checks++;
+ await exchange('remove',anchor);
+ assert.equal((await exchange('book',{book:65}))[0].id,shared);checks++;
+ await as(mod);assert.deepEqual(await exchange('book',{book:65}),[]);checks++;
+ assert.deepEqual(await exchange('inbox'),[]);checks++;
+ assert.equal((await exchange('seen',{id:shared})).ok,false);checks++;
+ await deny(()=>db.query('select * from public.ddok_reading_comments'),'no direct reading comment access');
+ await as(b);assert.equal((await exchange('seen',{id:shared})).ok,true);checks++;
+ assert.ok((await exchange('inbox'))[0].seen_at);checks++;
+ await as(a);await exchange('remove',anchor);
+ await as(b);assert.deepEqual(await exchange('inbox'),[]);checks++;
+ await as(a);await exchange('send',note);await as(b);await exchange('seen_all');
+ assert.ok((await exchange('inbox'))[0].seen_at);checks++;
  assert.equal((await social('remove',{id:a})).removed,true);checks++;
  await deny(()=>rpc('detail',{id:friendPost}),'removed friend');
  await as(a);await social('request',{id:b});assert.equal((await social('cancel',{id:b})).removed,true);checks++;
  await social('request',{id:b});await as(b);await social('accept',{id:a});
  await rpc('block',{user_id:a});await deny(()=>social('request',{id:a}),'blocked friend');
+ assert.deepEqual(await exchange('inbox'),[]);checks++;
+ assert.deepEqual(await exchange('book',{book:65}),[]);checks++;
  await rpc('unblock',{user_id:a});assert.equal((await social('list')).friends.length,0);checks++;
  await deny(()=>rpc('detail',{id:friendPost}),'unblocking does not restore a friendship');
  await as(mod);const cascadedReport=(await rpc('report',{target_type:'comment',target_id:comment,reason:'other'})).id;
