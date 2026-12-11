@@ -19,7 +19,7 @@ for each row execute function public.ddok_social_lock_block();
 
 create or replace function public.ddok_social(p_action text,p_data jsonb default '{}')
 returns jsonb language plpgsql security definer set search_path='' as $$
-declare u uuid:=auth.uid();peer uuid;q text;result jsonb;edge record;
+declare u uuid:=auth.uid();peer uuid;q text;result jsonb;edge record;own_type text;
 begin
  if u is null or not exists(select 1 from auth.users where id=u) then raise exception 'login_required' using errcode='42501';end if;
  if exists(select 1 from public.ddok_account_closures where user_id=u) then raise exception 'account_deleting' using errcode='42501';end if;
@@ -40,6 +40,34 @@ begin
    'incoming',coalesce(jsonb_agg(to_jsonb(p) order by p.nickname,p.id) filter(where p.relation='received'),'[]'),
    'outgoing',coalesce(jsonb_agg(to_jsonb(p) order by p.nickname,p.id) filter(where p.relation='sent'),'[]'))
   into result from people p;
+  return result;
+ elsif p_action='recommend' then
+  select p.reading_type into own_type
+  from public.profiles p join public.member_settings m on m.id=p.id
+  where p.id=u and m.onboarded and p.reading_type ~ '^[FS][AE][DW][IJ]$';
+  if own_type is null then return jsonb_build_object('users','[]'::jsonb,'type',null);end if;
+  with scored as (
+   select p.id,p.nickname,p.reading_type as type,'none' as relation,s.shared,s.priority
+   from public.profiles p
+   cross join lateral (
+    select count(*)::int as shared,coalesce(sum(case when axis in (1,4) then 2 else 1 end),0)::int as priority
+    from generate_series(1,4) axis
+    where substr(p.reading_type,axis,1)=substr(own_type,axis,1)
+   ) s
+   where p.id<>u and p.discoverable and p.reading_type ~ '^[FS][AE][DW][IJ]$'
+    and s.shared>0 and not public.ddok_pair_blocked(u,p.id)
+    and exists(select 1 from public.ddok_eligibility e where e.user_id=p.id)
+    and exists(select 1 from public.member_settings m where m.id=p.id and m.onboarded)
+    and not exists(select 1 from public.ddok_account_closures c where c.user_id=p.id)
+    and not exists(select 1 from public.ddok_friendships f
+     where (f.requester=u and f.recipient=p.id) or (f.requester=p.id and f.recipient=u))
+   order by s.shared desc,s.priority desc,p.nickname,p.id
+   limit 6
+  )
+  select jsonb_build_object('type',own_type,'users',coalesce(jsonb_agg(
+   jsonb_build_object('id',p.id,'nickname',p.nickname,'type',p.type,'relation',p.relation)
+   order by p.shared desc,p.priority desc,p.nickname,p.id),'[]'::jsonb))
+  into result from scored p;
   return result;
  elsif p_action='search' then
   q:=lower(trim(coalesce(p_data->>'query','')));

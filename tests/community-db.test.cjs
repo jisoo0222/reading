@@ -25,6 +25,8 @@ async function main(){
  await db.exec(socialSql);await db.exec(socialSql);
  const readingSql=fs.readFileSync(path.join(root,'supabase/reading-comments.sql'),'utf8');
  await db.exec(readingSql);await db.exec(readingSql);
+ const ranksSql=fs.readFileSync(path.join(root,'supabase/reading-ranks.sql'),'utf8');
+ await db.exec(ranksSql);await db.exec(ranksSql);
  const users=['00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000003','00000000-0000-0000-0000-000000000004'];
  for(const u of users)await db.query('insert into auth.users values($1)',[u]);
  const pending=(await db.query('select (select count(*) from public.profiles)::int profiles,(select count(*) from public.member_settings)::int settings')).rows[0];
@@ -102,6 +104,8 @@ async function main(){
  await db.query('insert into public.ddok_wallets values($1,40)',[a]);
  const releaseDay=(await db.query("select to_char(now() at time zone 'Asia/Seoul','YYYY.MM.DD') as point_day")).rows[0].point_day;
  async function claim(mission,book=null){return (await db.query('select public.ddok_claim_point($1,$2,$3) as data',[mission,releaseDay,book])).rows[0].data;}
+ async function ranks(){return (await db.query('select public.ddok_reading_ranks() as data')).rows[0].data;}
+ await as(null,'anon');assert.deepEqual(await ranks(),{day:releaseDay,books:[]});checks++;
  await as(a);
  await deny(()=>claim('att'),'opening the app earns no points');
  await deny(()=>claim('talk'),'posting comments earns no points');
@@ -122,10 +126,26 @@ async function main(){
  await db.query('select public.ddok_save_state($1,1)',[{version:1,reading}]);
  assert.equal((await claim('done',65)).balance,270);checks++;
  assert.equal((await claim('done',65)).granted,0);checks++;
+ await as(b);
+ await db.query('select public.ddok_save_state($1,0)',[{version:1,reading:{RDY:{d:releaseDay,p:{'65-1':1,'65-2':1,'6-1':1,'6-200000':1,'78-1':0,'invalid':1}}}}]);
+ await as(mod);
+ await db.query('select public.ddok_save_state($1,0)',[{version:1,reading:{RDY:{d:'2000.01.01',p:{'65-1':1}}}}]);
+ await as(null,'anon');
+ assert.deepEqual(await ranks(),{day:releaseDay,books:[{book_id:65,readers:2},{book_id:6,readers:1}]});checks++;
  await as(minor);await deny(()=>social('list'),'unconfirmed age');
+ await deny(()=>social('recommend'),'unconfirmed age recommendation');
  await as(a);assert.deepEqual((await social('search',{query:'독자'})).users.map(p=>p.id),[b]);checks++;
+ assert.deepEqual(await social('recommend'),{type:null,users:[]});checks++;
+ await as(null);await db.query("update public.profiles set reading_type=case when id=$1 then 'FADJ' else 'FADI' end where id in ($1,$2,$3)",[b,a,mod]);
+ await as(a);
+ assert.deepEqual((await social('recommend')).users.map(p=>[p.id,p.type]),[[b,'FADJ']]);checks++;
+ await as(null);await db.query('update public.profiles set discoverable=true where id=$1',[mod]);
+ await as(a);assert.deepEqual((await social('recommend')).users.map(p=>p.id),[mod,b]);checks++;
+ await as(null);await db.query('update public.profiles set discoverable=false where id=$1',[mod]);
+ await as(a);
  await deny(()=>social('request',{id:mod}),'hidden profile');
  assert.equal((await social('request',{id:b})).relation,'sent');checks++;
+ assert.deepEqual((await social('recommend')).users,[]);checks++;
  await deny(()=>social('accept',{id:b}),'sender cannot approve');
  await as(b);assert.deepEqual((await social('list')).incoming.map(p=>p.id),[a]);checks++;
  assert.equal((await social('request',{id:a})).relation,'received');checks++;
@@ -161,6 +181,7 @@ async function main(){
  await as(a);await social('request',{id:b});assert.equal((await social('cancel',{id:b})).removed,true);checks++;
  await social('request',{id:b});await as(b);await social('accept',{id:a});
  await rpc('block',{user_id:a});await deny(()=>social('request',{id:a}),'blocked friend');
+ assert.deepEqual((await social('recommend')).users,[]);checks++;
  assert.deepEqual(await exchange('inbox'),[]);checks++;
  assert.deepEqual(await exchange('book',{book:65}),[]);checks++;
  await rpc('unblock',{user_id:a});assert.equal((await social('list')).friends.length,0);checks++;
