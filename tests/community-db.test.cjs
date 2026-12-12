@@ -205,7 +205,7 @@ async function main(){
  await as(a);
  assert.deepEqual(await mateProgress(65,[b,mod]),[{id:b,page:2}]);checks++;
  assert.deepEqual(await mateProgress(6,[b]),[]);checks++;
- assert.deepEqual(await mateProgress(65,[b,mod,minor,a]),[]);checks++;
+ assert.deepEqual(await mateProgress(65,[b,mod,minor,a,b]),[]);checks++;
  await as(mod);assert.deepEqual(await mateProgress(65,[b]),[]);checks++;
  await as(a);
  const automatic={...anchor,segment:4,body:'메이트에게 자동으로 보낸 코멘트'};
@@ -213,6 +213,33 @@ async function main(){
  await as(b);assert.deepEqual((await exchange('inbox')).map(row=>row.body),[automatic.body]);checks++;
  assert.ok((await deviceKinds(bDevice)).includes('reading_comment'));checks++;
  await as(a);await exchange('remove',automatic);
+ const extraMates=[5,6,7,8,9].map(n=>'00000000-0000-0000-0000-'+String(n).padStart(12,'0'));
+ const fourMates=extraMates.slice(0,4),fifthMate=extraMates[4];
+ await as(null);
+ for(const peer of extraMates){
+  await db.query('insert into auth.users values($1)',[peer]);
+  await db.query('insert into public.ddok_eligibility(user_id,version) values($1,$2)',[peer,'2026-11-24.1']);
+  await db.query('insert into public.profiles(id,nickname,discoverable) values($1,$2,true)',[peer,'메이트']);
+  await db.query('insert into public.member_settings(id,onboarded) values($1,true)',[peer]);
+  await db.query('insert into public.ddok_friendships(requester,recipient,accepted) values($1,$2,true)',[a,peer]);
+ }
+ const mateReading={OPN:[6],ST:{6:{pg:2}}};
+ for(const peer of fourMates){
+  await db.query('insert into public.ddok_states(user_id,state) values($1,$2::jsonb)',[peer,{reading:mateReading}]);
+ }
+ for(const peer of fourMates){
+  await as(a);assert.deepEqual(await bookMates('request',6,peer),{ok:true});checks++;
+  await as(peer);assert.deepEqual(await bookMates('accept',6,a),{ok:true});checks++;
+ }
+ await as(a);
+ assert.deepEqual(await mateProgress(6,fourMates),fourMates.map(id=>({id,page:2})));checks++;
+ await assert.rejects(()=>bookMates('request',6,fifthMate),/book_mate_limit/);checks++;
+ await as(fifthMate);await bookMates('request',6,a);
+ await as(a);await assert.rejects(()=>bookMates('accept',6,fifthMate),/book_mate_limit/);checks++;
+ const fourMateNote={...automatic,book:6};
+ assert.deepEqual(await exchange('send_mates',fourMateNote),{sent:4});checks++;
+ await exchange('remove',fourMateNote);
+ await as(null);await db.query('delete from auth.users where id=any($1::uuid[])',[extraMates]);
  await as(null,'anon');await deny(()=>exchange('inbox'),'guest reading inbox');
  await as(a);await deny(()=>exchange('send',{...note,peer:mod}),'only accepted friends');
  await deny(()=>exchange('send',{...note,page:999999}),'invalid book page');

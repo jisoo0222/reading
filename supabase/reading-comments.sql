@@ -92,7 +92,7 @@ begin
   end if;
   if (select count(*) from public.ddok_book_mate_requests m where m.book_id=p_book
     and (m.requester=u or (m.recipient=u and m.accepted))
-    and public.ddok_can_share_reading_comment(u,case when m.requester=u then m.recipient else m.requester end))>=3 then
+    and public.ddok_can_share_reading_comment(u,case when m.requester=u then m.recipient else m.requester end))>=4 then
    raise exception 'book_mate_limit' using errcode='22023';
   end if;
   insert into public.ddok_book_mate_requests(book_id,requester,recipient) values(p_book,u,p_peer);
@@ -101,7 +101,7 @@ begin
   if entry.accepted then return jsonb_build_object('ok',true);end if;
   if (select count(*) from public.ddok_book_mate_requests m where m.book_id=p_book
     and (m.requester=u or (m.recipient=u and m.accepted))
-    and public.ddok_can_share_reading_comment(u,case when m.requester=u then m.recipient else m.requester end))>=3 then
+    and public.ddok_can_share_reading_comment(u,case when m.requester=u then m.recipient else m.requester end))>=4 then
    raise exception 'book_mate_limit' using errcode='22023';
   end if;
   update public.ddok_book_mate_requests set accepted=true,updated_at=now() where id=entry.id;
@@ -137,7 +137,7 @@ returns jsonb language sql stable security definer set search_path='' as $$
   join public.ddok_eligibility e on e.user_id=m.id
   where m.id=auth.uid() and m.onboarded
    and not exists(select 1 from public.ddok_account_closures c where c.user_id=m.id)
-   and cardinality(p_peers) between 1 and 3
+   and cardinality(p_peers) between 1 and 4
  ), mates as (
   select s.user_id as id,
    case when s.state #>> array['reading','ST',b.id::text,'pg'] ~ '^[0-9]{1,6}$'
