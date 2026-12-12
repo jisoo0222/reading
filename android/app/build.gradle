@@ -7,8 +7,8 @@ android {
         applicationId 'app.dokdok.reader'
         minSdk 26
         targetSdk 36
-        versionCode 10
-        versionName '0.8.2'
+        versionCode 11
+        versionName '0.8.3'
     }
     buildFeatures { buildConfig true }
     buildTypes {
@@ -33,6 +33,7 @@ dependencies {
     implementation 'androidx.credentials:credentials:1.6.0'
     implementation 'androidx.credentials:credentials-play-services-auth:1.6.0'
     implementation 'com.google.android.libraries.identity.googleid:googleid:1.1.1'
+    implementation 'com.google.android.play:app-update:2.1.0'
 }
 
 // 저장소 루트의 Reading_app.html 을 빌드할 때마다 앱 안(assets/index.html)으로 복사해요.
