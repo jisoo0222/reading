@@ -514,7 +514,13 @@ insert into public.ddok_books(id,title,pages) values
  (536,'게티즈버그 연설',2),
  (537,'공부에 대하여',3),
  (538,'촛불의 과학 · 심지는 어떻게 타는가',2),
- (539,'문장은 어떻게 말을 고르는가',2)
+ (539,'문장은 어떻게 말을 고르는가',2),
+ (540,'거미줄',4),
+ (541,'주문이 많은 요리점',8),
+ (542,'목걸이',8),
+ (543,'법 앞에서',3),
+ (544,'뚱뚱이와 홀쭉이',2),
+ (545,'공주와 완두콩',2)
  on conflict(id) do update set title=excluded.title,pages=excluded.pages;
 insert into public.ddok_catalog(id,name,price) values
  ('PN0','접힌 스티커',200),('PN1','타원 스티커',200),('PN2','테이프 스티커',250),
