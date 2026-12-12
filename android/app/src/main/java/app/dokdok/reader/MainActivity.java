@@ -2,6 +2,8 @@ package app.dokdok.reader;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.ActivityNotFoundException;
 import android.content.ContentValues;
 import android.content.Intent;
 import android.content.res.Configuration;
@@ -45,6 +47,8 @@ import androidx.credentials.exceptions.NoCredentialException;
 
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
+import com.google.android.play.core.appupdate.AppUpdateManagerFactory;
+import com.google.android.play.core.install.model.UpdateAvailability;
 
 import org.json.JSONObject;
 
@@ -85,6 +89,9 @@ public class MainActivity extends Activity {
     private boolean bridgeAttached;
     private CancellationSignal googleSignIn;
     private String appPushRequest;
+    private boolean resumed;
+    private boolean checkingUpdate;
+    private static int offeredUpdate;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -119,7 +126,6 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(false);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-        if (!BuildConfig.DEBUG) s.setCacheMode(WebSettings.LOAD_NO_CACHE);
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setTextZoom(100); // 시스템 글꼴 크기 때문에 레이아웃이 깨지지 않게 고정
         // 화면 설계(폭 360px)를 기기 폭에 맞춰 통째로 확대해서 Pixel 등 큰 화면을 꽉 채워요.
@@ -205,6 +211,45 @@ public class MainActivity extends Activity {
 
         String authReturn = authReturnPage(getIntent());
         web.loadUrl(authReturn != null ? authReturn : startPage());
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        resumed = true;
+        if (BuildConfig.DEBUG || checkingUpdate || Intent.ACTION_VIEW.equals(getIntent().getAction())) return;
+        checkingUpdate = true;
+        AppUpdateManagerFactory.create(this).getAppUpdateInfo().addOnCompleteListener(task -> {
+            checkingUpdate = false;
+            if (!resumed || isFinishing() || isDestroyed() || !task.isSuccessful()) return;
+            var update = task.getResult();
+            int version = update.availableVersionCode();
+            if (update.updateAvailability() != UpdateAvailability.UPDATE_AVAILABLE
+                    || version <= BuildConfig.VERSION_CODE || version <= offeredUpdate) return;
+            offeredUpdate = version;
+            new AlertDialog.Builder(this)
+                    .setTitle("똑독의 새 버전이 있어요.")
+                    .setMessage("Play 스토어에서 업데이트하고 이어서 이용해 주세요.")
+                    .setNegativeButton("나중에", null)
+                    .setPositiveButton("업데이트", (dialog, button) -> openPlayStore())
+                    .show();
+        });
+    }
+
+    @Override
+    protected void onPause() {
+        resumed = false;
+        super.onPause();
+    }
+
+    private void openPlayStore() {
+        Uri listing = Uri.parse("market://details?id=" + getPackageName());
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, listing).setPackage("com.android.vending"));
+        } catch (ActivityNotFoundException unavailable) {
+            startActivity(new Intent(Intent.ACTION_VIEW,
+                    Uri.parse("https://play.google.com/store/apps/details?id=" + getPackageName())));
+        }
     }
 
     @Override
