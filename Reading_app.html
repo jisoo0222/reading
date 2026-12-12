@@ -9120,7 +9120,7 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
    if(archiveIndex!==-1)CMTS.splice(archiveIndex,1);
    my[id]={t:text,sp:spoiler,shared:shared||!!previous?.shared};
    CMTS.unshift({b:BT,t:text,d:todayStr(),tm:hm(),ts:Date.now(),bookId:k,sentenceId:id});
-   sbCheckpoint();if(field.isConnected)sc();rt();ptToast('코멘트를 남겼어요.','success');
+   sbCheckpoint();if(field.isConnected){field.blur();sc()}rt();ptToast('코멘트를 남겼어요.','success');
   }
  });
  sheet.addEventListener("change",function(e){
