@@ -15,6 +15,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Build;
+import android.provider.Settings;
 import android.util.Base64;
 
 import org.json.JSONArray;
@@ -45,9 +46,22 @@ public final class PushNotifications extends JobService {
     }
 
     static boolean allowed(Context context) {
+        var manager = context.getSystemService(NotificationManager.class);
+        var channel = manager.getNotificationChannel(CHANNEL);
         return (Build.VERSION.SDK_INT < 33 ||
                 context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED)
-                && context.getSystemService(NotificationManager.class).areNotificationsEnabled();
+                && manager.areNotificationsEnabled()
+                && (channel == null || channel.getImportance() != NotificationManager.IMPORTANCE_NONE);
+    }
+
+    static Intent settingsIntent(Context context) {
+        var manager = context.getSystemService(NotificationManager.class);
+        var channel = manager.getNotificationChannel(CHANNEL);
+        var intent = manager.areNotificationsEnabled() && channel != null
+                && channel.getImportance() == NotificationManager.IMPORTANCE_NONE
+                ? new Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_CHANNEL_ID, CHANNEL)
+                : new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+        return intent.putExtra(Settings.EXTRA_APP_PACKAGE, context.getPackageName());
     }
 
     static synchronized String deviceSecret(Context context) {
@@ -158,6 +172,8 @@ public final class PushNotifications extends JobService {
             case "post_like": body = "누군가 내 글에 좋아요를 눌렀어요."; break;
             case "friend_request": body = "새 친구 신청이 왔어요."; break;
             case "friend_accepted": body = "보낸 친구 신청이 수락됐어요."; break;
+            case "book_mate_request": body = "친구에게 독서 메이트 신청이 왔어요."; break;
+            case "book_mate_accepted": body = "친구가 독서 메이트 신청을 수락했어요."; break;
             default: return;
         }
         var manager = context.getSystemService(NotificationManager.class);

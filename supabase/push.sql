@@ -50,8 +50,8 @@ begin
   return jsonb_build_object('ok',true);
  end if;
  if p_token !~ '^[A-Za-z0-9_-]{43}$' or p_kinds is null
-  or cardinality(p_kinds)>5 or array_position(p_kinds,null) is not null
-  or not p_kinds <@ array['reading_comment','post_comment','post_like','friend_request','friend_accepted'] then
+  or cardinality(p_kinds)>7 or array_position(p_kinds,null) is not null
+  or not p_kinds <@ array['reading_comment','post_comment','post_like','friend_request','friend_accepted','book_mate_request','book_mate_accepted'] then
   raise exception 'invalid_notification_device' using errcode='22023';
  end if;
  if not exists(select 1 from public.member_settings where id=u and onboarded) then
@@ -59,8 +59,8 @@ begin
  end if;
  token_digest:=pg_catalog.sha256(pg_catalog.convert_to(p_token,'UTF8'));
  insert into public.ddok_push_devices(installation,user_id,token_hash,kinds) values(p_installation,u,token_digest,p_kinds)
- on conflict(installation) do update set user_id=excluded.user_id,kinds=excluded.kinds,last_seen_at=now()
- where public.ddok_push_devices.token_hash=excluded.token_hash;
+ on conflict(installation) do update set user_id=excluded.user_id,token_hash=excluded.token_hash,kinds=excluded.kinds,last_seen_at=now()
+ where public.ddok_push_devices.token_hash=excluded.token_hash or public.ddok_push_devices.user_id=u;
  if not found then raise exception 'invalid_notification_device' using errcode='42501';end if;
  delete from public.ddok_push_jobs where installation=p_installation and (user_id<>u or kind<>all(p_kinds));
  return jsonb_build_object('ok',true);
@@ -72,6 +72,18 @@ declare recipient uuid; actor uuid; kind text; event_key text;
 begin
  if tg_table_name='ddok_reading_comments' then
   recipient:=new.recipient_id; actor:=new.author_id; kind:='reading_comment'; event_key:=new.id::text;
+ elsif tg_table_name='ddok_book_mate_requests' then
+  if tg_op='DELETE' then
+   delete from public.ddok_push_jobs j where j.event_key=old.id::text and j.kind in ('book_mate_request','book_mate_accepted');
+   return old;
+  elsif tg_op='UPDATE' then
+   if not new.accepted or old.accepted then return new;end if;
+   delete from public.ddok_push_jobs j where j.event_key=new.id::text and j.kind='book_mate_request';
+   recipient:=new.requester;actor:=new.recipient;kind:='book_mate_accepted';
+  else
+   recipient:=new.recipient;actor:=new.requester;kind:='book_mate_request';
+  end if;
+  event_key:=new.id::text;
  elsif tg_table_name='ddok_friendships' then
   if tg_op='UPDATE' then
    if not new.accepted or old.accepted then return new;end if;
@@ -114,6 +126,9 @@ create trigger ddok_push_post_like after insert on public.ddok_post_likes
  for each row execute function public.ddok_enqueue_push();
 drop trigger if exists ddok_push_friend_request on public.ddok_friendships;
 create trigger ddok_push_friend_request after insert or update of accepted on public.ddok_friendships
+ for each row execute function public.ddok_enqueue_push();
+drop trigger if exists ddok_push_book_mate on public.ddok_book_mate_requests;
+create trigger ddok_push_book_mate after insert or update of accepted or delete on public.ddok_book_mate_requests
  for each row execute function public.ddok_enqueue_push();
 
 create or replace function public.ddok_friend_notifications(p_action text,p_id uuid default null)
@@ -165,6 +180,7 @@ begin
   from public.ddok_push_jobs j
   where j.installation=device.installation and j.user_id=device.user_id and j.kind=any(device.kinds)
    and not public.ddok_pair_blocked(j.actor_id,j.user_id)
+   and (j.kind<>'reading_comment' or public.ddok_can_share_reading_comment(j.user_id,j.actor_id))
    and not exists(select 1 from public.ddok_account_closures c where c.user_id=j.actor_id)
   order by j.id limit 40
  ) p;

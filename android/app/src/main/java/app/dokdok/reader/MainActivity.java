@@ -217,6 +217,10 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         resumed = true;
+        PushNotifications.refresh(this);
+        if (web != null && isPublishedPage()) {
+            web.evaluateJavascript("document.dispatchEvent(new Event('ddokNotificationResume'))", null);
+        }
         if (BuildConfig.DEBUG || checkingUpdate || Intent.ACTION_VIEW.equals(getIntent().getAction())) return;
         checkingUpdate = true;
         AppUpdateManagerFactory.create(this).getAppUpdateInfo().addOnCompleteListener(task -> {
@@ -515,8 +519,13 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public boolean supportsBookMateAlerts() {
+            return true;
+        }
+
+        @JavascriptInterface
         public void configurePush(String user, String installation, String apiKey, String kinds) {
-            if (user == null || kinds == null || kinds.length() > 100) return;
+            if (user == null || kinds == null || kinds.length() > 160) return;
             if (!user.isEmpty() && (!user.matches("[0-9a-f-]{36}") || installation == null
                     || !installation.matches("[0-9a-f-]{36}") || apiKey == null
                     || !apiKey.matches("sb_publishable_[a-zA-Z0-9_-]{16,100}"))) return;
@@ -535,8 +544,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void openNotificationSettings() {
             runOnUiThread(() -> {
-                if (isPublishedPage()) startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                        .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()));
+                if (isPublishedPage()) startActivity(PushNotifications.settingsIntent(MainActivity.this));
             });
         }
 

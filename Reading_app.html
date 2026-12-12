@@ -736,6 +736,17 @@ mark.hl[data-pen="3"]{background:linear-gradient(transparent 0 19%,var(--hl-pain
 mark.hl[data-pen="4"]{background:linear-gradient(96deg,var(--hl-paint) 0%,var(--hl-soft) 7%,var(--hl-paint) 28% 86%,var(--hl-soft) 97%,transparent) left bottom/100% .55em no-repeat;border-radius:22% 3% 13% 2% / 25% 4% 22% 3%}
 mark.hl[data-pen="5"]{background:radial-gradient(circle closest-side,var(--hl-paint) 85%,transparent 100%) left bottom/.45em .19em repeat-x}
 .shop-pen-sample{color:var(--ink);font-size:1.05rem;font-weight:600;white-space:nowrap}
+.shop-pen-icon{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:10px;background:var(--soft);color:var(--pri)}
+.shop-pen-icon svg{display:block;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#app.shp .hlr .hn{display:flex;align-items:center;gap:10px;min-width:0;font-size:16px;font-weight:700;color:var(--ink)}
+#app.shp .hlr .hv{display:grid;place-items:center;min-width:0;min-height:44px;padding:4px 8px;border-radius:10px;background:var(--bg)}
+#app.shp .hlr .shop-pen-sample{font-size:19px;font-weight:700;letter-spacing:.025em}
+#app.shp .cd2.hlr{display:grid;grid-template-columns:minmax(102px,1fr) minmax(72px,.9fr) 30px;align-items:center;gap:8px;padding:10px 12px;min-height:64px;text-align:start}
+#app.shp .cd2.hlr .hn{flex-wrap:nowrap;word-break:keep-all}
+#app.shp .cd2.hlr .hp{justify-self:center}
+#app.shp #sheet[data-c="HL"] .gpv{display:flex;justify-content:center;align-items:center;gap:14px}
+#app.shp #sheet[data-c="HL"] .shop-pen-sample{font-size:24px;line-height:1.5}
+@media(max-width:360px){#app.shp .hlr .hn{gap:6px}#app.shp .hlr .shop-pen-icon{width:36px;height:36px}}
 mark.hl[data-highlight-start]{cursor:pointer}
 
 .hpv{font-size:15px!important;color:var(--ink)!important;background:var(--bg);border-radius:12px;padding:14px;margin:4px 0 12px;line-height:1.9}.hcr{display:grid!important;place-items:center;background:var(--bg);width:34px!important;aspect-ratio:auto!important;height:34px;border-radius:8px!important;font-style:normal;font-size:15px;font-weight:700;color:var(--ink)}
@@ -3559,6 +3570,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.rd :is(.reader-comment-name,.reader-comment-popover){font-family:Pretendard,"Pretendard Variable","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
 #app.rd .pgl .reader-comment-name{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:64px;min-height:28px;padding:2px 11px;border:1px solid var(--comment-color,var(--reader-accent));border-radius:999px;background:var(--reader-surface);color:var(--comment-name-ink,var(--reader-accent));font-size:13px;line-height:1.4}
 #app.rd .pgl .reader-comment-name .ctv{flex:none;margin:0;background:var(--comment-color,var(--reader-accent))}
+#app.rd:not(.zen) .pgl .reader-shared-note{display:inline-grid;place-items:center;padding:0 2px;background:transparent;border:0;vertical-align:baseline}
+#app.rd .pgl .reader-shared-note .reader-comment-name{min-width:0;padding:3px 8px;background:var(--reader-soft);border-color:transparent;color:var(--reader-accent);font-size:14px;font-weight:650}
+#app.rd .pgl .reader-shared-note[aria-expanded=true] .reader-comment-name{border-color:var(--reader-accent)}
 #app.rd .reader-comment-popover{position:absolute;z-index:12;width:max-content;max-width:min(264px,var(--comment-viewport-width,calc(100% - 20px)));border:1px solid var(--comment-color,var(--reader-line));border-radius:14px;background:var(--reader-surface);color:var(--reader-ink);box-shadow:0 6px 22px #17241C38}
 #app.rd .reader-comment-popover::before{content:"";position:absolute;top:-5px;left:var(--comment-arrow);width:9px;height:9px;border:solid var(--comment-color,var(--reader-line));border-width:1px 0 0 1px;background:var(--reader-surface);transform:translateX(-50%) rotate(45deg)}
 #app.rd .reader-comment-popover[data-side=above]::before{top:auto;bottom:-5px;transform:translateX(-50%) rotate(225deg)}
@@ -3568,9 +3582,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.rd .reader-comment-popover button:focus-visible{outline-color:var(--reader-accent);outline-offset:-3px}
 #app.rd .reader-comment-popover .ic{width:18px;height:18px}
 #app.rd .reader-comment-popover p{margin:0;font-size:14px;line-height:1.55;text-align:center;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
-#app.rd .reader-comment-popover .hrt{position:absolute;right:5px;bottom:4px;width:var(--target-min);place-items:end}
-#app.rd .reader-comment-popover .hrt>.ic{width:var(--comment-heart-size,22px);height:var(--comment-heart-size,22px);padding:1px;border-radius:50%;background:var(--reader-surface)}
-#app.rd .reader-comment-popover .hrt[aria-pressed=true] .ic{fill:currentColor}
+#app.rd .reader-comment-popover .reader-friend-comment-head{display:flex;align-items:center;gap:8px;margin-bottom:7px;text-align:start}
+#app.rd .reader-friend-comment-head .reader-mate-avatar{width:26px;height:26px;font-size:14px;background:var(--reader-soft);color:var(--reader-accent)}
+#app.rd .reader-friend-comment-head b{flex:1;overflow-wrap:anywhere;font-size:14px}
+#app.rd .reader-comment-popover .reader-friend-comment-head button{min-width:48px;min-height:48px;margin:-8px -8px -8px 0}
+#app.rd .reader-comment-popover .reader-friend-comment-head+p{text-align:start;text-wrap:wrap}
 #app.rd .fol{bottom:76px;color:var(--reader-muted);font:500 14px/1.5 Pretendard,sans-serif}
 #app.rd.reader-scroll #lf{top:calc(var(--target-min) + 4px);padding-block:0 76px;overflow-y:auto;overflow-anchor:none;overscroll-behavior-y:contain;touch-action:pan-y}
 #app.rd.reader-scroll .reader-scroll-page{position:relative;display:flow-root;min-height:168px;padding:20px 0 18px;border-bottom:1px solid var(--reader-line)}
@@ -4134,6 +4150,45 @@ body{font-size:var(--font-body)}
 #app [aria-pressed=true]>.mate-choice-mark{border-color:var(--pri);background:var(--pri)}
 #app [aria-pressed=true]>.mate-choice-mark .ic{visibility:visible}
 #app #dlg .mate-choice-box>.mate-add-row{min-height:48px;padding:10px 12px;border-top:1px solid var(--line);color:var(--pri)}
+#app #dlg .mate-choice-existing{display:flex;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
+#app #dlg .mate-choice-existing .mtt{flex:1}
+#app #dlg .mate-choice-existing .btn{min-height:48px;flex:none}
+#app #dlg .mate-privacy-note,.reader-mates-copy{font-size:14px;line-height:1.55;color:var(--sub);word-break:keep-all;overflow-wrap:anywhere}
+#app #dlg .mate-privacy-note{margin:12px 0 0}
+.reader-mates-copy{margin:0 0 14px}
+.reader-mates-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#app #dlg .reader-mate-card{display:grid;justify-items:center;align-content:start;gap:5px;min-width:0;min-height:108px;margin:0;padding:12px 8px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-align:center}
+#app #dlg .reader-mate-invite{background:var(--soft);border-color:var(--soft);color:var(--pri)}
+.reader-mate-card b{font-size:15px;overflow-wrap:anywhere}.reader-mate-card small{font-size:14px;color:var(--sub)}
+.reader-mate-request{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.reader-mate-request b,.reader-mate-request small{display:block;overflow-wrap:anywhere}
+.reader-mate-request small{color:var(--sub)}
+#app #dlg .reader-mate-request .btn{min-height:48px;flex:none}
+.reader-mate-avatar{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:50%;background:var(--soft);color:var(--pri);font-size:16px;font-weight:750}
+.reader-mate-invite .reader-mate-avatar{background:var(--card)}
+.reader-mate-avatar .ic{width:20px;height:20px}
+#app #dlg .reader-mates-close{width:100%;margin-top:14px}
+#app.rd #cp .reader-progress-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:9px;color:var(--reader-ink);font-size:14px}
+#app.rd #cp .reader-progress-page{color:var(--reader-muted);font-variant-numeric:tabular-nums}
+#app.rd #cp .tk{margin:0;min-width:0}
+#app.rd #cp .th{margin-left:0;transform:translateX(-50%);width:20px;height:20px;top:-7px;border:3px solid var(--reader-surface);box-shadow:0 0 0 1px var(--reader-accent)}
+#app.rd #cp .reader-progress-percent{min-width:4ch;text-align:end;color:var(--reader-accent);font-variant-numeric:tabular-nums}
+.reader-mate-tick{position:absolute;top:-4px;width:3px;height:14px;transform:translateX(-50%);border-radius:2px;background:var(--reader-accent);box-shadow:0 0 0 1px var(--reader-surface);pointer-events:none}
+.reader-mate-progress{display:flex;flex-wrap:wrap;gap:6px 8px;list-style:none;margin:13px 0 0;padding:0}
+.reader-mate-progress li{display:flex;align-items:center;gap:6px;min-width:0;max-width:100%;padding:4px 8px 4px 4px;border:1px solid var(--reader-line);border-radius:20px;color:var(--reader-muted);font-size:14px}
+.reader-mate-progress b{min-width:0;overflow-wrap:anywhere;color:var(--reader-ink)}
+.reader-mate-progress li>span:last-child{white-space:nowrap}
+.reader-mate-progress .reader-mate-avatar{width:25px;height:25px;font-size:14px;background:var(--reader-soft);color:var(--reader-accent)}
+#app #dlg.alp .alarm-device{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin:0 0 13px}
+.alarm-device-head{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:10px;align-items:start}
+.alarm-device-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:var(--soft);color:var(--pri)}
+.alarm-device-icon .ic{width:21px;height:21px}
+.alarm-device-copy b{font-size:15px;color:var(--ink)}
+.alarm-device-copy p{margin:3px 0 0;font-size:14px;line-height:1.55;color:var(--sub);white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}
+#app #dlg.alp .alarm-device-action{width:100%;margin-top:11px}
+#app #dlg.alp .alarm-device-action[hidden]{display:none!important}
+#app #dlg.alp .alarm-section-title{margin:0;color:var(--sub);font-size:14px;font-weight:650}
+#app #dlg.alp .alm{padding:8px 0}
 #app #dlg .msn>.btn{margin-top:12px}
 #app #dlg .mate-add-row>.ic:first-child{width:22px;height:22px;flex:none;margin-inline:8px;color:inherit}
 #app #dlg .mate-add-row b{flex:1;font-size:14px}
@@ -4406,6 +4461,13 @@ dialog.app-loading-screen::backdrop{background:var(--bg)}
 #app .category-filters>button{display:inline-flex;align-items:center;justify-content:center;flex:1 0 auto;gap:4px;min-height:48px;padding:8px 13px;border:1px solid #BDCBC1;border-radius:11px;background:var(--card);color:var(--sub);font:600 14px/1.45 Pretendard,sans-serif;white-space:nowrap;cursor:pointer}
 #app .category-filters>button[aria-pressed=true]{border-color:var(--pri);background:var(--pri);color:var(--onpri)}
 #app .category-filters>button:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+#app .ai-genres{position:relative;gap:2px;margin-bottom:18px;padding:3px;border:1px solid var(--line);border-radius:13px;background:var(--card);isolation:isolate}
+#app .ai-genres>button{position:relative;z-index:1;border:0;border-radius:10px;background:transparent;padding-inline:9px}
+#app .ai-genres[data-slider-ready]>button[aria-pressed=true]{background:transparent}
+#app .ai-genres>button:focus-visible{outline-offset:-2px}
+.category-selection{visibility:hidden;position:absolute;z-index:0;top:3px;bottom:3px;left:0;width:var(--category-width,0px);transform:translateX(var(--category-left,0px));border-radius:10px;background:var(--pri);pointer-events:none}
+[data-slider-ready]>.category-selection{visibility:visible;transition:transform .24s cubic-bezier(.2,.75,.3,1),width .24s cubic-bezier(.2,.75,.3,1)}
+@media(prefers-reduced-motion:reduce){[data-slider-ready]>.category-selection{transition:none}}
 #app #cm-write{border:0!important;box-shadow:none}
 #app :is(#cq-wrap,#cm-kinds,#cm-write)[hidden]{display:none!important}
 #app .cm-feed-error{width:min(100%,352px);margin:clamp(24px,8vh,64px) auto 0;padding:32px 24px 24px;border:1px solid var(--bd-card);border-radius:15px;background:var(--card);text-align:center;word-break:keep-all;overflow-wrap:anywhere}
@@ -6115,6 +6177,17 @@ var PEN_STYLES=[
  ['가는 실선','D9'],['넓은 반투명 칠','83'],['옅은 연필 결','AE'],
  ['이중선이 있는 띠','8C'],['끝이 흐려지는 붓 자국','B8'],['작은 점이 이어지는 선','DC']
 ];
+function shopPenIcon(pen){
+ var paths=[
+  'M5 19l2-6L17 3l4 4L11 17zM7 13l4 4M16 4l4 4',
+  'M4 20l3-7L17 3l4 4L11 17zM7 13l4 4M15 5l4 4M4 20h9',
+  'M4 20l2-6L17 3l4 4L10 18zM6 14l4 4M14 6l4 4M6 16l2 2',
+  'M5 19l2-6L17 3l4 4L11 17zM7 13l4 4M12 4v4M10 6h4M20 12v4M18 14h4',
+  'M5 18c0-3 2-4 5-4a4 4 0 0 1 0 6H3c1-1 2-1 2-2zM10 14l5-7 4 3-6 6M15 7l3-4 3 2-2 5',
+  'M5 17l2-5L17 2l4 4L11 16zM7 12l4 4M7 21h.1m4 0h.1m4 0h.1m4 0h.1'
+ ];
+ return '<span class="shop-pen-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+paths[pen]+'"/></svg></span>';
+}
 function pv(c,i,col){var t=ITM[c][i];
  if(c==="PN")return'<div class="pvn ps'+t[1]+'" style="background:'+col+'"></div>';
  if(c==="BM")return'<div class="pvb" style="background:'+col+';'+BS[t[1]]+'"></div>';
@@ -6150,7 +6223,7 @@ function shop(){
   else{
    var gc=SC==="HL"?"g1":SC==="BM"||SC==="TH"?"g2":"g3";
    g.innerHTML='<div class="cats" role="tablist">'+CAT.map(function(c){return'<button class="cat" role="tab" aria-selected="'+(SC===c[0])+'" data-c="'+c[0]+'"><small>'+c[1]+'</small></button>'}).join("")+'</div><div class="gd '+gc+'">'+lst(SC).map(function(r){var c=r[0],i=r[1],t=ITM[c][i],p=pc(c,i),own=OWN[c+i];
-    if(c==="HL")return'<button class="cd2 hlr" data-c="HL" data-i="'+i+'"><span class="hn">'+t[0]+ic("pen")+'</span><span class="hv">'+pv(c,i,COL[i%5])+'</span><span class="hp">'+(own?"보유":ic("plus"))+'</span></button>';
+    if(c==="HL")return'<button class="cd2 hlr" data-c="HL" data-i="'+i+'" aria-label="'+t[0]+' · '+PEN_STYLES[i][0]+' · '+(own?"보유 중":p+"P")+'"><span class="hn">'+shopPenIcon(i)+t[0]+'</span><span class="hv">'+pv(c,i,COL[itemColorIndex(c,i)])+'</span><span class="hp">'+(own?"보유":ic("plus"))+'</span></button>';
     var sample=shopStickerSample(i);
     return'<button class="cd2" data-c="'+c+'" data-i="'+i+'"><div class="pvw" aria-hidden="true">'+pv(c,i,SCOL[sample])+'</div>'+shopStickerSwatches()+'<b>'+t[0]+'</b><span>'+(own?"보유 중":p?p+"P":"무료")+'</span></button>'}).join("")+'</div>'}}
  var draw0=draw;draw=function(){draw0();if(STB!==1||SC!=="MK")return;var gd=g.querySelector(".gd");if(!gd)return;
@@ -6173,7 +6246,7 @@ function shop(){
   var applyButton=own&&c!=="PN"?'<button class="btn" id="go" style="width:100%;margin-top:8px">문구 보관함에서 적용하기</button>':'';
   var grid=c==="PN"?'':'<svg class="gpb" aria-hidden="true"><defs><pattern id="gpt" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="currentColor" stroke-width="1" opacity=".3"/></pattern></defs><rect width="100%" height="100%" fill="url(#gpt)"/></svg>';
   sheet.dataset.c=c;sheet.dataset.i=i;
-  sheet.innerHTML='<h3 class="dh">'+t[0]+'</h3><div class="gp">'+grid+'<div class="gpv">'+pv(c,i,itemPalette(c)[selected])+'</div></div>'+sw
+   sheet.innerHTML='<h3 class="dh">'+t[0]+'</h3><div class="gp">'+grid+'<div class="gpv">'+(c==="HL"?shopPenIcon(i):'')+pv(c,i,itemPalette(c)[selected])+'</div></div>'+sw
    +'<p class="pr3">가격 <b>'+(p?p+"P":"무료")+'</b> · 내 포인트 '+(AUTH_SESSION.signedIn?PT:0).toLocaleString('ko-KR')+'P</p>'
    +'<button class="btn" id="buy" style="width:100%"'+(own||low?" disabled":"")+'>'+(own?"보유 중":low?"포인트가 부족해요.":"구매")+'</button>'+applyButton+'<button class="btn ghost cl">닫기</button>';
   sheet.classList.add("on");ov.classList.add("on")}
@@ -6186,7 +6259,7 @@ function shop(){
   else if(b.dataset.itemColor!==undefined){
    var color=+b.dataset.itemColor;
    if(AUTH_SESSION.signedIn&&OWN[id]){CS[id]=color;if(AP[c]===id)applyItem(c,i);if(c==="HL")archiveSave()}
-   sheet.querySelector('.gpv').innerHTML=pv(c,i,itemPalette(c)[color]);
+    sheet.querySelector('.gpv').innerHTML=(c==="HL"?shopPenIcon(i):'')+pv(c,i,itemPalette(c)[color]);
    sheet.querySelectorAll('[data-item-color]').forEach(function(swatch){swatch.setAttribute('aria-pressed',swatch===b)});
   }
   else if(b.id==="go")vault(2,profile);
@@ -6254,11 +6327,68 @@ function bcard(k,n,badgeOnCover){
 }
 /* 실제 계정의 책별 메이트는 회원 ID로 저장해요. 둘러보기의 예시 메이트는 이름을 써요. */
 var BMT={},MPP={"지민":34,"은우":12,"하린":22,"도윤":8};
-function mpFor(k){if(realSocialMode())return [];var L=BMT[k];if(!L)return NEW_ACCOUNT?[]:[["지민",34,"#4CAE85"],["은우",12,"#B1AFAE"]];return L.map(function(n){var i=mIdx(n);return[n,MPP[n]||10,i>-1?M[i][2]:"#9B7F9B"]})}
+function mpFor(k){if(realSocialMode())return [];return (BMT[k]||[]).map(function(n){var i=mIdx(n);return[n,MPP[n]||10,i>-1?M[i][2]:"#9B7F9B"]})}
 function cmOK(n){if(realSocialMode())return false;var L=BMT[BK];return (!NEW_ACCOUNT&&!L)||(!!L&&L.indexOf(n)>-1)}
-function bkStart(k,go){if(!hasReadableBook(k)){ptToast('이 책의 본문을 열 수 없어요.','info');return}go=go||function(){reader(k)};if(OPN.indexOf(k)>-1&&BMT[k]){go();return}mateSel(k,go)}
+function bkStart(k,go){if(!hasReadableBook(k)){ptToast('이 책의 본문을 열 수 없어요.','info');return}go=go||function(){reader(k)};if(OPN.includes(k)&&(readingUser()||BMT[k])){go();return}mateSel(k,go)}
+function chooseBookMates(k,go,editing){
+ var user=readingUser(),trigger=document.activeElement,chosen=new Set(),existing=[],locked=false;
+ var close=pop('<h3 id="book-mate-pick-title">함께 읽을 메이트</h3><p class="mate-privacy-note">친구가 신청을 수락하면 진도와 코멘트를 나눌 수 있어요.</p><div id="mate-choice-results"></div><p class="mate-privacy-note" id="mate-choice-status" role="status"></p><div class="dbt"><button class="btn ghost" id="mate-choice-close" type="button">닫기</button><button class="btn" id="msg" type="button"></button></div>');
+ var dialog=app.querySelector('#dlg'),results=dialog.querySelector('#mate-choice-results'),status=dialog.querySelector('#mate-choice-status'),send=dialog.querySelector('#msg');
+ dialog.setAttribute('aria-labelledby','book-mate-pick-title');
+ function dismiss(){if(locked)return;close();if(trigger?.isConnected)trigger.focus({preventScroll:true})}
+ function label(){send.disabled=locked||editing&&!chosen.size;send.textContent=chosen.size||editing?'신청 보내기':existing.some(function(m){return m.accepted})?'읽기 시작':'혼자 읽기 시작'}
+ async function draw(){
+  status.textContent='친구를 불러오고 있어요.';
+  try{
+   var [ready,records]=await Promise.all([loadRealFriends(),bookMatesRequest('list',k)]);
+   if(!dialog.isConnected||user!==readingUser())return;
+   if(!ready)throw Error();
+   existing=records;
+   results.innerHTML='<div class="mate-choice-box"><div class="mtl mate-choice-list">'+ddtiPeerOrder(REAL_SOCIAL.friends,currentDdtiType()).map(function(peer){
+    var name=peer.nickname||'독자',match=existing.find(function(item){return item.peer_id===peer.id});
+    var subtitle=match?(match.accepted?'같이 읽는 중':match.outgoing?'신청을 보냈어요.':'받은 신청이 있어요.'):(T[peer.type]?.[0]||'친구');
+    var copy='<span class="mav" aria-hidden="true">'+esc(name.charAt(0))+'</span><span class="mtt"><b>'+esc(name)+'</b><small>'+esc(subtitle)+'</small></span>';
+    if(match?.accepted&&editing)return '<div class="mate-choice-existing">'+copy+'<button type="button" class="btn ghost" data-mate-leave="'+esc(peer.id)+'" aria-label="'+esc(name)+'님과 교독 연결 해제">연결 해제</button></div>';
+    return '<button type="button" class="mtr2" data-mate-id="'+esc(peer.id)+'" aria-pressed="'+chosen.has(peer.id)+'"'+(match?' disabled':'')+'>'+copy+'<span class="mate-choice-mark" aria-hidden="true">'+ic('check')+'</span></button>';
+   }).join('')+'</div><button type="button" class="mtr2 mate-add-row" id="msf">'+ic('plus')+'<b>친구 추가</b></button></div>';
+   status.textContent='';
+  }catch(error){if(dialog.isConnected){status.textContent='친구 목록을 불러오지 못했어요.';results.innerHTML='<button type="button" class="btn ghost" id="mate-choice-retry">다시 시도</button>'}}
+  label();
+ }
+ results.onclick=async function(e){
+  var button=e.target.closest('button');if(!button||button.disabled||locked)return;
+  if(button.id==='mate-choice-retry'){draw();return}
+  if(button.id==='msf'){dismiss();friendSearch(function(){chooseBookMates(k,go,editing)});return}
+  if(button.dataset.mateLeave){
+   button.disabled=true;
+   try{await bookMatesRequest('leave',k,button.dataset.mateLeave);await draw();if(dialog.isConnected)status.textContent='교독 연결을 해제했어요.'}
+   catch(error){if(button.isConnected){button.disabled=false;status.textContent=bookMateError(error)}}
+   return;
+  }
+  var id=button.dataset.mateId;
+  if(chosen.has(id))chosen.delete(id);
+  else if(chosen.size+existing.filter(function(m){return m.outgoing||m.accepted}).length>=3){status.textContent='메이트는 최대 3명까지 신청할 수 있어요.';return}
+  else chosen.add(id);
+  status.textContent='';button.setAttribute('aria-pressed',String(chosen.has(id)));label();
+ };
+ send.onclick=async function(){
+  if(send.disabled||locked)return;
+  var ids=Array.from(chosen);locked=true;label();
+  for(var id of ids){
+   try{await bookMatesRequest('request',k,id);chosen.delete(id)}
+   catch(error){locked=false;if(dialog.isConnected){await draw();status.textContent=bookMateError(error)}return}
+   if(!dialog.isConnected||user!==readingUser())return;
+  }
+  locked=false;dismiss();go();
+  if(ids.length)ptToast('독서 메이트 신청을 보냈어요.','success');
+ };
+ dialog.querySelector('#mate-choice-close').onclick=app.querySelector('#ov2').onclick=dismiss;
+ dialog.onkeydown=function(e){if(e.key==='Escape')dismiss()};
+ label();draw();
+}
 function mateSel(k,go,selected,editing){
- var user=readingUser(),ownType=currentDdtiType(),sel=(selected||BMT[k]||[]).slice(0,3),trigger=document.activeElement;
+ if(readingUser())return chooseBookMates(k,go,editing);
+ var sel=(selected||BMT[k]||[]).slice(0,3),trigger=document.activeElement;
  var addRow='<button type="button" class="mtr2 mate-add-row" id="msf">'+ic("plus")+'<b>친구 추가</b></button>';
  var x=pop('<h3 id="mate-choice-title">함께 읽을 메이트</h3><p class="sm" style="font-size:14px;margin:-2px 0 10px">『'+esc(LB[k][0])+'』를 함께 읽을 친구를 골라 주세요.<br>최대 3명까지 고를 수 있어요.</p>'
   +'<div id="mate-choice-results"></div><div class="dbt"><button class="btn ghost" id="mate-choice-close" type="button">닫기</button>'
@@ -6277,27 +6407,13 @@ function mateSel(k,go,selected,editing){
   }else results.innerHTML='<div class="msn"><p>아직 친구가 없어요.</p><small>친구 신청을 수락하면 여기에 보여요.</small><button type="button" class="btn ghost" id="msf">친구 추가</button></div>';
   g.disabled=false;lab();
  }
- async function refresh(){
-  results.innerHTML='<p class="sm" role="status">친구 목록을 불러오고 있어요.</p>';
-  g.disabled=editing||sel.length>0;
-  var ready=await loadRealFriends();
-  if(!dialog.isConnected||user!==readingUser())return;
-  if(!ready){
-   results.innerHTML='<div class="msn"><p role="status">친구 목록을 불러오지 못했어요.</p><button type="button" class="btn ghost" id="mate-choice-retry">다시 시도</button></div>';
-   return;
-  }
-  draw(ddtiPeerOrder(REAL_SOCIAL.friends,ownType).map(function(peer){
-   return {...peer,color:'var(--pri)',label:Object.hasOwn(T,peer.type)?T[peer.type][0]:'친구'};
-  }));
- }
  results.onclick=function(e){
   var button=e.target.closest('button');
   if(!button)return;
-  if(button.id==='mate-choice-retry'){refresh();return}
   if(button.id==='msf'){
    x();
    var back=function(){mateSel(k,go,sel,editing)};
-   if(user)friendSearch(back);else frList(true,back);
+   frList(true,back);
    return;
   }
   var id=button.dataset.mateId,i=sel.indexOf(id);
@@ -6307,13 +6423,12 @@ function mateSel(k,go,selected,editing){
  dialog.querySelector('#mate-choice-close').onclick=function(){x();restoreFocus()};
  g.onclick=function(){
   BMT[k]=sel.slice();
-  if(user)sbCheckpoint();else if(BK===k)MP=mpFor(k);
+  if(BK===k)MP=mpFor(k);
   x();go();
-  if(!user&&sel.length)ptToast(sel.join(", ")+"님에게 함께 읽기 신청을 보냈어요.","success");
+  if(sel.length)ptToast(sel.join(", ")+"님을 메이트로 골랐어요.","success");
  };
  lab();
- if(user)refresh();
- else draw(M.filter(function(m){return FR[m[0]]}).map(function(m){
+ draw(M.filter(function(m){return FR[m[0]]}).map(function(m){
   return {id:m[0],nickname:m[0],color:m[2],label:'취향 일치도 '+m[1]+'%'};
  }));
  dialog.querySelector('#mate-choice-close').focus();
@@ -7452,10 +7567,44 @@ function ntfT(n){
  if(!goal)return "오늘은 쉬는 날이에요.";
  return GOAL?"오늘 목표 "+goal+"쪽, 아직 읽을 시간이 남았어요.\n이어 읽어 볼까요?":"오늘도 한 쪽만 가볍게 읽어 볼까요?";
 }
-var READING_ALERTS={user:null,rows:[],pending:null},FRIEND_ALERTS={user:null,rows:[],pending:null},readingBookView=null,CX_READING_ENTERING=false;
+var READING_ALERTS={user:null,rows:[],pending:null},FRIEND_ALERTS={user:null,rows:[],pending:null},BOOK_MATE_ALERTS={user:null,rows:[],pending:null},readingBookView=null,CX_READING_ENTERING=false;
 function readingUser(){return realSocialMode()?SB_SESSION.user?.id:null}
 function readingExchange(action,data){
  return sbRequest('/rest/v1/rpc/ddok_reading_exchange',{member:true,background:true,body:{p_action:action,p_data:data||{}}});
+}
+function bookMatesRequest(action,book=null,peer=null){
+ return sbRequest('/rest/v1/rpc/ddok_book_mates',{member:true,background:true,body:{p_action:action,p_book:book,p_peer:peer}});
+}
+function bookMateError(error){
+ return ({book_mate_limit:'이 책에는 메이트를 3명까지 연결할 수 있어요.',book_mate_accept_required:'이 친구가 보낸 신청을 먼저 확인해 주세요.',reading_friend_required:'친구 관계를 다시 확인해 주세요.'})[error.detail]||'신청을 처리하지 못했어요.\n잠시 후 다시 시도해 주세요.';
+}
+function bookMateAlerts(){return BOOK_MATE_ALERTS.user===readingUser()?BOOK_MATE_ALERTS.rows:[]}
+function refreshBookMateAlerts(notify){
+ var user=readingUser();if(!user)return;
+ if(BOOK_MATE_ALERTS.user!==user)BOOK_MATE_ALERTS={user:user,rows:[],pending:null};
+ var state=BOOK_MATE_ALERTS;if(state.pending)return state.pending;
+ state.pending=bookMatesRequest('list').then(function(rows){
+  if(state!==BOOK_MATE_ALERTS||user!==readingUser())return;
+  var previous=state.rows;state.rows=rows;
+  var fresh=rows.find(function(row){return !previous.some(function(old){return old.id===row.id})});
+  if(notify&&fresh&&ALM.pp&&!app.querySelector('dialog[open],#sheet.on,#dlg'))ptToast('새 독서 메이트 신청이 왔어요.','info');
+  updateInbox(previous,rows);
+ }).catch(function(){}).finally(function(){state.pending=null});
+ return state.pending;
+}
+function reviewBookMateInvite(invite,onChange){
+ var close=pop('<h3 id="book-mate-invite-title">독서 메이트 신청</h3><p class="sm">'+esc(invite.nickname)+'님이 『'+esc(invite.book_title)+'』을 함께 읽자고 신청했어요.<br>수락하면 이 책의 진도와 코멘트를 서로 볼 수 있어요.</p><p class="sm" id="mate-invite-status" role="status"></p><div class="dbt"><button type="button" class="btn ghost" data-action="decline">거절</button><button type="button" class="btn" data-action="accept">수락</button></div>');
+ var dialog=app.querySelector('#dlg'),buttons=Array.from(dialog.querySelectorAll('[data-action]'));
+ dialog.setAttribute('aria-labelledby','book-mate-invite-title');
+ buttons.forEach(function(button){button.onclick=async function(){
+  buttons.forEach(function(b){b.disabled=true});
+  try{
+   await bookMatesRequest(button.dataset.action,invite.book_id,invite.peer_id);
+   close();onChange?.();refreshBookMateAlerts(false);
+   ptToast(button.dataset.action==='accept'?'이제 이 친구와 함께 읽을 수 있어요.':'신청을 거절했어요.','success');
+  }catch(error){if(dialog.isConnected){dialog.querySelector('#mate-invite-status').textContent=bookMateError(error);buttons.forEach(function(b){b.disabled=false})}}
+ }});
+ buttons[0].focus();
 }
 function readingAlertText(note){return (note.peer_name||'독자')+'님이 『'+note.book_title+'』에 코멘트를 남겼어요.'}
 function readingAlerts(){return READING_ALERTS.user===readingUser()?READING_ALERTS.rows:[]}
@@ -7505,13 +7654,19 @@ function refreshReadingAlerts(notify){
  }).catch(function(){}).finally(function(){state.pending=null});
  return state.pending;
 }
-function unread(){return NTF.filter(function(n){return!n.rd}).length+REQ.filter(function(r){return r.st===0}).length+readingAlerts().concat(friendAlerts()).filter(function(n){return !n.seen_at}).length}
+function unread(){return NTF.filter(function(n){return!n.rd}).length+REQ.filter(function(r){return r.st===0}).length+readingAlerts().concat(friendAlerts()).filter(function(n){return !n.seen_at}).length+bookMateAlerts().length}
 var NFC="all",NCAT=[["all","전체"],["fr","친구"],["rm","독서"],["pp","커뮤니티"],["pt","포인트"]];
 function bindCategoryFilters(filters,onPick){
- var buttons=Array.from(filters.children);
+ var buttons=Array.from(filters.querySelectorAll(':scope > button')),slider=filters.querySelector('.category-selection');
  function updateEdges(){
   filters.toggleAttribute('data-fade-start',filters.scrollLeft>1);
   filters.toggleAttribute('data-fade-end',filters.scrollWidth-filters.clientWidth-filters.scrollLeft>1);
+  var active=slider&&buttons.find(function(button){return button.getAttribute('aria-pressed')==='true'});
+  if(active){
+   slider.style.setProperty('--category-width',active.offsetWidth+'px');
+   slider.style.setProperty('--category-left',active.offsetLeft+'px');
+   if(!filters.hasAttribute('data-slider-ready'))requestAnimationFrame(function(){filters.setAttribute('data-slider-ready','')});
+  }
  }
  function reveal(button){
   button.scrollIntoView({block:'nearest',inline:'nearest'});
@@ -7530,11 +7685,14 @@ function bindCategoryFilters(filters,onPick){
  };
  updateEdges();
 }
-function inbox(c,filterScroll){drawInbox(c,filterScroll);refreshReadingAlerts(false);refreshFriendAlerts(false)}
+function inbox(c,filterScroll){drawInbox(c,filterScroll);refreshReadingAlerts(false);refreshFriendAlerts(false);refreshBookMateAlerts(false)}
 function drawInbox(c,filterScroll){if(typeof c==="string")NFC=c;
  app.className="app notification-page";
  var notes=readingAlerts(),newNotes=notes.filter(function(n){return !n.seen_at}).length;
  var friendNotes=friendAlerts(),newFriendNotes=friendNotes.filter(function(n){return !n.seen_at}).length;
+ var mateNotes=bookMateAlerts(),mateInvites=(NFC==="all"||NFC==="rm")?mateNotes.map(function(n){
+  return '<button class="ntr new" type="button" data-book-mate-alert="'+esc(n.id)+'"><span class="nti">'+ic('users')+'</span><span class="ntx"><b>'+esc(n.nickname)+'님이 함께 읽자고 신청했어요.</b><small>'+esc(n.book_title)+'</small></span>'+ic('next')+'</button>';
+ }).join(''):'';
  var VIS=NTF.map(function(n,i){return i}).filter(function(i){return NFC==="all"||NTF[i].k===NFC});
  var exchanges=(NFC==="all"||NFC==="rm")?notes.map(function(n){
   return '<button class="ntr'+(n.seen_at?'':' new')+'" data-reading-alert="'+esc(n.id)+'"><span class="nti">'+ic('chat')+'</span><span class="ntx"><b>'+esc(readingAlertText(n))+'</b><small>'+n.page_no+'쪽 · '+new Date(n.created_at).toLocaleDateString('ko-KR')+'</small></span>'+(n.seen_at?'':'<i class="ntd" aria-label="읽지 않음"></i>')+'</button>';
@@ -7544,8 +7702,8 @@ function drawInbox(c,filterScroll){if(typeof c==="string")NFC=c;
  }).join(''):'';
  app.innerHTML='<div class="sh2"><button class="ib" id="nb0" aria-label="뒤로">'+ic("back")+'</button><h2>알림</h2><button class="nall" id="nall"'+(NTF.some(function(n){return !n.rd})||newNotes||newFriendNotes?'':' disabled')+'>모두 읽기</button></div>'
  +(REQ.length?(function(){var nw=REQ.filter(function(r){return r.st===0}).length;return'<button class="ntm" id="ntm"><span class="nti">'+envSvg(0)+'</span><span class="ntx"><b>우체통</b><small>새 편지 '+nw+'통</small></span>'+(nw?'<i class="ntd" aria-label="새 편지"></i>':'')+ic("next")+'</button>'})():'')
- +'<div class="category-filters" role="group" aria-label="알림 분류" id="ntc">'+NCAT.map(function(t){var u=NTF.filter(function(n){return !n.rd&&(t[0]==="all"||n.k===t[0])}).length+(t[0]==="all"||t[0]==="rm"?newNotes:0)+(t[0]==="all"||t[0]==="fr"?newFriendNotes:0);return'<button type="button" data-kind="'+t[0]+'" aria-pressed="'+(NFC===t[0])+'">'+t[1]+(u?'<i class="ntu" aria-label="읽지 않음 '+u+'개">'+u+'</i>':'')+'</button>'}).join("")+'</div>'
- +(VIS.length||exchanges||social?'<div class="ntl">'+social+exchanges+VIS.map(function(i){var n=NTF[i];return'<button class="ntr'+(n.rd?"":" new")+'" data-i="'+i+'"><span class="nti">'+ic(NIC[n.k])+'</span><span class="ntx"><b>'+esc(ntfT(n))+'</b><small>'+n.tm+'</small></span>'+(n.rd?'':'<i class="ntd" aria-label="읽지 않음"></i>')+'</button>'}).join("")+'</div>':'<div class="emp">새 알림이 없어요.</div>');
+ +'<div class="category-filters" role="group" aria-label="알림 분류" id="ntc">'+NCAT.map(function(t){var u=NTF.filter(function(n){return !n.rd&&(t[0]==="all"||n.k===t[0])}).length+(t[0]==="all"||t[0]==="rm"?newNotes+mateNotes.length:0)+(t[0]==="all"||t[0]==="fr"?newFriendNotes:0);return'<button type="button" data-kind="'+t[0]+'" aria-pressed="'+(NFC===t[0])+'">'+t[1]+(u?'<i class="ntu" aria-label="읽지 않음 '+u+'개">'+u+'</i>':'')+'</button>'}).join("")+'</div>'
+ +(VIS.length||exchanges||social||mateInvites?'<div class="ntl">'+mateInvites+social+exchanges+VIS.map(function(i){var n=NTF[i];return'<button class="ntr'+(n.rd?"":" new")+'" data-i="'+i+'"><span class="nti">'+ic(NIC[n.k])+'</span><span class="ntx"><b>'+esc(ntfT(n))+'</b><small>'+n.tm+'</small></span>'+(n.rd?'':'<i class="ntd" aria-label="읽지 않음"></i>')+'</button>'}).join("")+'</div>':'<div class="emp">새 알림이 없어요.</div>');
  document.getElementById("nb0").onclick=home;var ntm=document.getElementById("ntm");if(ntm)ntm.onclick=function(){var c=NFC;mailPg(function(){inbox(c)})};
  document.getElementById("nall").onclick=async function(){
   this.disabled=true;this.dataset.busy='1';
@@ -7561,6 +7719,10 @@ function drawInbox(c,filterScroll){if(typeof c==="string")NFC=c;
   filters.scrollLeft=filterScroll;
  }
  bindCategoryFilters(filters,function(kind){inbox(kind,filters.scrollLeft)});
+ app.querySelectorAll('[data-book-mate-alert]').forEach(function(button){button.onclick=function(){
+  var invite=mateNotes.find(function(n){return n.id===button.dataset.bookMateAlert});
+  if(invite)reviewBookMateInvite(invite,function(){inbox(NFC,filters.scrollLeft)});
+ }});
  app.querySelectorAll('[data-friend-alert]').forEach(function(button){button.onclick=async function(){
   var note=friendNotes.find(function(n){return n.id===button.dataset.friendAlert});if(!note)return;
   button.disabled=true;
@@ -7610,7 +7772,7 @@ function bmPop(done){
  document.getElementById("bcx").onclick=x;
  document.getElementById("bap").onclick=function(){BMV={c:c,p:p?BP[p]:""};AP.BM=null;x();if(done)done()}}
 var ALM={pp:1,cm:1,fr:1},
-AL=[["pp","핑퐁 알림","메이트가 코멘트를 남기면 알려줘요."],["cm","커뮤니티 알림","내 글의 댓글과 좋아요를 알려줘요."],["fr","친구 신청","받은 친구 신청과 내 신청의 수락을 알려줘요."]];
+ AL=[["pp","핑퐁 알림","독서 메이트 신청과 코멘트를 알려 줘요."],["cm","커뮤니티 알림","내 글의 댓글과 좋아요를 알려줘요."],["fr","친구 신청","받은 친구 신청과 내 신청의 수락을 알려줘요."]];
 var devicePushPending=null,devicePushCalls=new Map(),devicePushEnabled=false,devicePushOffered=new Set();
 function devicePushBridge(){return typeof window.AndroidBridge?.requestPushToken==='function'?window.AndroidBridge:null}
 function devicePushKey(user){return 'ddok_notifications:'+user}
@@ -7648,19 +7810,22 @@ function devicePushRequest(record){
  return sbRequest('/rest/v1/rpc/ddok_push_device',{member:true,background:true,body:{p_installation:devicePushInstallation(),p_token:record.token||null,p_kinds:record.kinds||[]}});
 }
 function disableNativeNotifications(){devicePushBridge()?.configurePush('','','','')}
-function deviceNotificationKinds(friendAccepted){return [...(ALM.pp?['reading_comment']:[]),...(ALM.cm?['post_comment','post_like']:[]),...(ALM.fr?['friend_request']:[]),...(ALM.fr&&friendAccepted?['friend_accepted']:[])]}
-function syncDevicePush(prompt){
+function deviceNotificationKinds(friendAccepted){
+ var bookMates=devicePushBridge()?.supportsBookMateAlerts?.();
+ return [...(ALM.pp?['reading_comment']:[]),...(ALM.pp&&bookMates?['book_mate_request','book_mate_accepted']:[]),...(ALM.cm?['post_comment','post_like']:[]),...(ALM.fr?['friend_request']:[]),...(ALM.fr&&friendAccepted?['friend_accepted']:[])];
+}
+function syncDevicePush(prompt,enableRequested=prompt){
  var bridge=devicePushBridge(),user=readingUser();
  if(!bridge||!user)return Promise.resolve('unavailable');
  if(devicePushPending)return devicePushPending;
  devicePushPending=(async function(){
   try{
    var result=await requestDevicePushToken(bridge,prompt);
-   if(user!==readingUser()||!prompt&&!devicePushEnabled)return 'error';
+   if(user!==readingUser()||!enableRequested&&!devicePushEnabled)return 'error';
    if(result.status!=='ready')return result.status;
    var kinds=deviceNotificationKinds(result.friendAccepted);
    await devicePushRequest({token:result.token,kinds:kinds});
-   if(user!==readingUser()||!prompt&&!devicePushEnabled)return 'error';
+   if(user!==readingUser()||!enableRequested&&!devicePushEnabled)return 'error';
    bridge.configurePush(user,devicePushInstallation(),SB_CONFIG.key,kinds.join(','));
    devicePushEnabled=true;saveNotificationSettings();
    return 'ready';
@@ -7704,49 +7869,66 @@ function offerDevicePush(onClose){
  return true;
 }
 function alarm(){
- var x=pop(""),d=document.getElementById("dlg"),bridge=devicePushBridge();d.classList.add("alp");
- d.innerHTML='<h3>알림 설정</h3><div class="alm"><div><b>휴대폰 알림</b><small id="device-push-status" role="status"></small></div></div>'
-  +(bridge&&readingUser()?'<button class="btn ghost" id="device-push-toggle" type="button" style="width:100%;margin:8px 0"></button><button class="btn ghost" id="device-push-settings" type="button" hidden>기기 알림 설정 열기</button>':'')
-  +'<div class="alm all"><div><b>전체 알림</b></div>'+switchControl('alarm-all','전체 알림',false)+'</div>'+AL.map(function(a){var label='alarm-help-'+a[0];return'<div class="alm"><div><b>'+a[1]+'</b><small id="'+label+'">'+a[2]+'</small></div>'+switchControl('alarm-'+a[0],a[1],ALM[a[0]],label)+'</div>'}).join("")+'<button class="btn" id="aok" style="width:100%;margin-top:14px">확인</button>';
+ var x=pop(""),d=document.getElementById("dlg"),bridge=devicePushBridge(),nativeAvailable=!!(bridge&&readingUser());
+ d.classList.add("alp");d.setAttribute('aria-labelledby','alarm-title');
+ d.innerHTML='<h3 id="alarm-title">알림 설정</h3><section class="alarm-device" aria-labelledby="device-push-title"><div class="alarm-device-head"><span class="alarm-device-icon" aria-hidden="true">'+ic('bell')+'</span><div class="alarm-device-copy"><b id="device-push-title">휴대폰 알림</b><p id="device-push-status" role="status"></p></div>'
+  +(nativeAvailable?switchControl('device-push-toggle','휴대폰 알림',devicePushEnabled,'device-push-status'):'')+'</div>'
+  +(nativeAvailable&&typeof bridge.openNotificationSettings==='function'?'<button class="btn ghost alarm-device-action" id="device-push-settings" type="button" hidden>'+ic('cog')+'휴대폰 설정 열기</button>':'')
+    +'</section><h4 class="alarm-section-title">알림 종류</h4><div class="alm all"><div><b>전체 알림</b></div>'+switchControl('alarm-all','전체 알림',false)+'</div>'+AL.map(function(a){var label='alarm-help-'+a[0];return'<div class="alm"><div><b>'+a[1]+'</b><small id="'+label+'">'+a[2]+'</small></div>'+switchControl('alarm-'+a[0],a[1],ALM[a[0]],label)+'</div>'}).join("")+'<button class="btn" id="aok" style="width:100%;margin-top:14px">확인</button>';
  var push=d.querySelector('#device-push-toggle'),status=d.querySelector('#device-push-status'),settings=d.querySelector('#device-push-settings');
+ var awaitingSettings=false,needsSettings=false;
  function showPush(message){
-  status.textContent=message||(devicePushEnabled?'휴대폰 알림을 받도록 설정했어요.':'친구 신청, 책 코멘트, 커뮤니티 활동을 휴대폰에서 알려 드려요.');
-  if(push)push.textContent=devicePushEnabled?'휴대폰 알림 끄기':'휴대폰 알림 받기';
+  status.textContent=message||(devicePushEnabled?'휴대폰 알림을 받도록 설정했어요.':'친구 신청과 책 코멘트, 내 글의 반응을 휴대폰으로 알려 드려요.');
+  push?.setAttribute('aria-checked',String(devicePushEnabled&&!needsSettings));
+  if(settings)settings.hidden=!devicePushEnabled&&!needsSettings;
+ }
+ async function checkPush(prompt,enableRequested){
+  if(!push||push.disabled)return;
+  push.disabled=true;showPush('휴대폰 알림을 연결하고 있어요.');
+  var result=await syncDevicePush(prompt,enableRequested);
+  if(!d.isConnected)return;
+  needsSettings=result==='denied';
+  var messages={denied:'휴대폰 설정에서 똑독 알림을 허용해 주세요.',unavailable:'이 앱 버전에서 휴대폰 알림을 연결할 수 없어요.',error:'휴대폰 알림을 연결하지 못했어요.\n잠시 후 다시 해 주세요.'};
+  showPush(messages[result]);push.disabled=false;
+ }
+ function afterSettings(){
+  if(document.hidden||!awaitingSettings)return;
+  awaitingSettings=false;checkPush(false,true);
  }
  showPush(push?null:window.AndroidBridge?'최신 Android 앱에 로그인하면 휴대폰 알림을 설정할 수 있어요.':'Android 앱에서 휴대폰 알림을 설정할 수 있어요.');
+ if(settings){
+  settings.onclick=function(){awaitingSettings=true;bridge.openNotificationSettings()};
+  document.addEventListener('visibilitychange',afterSettings);
+  document.addEventListener('ddokNotificationResume',afterSettings);
+ }
  if(push){
-  settings.onclick=function(){bridge.openNotificationSettings()};
   push.onclick=async function(){
-   push.disabled=true;settings.hidden=true;
-   if(devicePushEnabled){
-    devicePushEnabled=false;disableNativeNotifications();saveNotificationSettings();
-    try{await devicePushRequest({})}catch(e){}
-    showPush('이 기기에서 휴대폰 알림을 껐어요.');
-   }else{
-    showPush('휴대폰 알림을 연결하고 있어요.');
-    var result=await syncDevicePush(true);
-    var messages={denied:'휴대폰 설정에서 똑독 알림을 허용해 주세요.',unavailable:'이 앱 버전에서 휴대폰 알림을 연결할 수 없어요.',error:'휴대폰 알림을 연결하지 못했어요.\n잠시 후 다시 해 주세요.'};
-    showPush(messages[result]);settings.hidden=result!=='denied';
-   }
-   push.disabled=false;
+   if(!devicePushEnabled||needsSettings){await checkPush(true,true);return}
+   push.disabled=true;
+   devicePushEnabled=false;disableNativeNotifications();saveNotificationSettings();
+   try{await devicePushRequest({})}catch(e){}
+   showPush('이 기기에서 휴대폰 알림을 껐어요.');push.disabled=false;
   };
+  if(devicePushEnabled)checkPush(false,false);
  }
  var all=d.querySelector('#alarm-all');
  function allOn(){return AL.every(function(a){return ALM[a[0]]})}
  function updateAll(){all.setAttribute('aria-checked',allOn())}
- function saveAlerts(){
-  updateAll();saveNotificationSettings();
- }
+ function saveAlerts(){updateAll();saveNotificationSettings()}
  var controls=AL.map(function(a){
   var key=a[0],button=d.querySelector('#alarm-'+key);
   button.onclick=function(){ALM[key]=ALM[key]?0:1;button.setAttribute('aria-checked',!!ALM[key]);saveAlerts()};
   return [key,button]
  });
  all.onclick=function(){var enabled=!allOn();controls.forEach(function(item){ALM[item[0]]=enabled?1:0;item[1].setAttribute('aria-checked',enabled)});saveAlerts()};
- function close(){if(devicePushEnabled)syncDevicePush(false);x()}
+ function close(){
+  document.removeEventListener('visibilitychange',afterSettings);
+  document.removeEventListener('ddokNotificationResume',afterSettings);
+  if(devicePushEnabled)syncDevicePush(false);x()
+ }
  updateAll();d.querySelector('#aok').onclick=close;
  document.getElementById('ov2').onclick=close;
- d.onkeydown=function(e){if(e.key==='Escape')close()};
+ d.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
 }
 var DM=1;try{localStorage.removeItem("rd_dm")}catch(e){}
 function applyDM(){DM=1;document.documentElement.setAttribute("data-theme","light")}
@@ -8169,7 +8351,7 @@ function useBk(k){
  und=s&&s.und||{};my=s&&s.my||{};BM=s&&s.BM||[];MMO=s&&s.mm||{};cur=s&&s.cur||0;pg=s&&s.pg||PGN[0];MP=mpFor(k)}
 var CH=[],AVC=["#666161","#898585","#444141","#1F1E1E","#666161","#898585"],TXC=["var(--pri)","var(--sec)","#C9B3C9","#C08F6A"];function esc(t){return t.replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]})}
 var CM=[{n:"지민",c:"#6A4F6A",t:"저도 이 장면에서 괜히 울컥했어요.",sp:false},{n:"은우",c:"#B2A5D6",t:"이 말이 뒤에서 다시 나오는 게 소름이에요.",sp:true},{n:"지민",c:"#6A4F6A",t:"저도 이런 목록을 써 보고 싶어졌어요.",sp:false},{n:"은우",c:"#B2A5D6",t:"마지막 문장이 이 책 제목으로 이어지는 거예요.",sp:true}];
-var MP=[["지민",34,"#6A4F6A"],["은우",12,"#B2A5D6"]];
+var MP=[];
 var URIMALSAEM_PUBLIC='https://opendict.korean.go.kr/search/searchResult';
 var URIMALSAEM_ARCHIVE_VERSION='20260602',wordArchiveIndexes=new Map();
 function urimalsaemHash(key){
@@ -8244,9 +8426,65 @@ function reader(k,sharedNote){
  var tx=document.getElementById("tx"),lf=document.getElementById("lf"),un=document.getElementById("un"),sheet=document.getElementById("sheet"),ov=document.getElementById("ov"),hn=document.getElementById("hn"),np=document.getElementById("np");
  var scrollFirst=0,scrollEnd=0,scrollFrame=0,dictionaryRange=null,finishPageTurn=null;
  var signedReader=readingUser(),receivedNotes=new Map(),visibleNotes=new Map(),outgoingNotes=new Map();
- var mateButton=document.getElementById('mt');
- function updateMateButton(){if(mateButton.isConnected&&signedReader===readingUser())mateButton.innerHTML=mtIn()}
- if(signedReader&&BMT[k]?.length)loadRealFriends().then(updateMateButton);
+ var mateButton=document.getElementById('mt'),mateRows=[],matePages=new Map(),mateProgressPending=null,mateOverview=null,scrubbingProgress=false;
+ function updateMateButton(){
+  if(mateButton.isConnected&&signedReader===readingUser())mateButton.innerHTML=mtIn(selectedMates());
+ }
+ function selectedMates(){return signedReader===readingUser()?mateRows.filter(function(peer){return peer.accepted}):[]}
+ function refreshMateProgress(){
+  if(!signedReader||signedReader!==readingUser()||!lf.isConnected)return;
+  if(mateProgressPending)return mateProgressPending;
+  var before=JSON.stringify([mateRows,Array.from(matePages)]);
+  mateProgressPending=(async function(){
+   try{
+    var records=await bookMatesRequest('list',k);
+    if(!lf.isConnected||signedReader!==readingUser())return;
+    var peers=records.filter(function(peer){return peer.accepted}).map(function(peer){return peer.peer_id});
+    var rows=peers.length?await sbRequest('/rest/v1/rpc/ddok_reading_mate_progress',{member:true,background:true,body:{p_book:k,p_peers:peers}}):[];
+    if(!lf.isConnected||signedReader!==readingUser())return;
+    mateRows=records;
+    matePages=new Map(rows.filter(function(row){return peers.includes(row.id)&&Number.isInteger(row.page)&&row.page>=1&&row.page<=TOT}).map(function(row){return[row.id,row.page]}));
+   }catch(error){matePages.clear()}
+   finally{
+    mateProgressPending=null;
+    if(lf.isConnected&&signedReader===readingUser()&&before!==JSON.stringify([mateRows,Array.from(matePages)])){
+     updateMateButton();if(!scrubbingProgress)pr();mateOverview?.();
+    }
+   }
+  })();
+  return mateProgressPending;
+ }
+ function openMateOverview(){
+  var close=pop('<h3 id="reader-mates-title">같이 읽는 메이트</h3><div id="reader-mates-list"></div><button class="btn ghost reader-mates-close" type="button">닫기</button>');
+  var dialog=app.querySelector('#dlg'),list=dialog.querySelector('#reader-mates-list'),closeButton=dialog.querySelector('.reader-mates-close');
+  dialog.classList.add('reader-mates');dialog.setAttribute('aria-labelledby','reader-mates-title');
+  function dismiss(){close();mateOverview=null;mateButton.focus({preventScroll:true})}
+  mateOverview=function(){
+   if(!list.isConnected){mateOverview=null;return}
+   var people=selectedMates();
+   list.innerHTML='<p class="reader-mates-copy">'+(people.length?'『'+esc(BT)+'』의 진도와 코멘트를 메이트와 나눠요.':'친구가 신청을 수락하면 함께 읽을 수 있어요.')+'</p>'
+    +'<div class="reader-mates-cards">'+people.map(function(peer){
+     var name=peer.nickname||'독자',page=matePages.get(peer.peer_id);
+     return '<article class="reader-mate-card"><span class="reader-mate-avatar" aria-hidden="true">'+esc(name.charAt(0))+'</span><b>'+esc(name)+'</b><small>'+(page?page+'쪽 읽는 중':'읽기 시작 전')+'</small></article>';
+    }).join('')+'<button class="reader-mate-card reader-mate-invite" type="button" id="reader-mate-edit"><span class="reader-mate-avatar" aria-hidden="true">'+ic('plus')+'</span><b>메이트 신청</b><small>최대 3명</small></button></div>'
+    +mateRows.filter(function(row){return !row.accepted}).map(function(row){
+     return '<div class="reader-mate-request"><span><b>'+esc(row.nickname)+'</b><small>'+(row.outgoing?'수락을 기다리고 있어요.':'함께 읽자는 신청이 왔어요.')+'</small></span><button type="button" class="btn ghost" data-mate-request="'+esc(row.id)+'">'+(row.outgoing?'신청 취소':'신청 확인')+'</button></div>';
+    }).join('');
+  };
+  list.onclick=async function(e){
+   var button=e.target.closest('button');if(!button)return;
+   if(button.id==='reader-mate-edit'){dismiss();mateSel(k,function(){openMateOverview()},[],true);return}
+   var invite=mateRows.find(function(row){return row.id===button.dataset.mateRequest});if(!invite)return;
+   if(!invite.outgoing){dismiss();reviewBookMateInvite(invite,openMateOverview);return}
+   button.disabled=true;
+   try{await bookMatesRequest('cancel',k,invite.peer_id);await refreshMateProgress()}
+   catch(error){if(button.isConnected){button.disabled=false;ptToast(bookMateError(error),'info')}}
+  };
+  mateOverview();
+  closeButton.onclick=app.querySelector('#ov2').onclick=dismiss;
+  dialog.onkeydown=function(e){if(e.key==='Escape')dismiss()};
+  closeButton.focus();refreshMateProgress();
+ }
  var readingPending=null,readingSignature=sharedNote?JSON.stringify([[sharedNote.id,sharedNote.peer_name,sharedNote.body,sharedNote.spoiler]]):'[]';
  function readingAnchor(note){
   var original=[note.page_no-1,note.paragraph_no,note.segment_no];
@@ -8284,7 +8522,7 @@ function reader(k,sharedNote){
   }).catch(function(){}).finally(function(){readingPending=null});
   return readingPending;
  }
- readingBookView={leaf:lf,refresh:refreshSharedNotes,resume:function(){
+ readingBookView={leaf:lf,refresh:function(){refreshSharedNotes();if(mateOverview||app.classList.contains('cpo'))refreshMateProgress()},resume:function(){
   if(!lf.isConnected)return;
   if(finishPageTurn)finishPageTurn();
   else if(!lf.querySelector('.s')){rt(false);pr()}
@@ -8514,7 +8752,12 @@ function reader(k,sharedNote){
    scrollBookmark.setAttribute("aria-label",pg+"쪽 책갈피 "+(saved?"빼기":"꽂기"));
    scrollBookmark.setAttribute("aria-pressed",saved);
   }
-  var pc=function(v){return v*100/TOT};document.getElementById("pg").innerHTML='<div class="pr"><span>'+pg+'p</span><div class="tk"><i style="width:'+pc(pg)+'%"></i><b class="th" style="left:'+pc(pg)+'%" role="slider" aria-label="진행도" aria-valuemin="1" aria-valuemax="'+TOT+'" aria-valuenow="'+pg+'"></b>'+BM.map(function(b){return'<button class="rb" data-p="'+b+'" style="left:'+pc(b)+'%" aria-label="'+b+'쪽 책갈피"></button>'}).join("")+MP.map(function(m){return'<em class="md" style="left:'+pc(mpg(m))+'%;background:'+m[2]+'" aria-label="'+m[0]+' '+mpg(m)+'쪽">'+m[0].charAt(0)+'</em>'}).join("")+'</div><span>'+TOT+'p</span></div><p class="pc">'+Math.round(pc(pg))+'% · '+MP.map(function(m){return m[0]+" "+mpg(m)+"p"}).join(" · ")+'</p>'
+  var pc=function(v){return v*100/TOT},mates=selectedMates().filter(function(peer){return matePages.has(peer.peer_id)});
+  document.getElementById("pg").innerHTML='<div class="reader-progress-head"><b>독서 진도</b><span class="reader-progress-page">'+pg+' / '+TOT+'쪽</span></div>'
+   +'<div class="pr"><div class="tk"><i style="width:'+pc(pg)+'%"></i><b class="th" style="left:'+pc(pg)+'%" role="slider" tabindex="0" aria-label="독서 진도" aria-valuemin="1" aria-valuemax="'+TOT+'" aria-valuenow="'+pg+'"></b>'
+   +BM.map(function(b){return'<button class="rb" data-p="'+b+'" style="left:'+pc(b)+'%" aria-label="'+b+'쪽 책갈피"></button>'}).join("")
+   +Array.from(new Set(mates.map(function(peer){return matePages.get(peer.peer_id)}))).map(function(page){return'<span class="reader-mate-tick" style="left:'+pc(page)+'%" aria-hidden="true"></span>'}).join("")+'</div><b class="reader-progress-percent">'+Math.round(pc(pg))+'%</b></div>'
+   +(mates.length?'<ul class="reader-mate-progress" aria-label="같이 읽는 메이트 진도">'+mates.map(function(peer){var name=peer.nickname||'독자';return '<li><span class="reader-mate-avatar" aria-hidden="true">'+esc(name.charAt(0))+'</span><b>'+esc(name)+'</b><span>'+matePages.get(peer.peer_id)+'쪽</span></li>'}).join("")+'</ul>':'');
  }
  function toggleBookmark(){
   if(busy)return;
@@ -8570,6 +8813,7 @@ function reader(k,sharedNote){
    +(quote?'<blockquote class="reader-note-quote">'+esc(quote)+'</blockquote>':'')
    +'<label for="ta">코멘트</label><textarea id="ta" rows="4" maxlength="2000" placeholder="이 문장을 읽고 어떤 생각이 들었나요?"></textarea>'
    +spoilerSwitch('comment-spoiler',false,'이 쪽을 아직 읽지 않은 메이트에게 코멘트를 가려요.')
+   +'<p class="sm" id="reader-comment-save-status" role="status" hidden></p>'
    +'<div class="reader-comment-actions"><button class="btn ghost cl" type="button">취소</button><button class="btn" id="sv" type="button" disabled>저장</button></div></section>',false);
   var input=sheet.querySelector('#ta'),save=sheet.querySelector('#sv');
   input.oninput=function(){save.disabled=!input.value.trim()};
@@ -8585,17 +8829,14 @@ function reader(k,sharedNote){
   var note=my[id];if(!note)return;
   so('<section class="reader-note-panel"><h3>내 코멘트</h3><p class="reader-note-body">'+esc(note.t)+'</p>'
    +(note.sp?'<span class="reader-note-meta">스포 방지 켜짐</span>':'')
-   +(signedReader?'<button class="btn" id="reader-note-share" type="button">친구에게 보내기</button>':'')
    +'<button class="btn ghost reader-note-delete" type="button">코멘트 삭제</button></section>');
-  var share=sheet.querySelector('#reader-note-share');
-  if(share)share.onclick=function(){shareComment(id,note)};
   sheet.querySelector('.reader-note-delete').onclick=async function(){
    var button=this;
    if(signedReader&&(note.shared||outgoingNotes.has(id))){
-    button.disabled=true;if(share)share.disabled=true;
+    button.disabled=true;
     var anchors=outgoingNotes.has(id)?Array.from(outgoingNotes.get(id).values()):[commentAnchor(id)];
     try{await Promise.all(anchors.map(function(anchor){return readingExchange('remove',anchor)}))}
-    catch(error){if(button.isConnected){button.disabled=false;if(share)share.disabled=false;toast(error.message)}return}
+    catch(error){if(button.isConnected){button.disabled=false;toast(error.message)}return}
     if(!lf.isConnected||signedReader!==readingUser())return;
     outgoingNotes.delete(id);
    }
@@ -8615,41 +8856,6 @@ function reader(k,sharedNote){
  function addOutgoingNote(id,anchor){
   if(!outgoingNotes.has(id))outgoingNotes.set(id,new Map());
   outgoingNotes.get(id).set([anchor.page,anchor.paragraph,anchor.segment].join('-'),anchor);
- }
- async function shareComment(id,note){
-  so('<section class="reader-note-panel"><h3>친구에게 코멘트 보내기</h3>'
-   +'<p class="reader-note-body">'+esc(note.t)+'</p>'
-   +'<label for="reader-note-friend">받는 친구</label><select id="reader-note-friend" disabled><option value="">친구를 골라 주세요</option></select>'
-   +'<p class="reader-share-status" role="status">친구를 불러오고 있어요.</p>'
-   +'<div class="reader-comment-actions"><button class="btn ghost" id="reader-share-back" type="button">이전</button><button class="btn" id="reader-share-send" type="button" disabled>보내기</button></div></section>',false);
-  var list=sheet.querySelector('#reader-note-friend'),status=sheet.querySelector('.reader-share-status'),send=sheet.querySelector('#reader-share-send'),back=sheet.querySelector('#reader-share-back');
-  back.onclick=function(){ownComment(id)};
-  var ready=await loadRealFriends(false);
-  if(!list.isConnected||!sheet.classList.contains('on')||signedReader!==readingUser())return;
-  var friends=ddtiPeerOrder(REAL_SOCIAL.friends,currentDdtiType());
-  var mates=BMT[k]||[];
-  friends.sort(function(a,b){return Number(mates.includes(b.id))-Number(mates.includes(a.id))});
-  if(!ready){status.textContent='친구 목록을 불러오지 못했어요.\n잠시 후 다시 시도해 주세요.';return}
-  if(!friends.length){status.textContent='친구 신청을 서로 수락하면 코멘트를 보낼 수 있어요.';return}
-  list.append(...friends.map(function(friend){return new Option((friend.nickname||'독자')+'님',friend.id)}));
-  list.disabled=false;status.textContent='고른 친구의 책에 코멘트가 표시돼요.';
-  list.onchange=function(){send.disabled=!list.value};
-  send.onclick=async function(){
-   var peer=list.value;if(!peer)return;
-   send.disabled=true;list.disabled=true;back.disabled=true;
-   try{
-    var anchor=commentAnchor(id);
-    await readingExchange('send',{...anchor,peer:peer,body:note.t,spoiler:note.sp});
-    if(!lf.isConnected||signedReader!==readingUser())return;
-    addOutgoingNote(id,anchor);note.shared=true;sbCheckpoint();
-    if(send.isConnected&&sheet.classList.contains('on'))ownComment(id);
-    toast('친구에게 코멘트를 보냈어요.');
-   }catch(error){
-    if(!send.isConnected)return;
-    status.textContent=error.detail==='reading_friend_required'?'친구 관계를 확인해 주세요.':error.message;
-    list.disabled=false;back.disabled=false;send.disabled=false;
-   }
-  };
  }
  function highlightActions(mark){
   var sentence=mark.closest('.s'),id=sentence.dataset.id,length=sentence.textContent.length,start=+mark.dataset.highlightStart,end=+mark.dataset.highlightEnd;
@@ -8709,30 +8915,21 @@ function reader(k,sharedNote){
   commentPopover.style.left=(x-frame.left)/sx-app.clientLeft+app.scrollLeft+"px";
   commentPopover.style.top=(y-frame.top)/sy-app.clientTop+app.scrollTop+"px";
   commentPopover.style.setProperty("--comment-arrow",Math.max(12,Math.min(box.width/sx-12,(center-x)/sx))+"px");
-  var heart=commentPopover.querySelector(".hrt");
-  if(heart){
-   heart.style.removeProperty("--comment-heart-size");
-   var icon=heart.firstElementChild.getBoundingClientRect(),range=document.createRange(),size=22;
-   range.selectNodeContents(commentPopover.querySelector("p"));
-   Array.from(range.getClientRects()).forEach(function(line){
-    if(line.top<icon.bottom&&line.bottom>icon.top)size=Math.min(size,(icon.right-line.right)/sx-1);
-   });
-   if(size<22)heart.style.setProperty("--comment-heart-size",Math.max(0,size)+"px");
-  }
+
  }
  function showFriendComment(trigger,comment){
   if(commentTrigger===trigger){closeFriendComment(true);return}
   closeFriendComment();nmx();selHide();
   var hidden=S.s===0&&comment.sp;
   commentPopover.style.setProperty("--comment-color",commentAccent(comment));
-  commentPopover.innerHTML='<div class="reader-comment-popover-content"><p id="reader-comment-text">'+(hidden?'스포 방지 중이라 숨겨져 있어요.<br>설정에서 끌 수 있어요.':esc(comment.t))+'</p></div>'+(hidden||comment.shared?'':'<button class="hrt" type="button" aria-pressed="false" aria-label="공감">'+ic("heart")+'</button>');
+  var name=comment.n||'메이트';
+  commentPopover.innerHTML='<div class="reader-comment-popover-content"><div class="reader-friend-comment-head"><span class="reader-mate-avatar" aria-hidden="true">'+esc(name.charAt(0))+'</span><b>'+esc(name)+'</b><button type="button" class="reader-friend-comment-close" aria-label="코멘트 닫기">'+ic('close')+'</button></div><p id="reader-comment-text">'+(hidden?'스포 방지 중이라 숨겨져 있어요.<br>설정에서 끌 수 있어요.':esc(comment.t))+'</p></div>';
   commentTrigger=trigger;trigger.setAttribute("aria-expanded","true");commentPopover.hidden=false;
   positionFriendComment();
   if(!commentPopover.hidden)commentPopover.focus({preventScroll:true});
  }
  commentPopover.onclick=function(e){
-  var button=e.target.closest(".hrt");
-  if(button)button.setAttribute("aria-pressed",button.getAttribute("aria-pressed")!=="true");
+  if(e.target.closest('.reader-friend-comment-close'))closeFriendComment(true);
  };
  function nmr(t){if(!CH.length)return t;var nms=CH.map(function(c){return c[0]}),re=new RegExp(nms.slice().sort(function(a,b){return b.length-a.length}).map(function(n){return n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}).join("|"),"g");return t.replace(re,function(m){var k=nms.indexOf(m);return'<span class="nm" tabindex="0" data-k="'+k+'" style="color:'+TXC[k%4]+'">'+m+'</span>'})}
  function dic(){so('<h3 class="dh">인물 사전</h3><div class="cdi"><p><b>나만 보는 인물 사전이에요.</b> 메이트와 공유되지 않아요.</p><ul><li>등장인물을 추가하면 본문에서 그 이름이 색으로 표시돼요.</li><li>이름에 손가락이나 마우스를 올리면 적어 둔 설명이 말풍선으로 떠요.</li><li>읽으면서 알게 된 관계나 특징을 언제든 고쳐 쓸 수 있어요.</li></ul></div>'+(CH.length?CH.map(function(c,k){return'<div class="who"><i style="background:'+AVC[k%4]+'">'+esc(c[0]).charAt(0)+'</i><span style="flex:1">'+esc(c[0])+'</span><button class="dl" data-ed="'+k+'" aria-label="'+esc(c[0])+' 수정">수정</button><button class="dl" data-del="'+k+'" aria-label="'+esc(c[0])+' 삭제">삭제</button></div><p class="sm">'+esc(c[1])+'</p>'}).join(""):'<p class="sm" style="color:var(--sub)">아직 추가한 인물이 없어요.</p>')+'<button class="btn" id="ca" style="width:100%;margin-top:10px">인물 추가</button>')}
@@ -8879,7 +9076,10 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
   if(c&&c.dataset.m){ownComment(c.dataset.m);return}
   if(c&&c.dataset.readingShare){
    var note=visibleNotes.get(c.dataset.readingShare);
-   if(note&&signedReader===readingUser())showFriendComment(c,{t:note.body,sp:note.spoiler,c:'#337358',shared:true});
+   if(note&&signedReader===readingUser()){
+    showFriendComment(c,{n:note.peer_name,t:note.body,sp:note.spoiler,c:'#337358'});
+    if(!note.seen_at)readingExchange('seen',{id:note.id}).then(function(result){if(result.ok)note.seen_at=new Date().toISOString()}).catch(function(){});
+   }
    return;
   }
   if(c){showFriendComment(c,CM[+c.dataset.c]);return}
@@ -8891,7 +9091,7 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
    var edge=spread ? .08 : .3;
    if(f>1-edge)turnPage(1);else if(f<edge)turnPage(-1)
  });
- sheet.addEventListener("click",function(e){
+ sheet.addEventListener("click",async function(e){
   var b=e.target.closest("button");if(!b)return;
   if(b.classList.contains("cl"))sc();
   else if(b.id==="reader-guide"){sc();tut(settings)}
@@ -8902,12 +9102,25 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
    else if(b.id==='comment-spoiler'){csp=!csp;b.setAttribute('aria-checked',csp)}
    else if(b.id==='reader-spoiler'){S.s=S.s===0?1:0;b.setAttribute('aria-checked',S.s===0);rt()}
   else if(b.id==="sv"){
-   var text=sheet.querySelector('#ta').value.trim();if(!text)return;
-   var previous=my[cid],archiveIndex=previous?commentArchiveIndex(cid,previous):-1;
+   var field=sheet.querySelector('#ta'),text=field.value.trim(),id=cid,spoiler=csp,shared=false;if(!text||b.disabled)return;
+   if(signedReader){
+    b.disabled=true;field.readOnly=true;
+    var status=sheet.querySelector('#reader-comment-save-status');status.hidden=false;status.textContent='코멘트를 저장하고 있어요.';
+    var anchor=commentAnchor(id);
+    try{
+     var result=await readingExchange('send_mates',{...anchor,body:text,spoiler:spoiler});
+     if(!lf.isConnected||signedReader!==readingUser())return;
+     shared=result.sent>0;if(shared)addOutgoingNote(id,anchor);
+    }catch(error){
+     if(field.isConnected){status.textContent='코멘트를 저장하지 못했어요.\n연결을 확인한 뒤 다시 시도해 주세요.';b.disabled=false;field.readOnly=false}
+     return;
+    }
+   }
+   var previous=my[id],archiveIndex=previous?commentArchiveIndex(id,previous):-1;
    if(archiveIndex!==-1)CMTS.splice(archiveIndex,1);
-   my[cid]={t:text,sp:csp,shared:!!previous?.shared};
-   CMTS.unshift({b:BT,t:text,d:todayStr(),tm:hm(),ts:Date.now(),bookId:BK,sentenceId:cid});
-   sc();rt();if(signedReader)ownComment(cid);
+   my[id]={t:text,sp:spoiler,shared:shared||!!previous?.shared};
+   CMTS.unshift({b:BT,t:text,d:todayStr(),tm:hm(),ts:Date.now(),bookId:k,sentenceId:id});
+   sbCheckpoint();if(field.isConnected)sc();rt();ptToast('코멘트를 남겼어요.','success');
   }
  });
  sheet.addEventListener("change",function(e){
@@ -8976,7 +9189,7 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
  document.getElementById("bk2").onclick=function(){syncScrollPage();var n=(RDY.d===todayStr()?Object.keys(RDY.p).length:0)-(lgd===todayStr()?s0:0);(RLOG[todayStr()]=RLOG[todayStr()]||[]).push({k:"c",tm:hm(),b:BT,n:Math.max(0,n),ts:Date.now()});if(window.cxCloseReading)window.cxCloseReading(BK,lf);else home()};
  mateButton.onclick=function(){
   closeFriendComment();
-  if(signedReader){mateSel(k,function(){updateMateButton();mateButton.focus({preventScroll:true})},BMT[k],true);return}
+  if(signedReader){openMateOverview();return}
   matePop(BT);var dl=document.getElementById("dlg");
   if(dl)new MutationObserver(function(_,ob){if(!dl.isConnected){ob.disconnect();updateMateButton()}}).observe(app,{childList:true});
  };
@@ -8987,11 +9200,23 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
   fl(index);
  };
  document.getElementById("pg").addEventListener("pointerdown",function(e){var tk=e.target.closest(".tk");if(!tk||e.target.closest(".rb")||busy)return;e.preventDefault();var r=tk.getBoundingClientRect(),pe=document.getElementById("pg");
+  scrubbingProgress=true;
   function at(x){var p=Math.min(1,Math.max(0,(x-r.left)/r.width))*TOT,n=0;PGN.forEach(function(v,i){if(Math.abs(v-p)<Math.abs(PGN[n]-p))n=i});return n}
-  function show(n){var v=PGN[n]*100/TOT+"%";tk.querySelector("i").style.width=v;tk.querySelector(".th").style.left=v;pe.querySelector(".pr span").textContent=PGN[n]+"p"}
+  function show(n){var v=PGN[n]*100/TOT;tk.querySelector("i").style.width=v+"%";tk.querySelector(".th").style.left=v+"%";pe.querySelector(".reader-progress-page").textContent=PGN[n]+" / "+TOT+"쪽";pe.querySelector(".reader-progress-percent").textContent=Math.round(v)+"%"}
   var n=at(e.clientX);show(n);tk.setPointerCapture(e.pointerId);
   tk.onpointermove=function(v){n=at(v.clientX);show(n)};
-  tk.onpointerup=tk.onpointercancel=function(){tk.onpointermove=tk.onpointerup=tk.onpointercancel=null;if(S.m===1&&n!==cur){fl(n);return}if(n!==cur){eid=null;nmx();cur=n;pg=PGN[n];rt();un.innerHTML=""}pr()}});
+  tk.onpointerup=tk.onpointercancel=function(){scrubbingProgress=false;tk.onpointermove=tk.onpointerup=tk.onpointercancel=null;if(S.m===1&&n!==cur){fl(n);return}if(n!==cur){eid=null;nmx();cur=n;pg=PGN[n];rt();un.innerHTML=""}pr()}});
+ document.getElementById("pg").addEventListener("keydown",function(e){
+  if(!e.target.matches('.th')||busy)return;
+  var next={ArrowLeft:cur-1,ArrowDown:cur-1,ArrowRight:cur+1,ArrowUp:cur+1,Home:0,End:PGN.length-1}[e.key];
+  if(next===undefined)return;
+  e.preventDefault();e.stopPropagation();
+  next=Math.max(0,Math.min(PGN.length-1,next));
+  if(next!==cur){
+   if(S.m===1){fl(next);return}
+   eid=null;nmx();cur=next;pg=PGN[next];rt();un.innerHTML="";pr();document.querySelector('#pg .th')?.focus({preventScroll:true});
+  }
+ });
  var CPT=[["hl","형광펜","ul"],["memo","스티커","memo"],["wd","단어 사전","dict"],["ch","인물 사전","person"],["comments","코멘트 모아보기","chat"],["sh","책 공유","bksh"]];
  var cp=document.createElement("div");cp.id="cp";cp.setAttribute("role","dialog");cp.setAttribute("aria-label","읽기 도구");
  cp.innerHTML='<div class="cph" id="cph"><i></i></div><div class="cpg">'+CPT.map(function(t){return'<button class="cpt" data-a="'+t[0]+'"><span>'+ic(t[2])+'</span>'+t[1]+'</button>'}).join("")+'</div>';
@@ -9001,7 +9226,7 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
  var settings=document.createElement("button");settings.type="button";settings.id="reader-settings";settings.setAttribute("aria-label","읽기 설정");settings.setAttribute("aria-haspopup","dialog");settings.setAttribute("aria-controls","sheet");settings.innerHTML=ic("cog");
  var selb=document.createElement("div");selb.id="selb";selb.setAttribute("role","toolbar");selb.setAttribute("aria-label","선택한 문장");selb.innerHTML='<button data-s="hl">'+ic("ul")+'형광펜</button><button data-s="cm">'+ic("chat")+'코멘트</button><button data-s="wd">'+ic("dict")+'단어 사전</button><button data-s="sh">'+ic("share")+'공유하기</button>';
  [pov,cp,grb,settings,selb,commentPopover].forEach(function(el){app.appendChild(el)});
- function cpOpen(){closeFriendComment();if(tool)tset(tool);nmx();selHide();pr();app.classList.add("cpo");cp.classList.add("on");pov.classList.add("on")}
+ function cpOpen(){closeFriendComment();if(tool)tset(tool);nmx();selHide();pr();app.classList.add("cpo");cp.classList.add("on");pov.classList.add("on");refreshMateProgress()}
  function cpClose(){app.classList.remove("cpo");cp.classList.remove("on");pov.classList.remove("on")}
  pov.onclick=cpClose;grb.onclick=cpOpen;
  scrollBookmark.onclick=function(e){e.stopPropagation();syncScrollPage();toggleBookmark()};
@@ -9205,7 +9430,8 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
   if(b.dataset.s==="hl"){var all=spans.every(function(x){return hCoverage(hR(x[0],x[3]),x[1],x[2])});
    updateHighlights(spans.map(function(x){return x[0]}),all,function(){spans.forEach(function(x){var cur0=hR(x[0],x[3]);und[x[0]]=all?hSub(cur0,x[1],x[2]):hPaint(cur0,x[1],x[2])})})}
    else if(b.dataset.s==="cm"&&ids.length){useSpreadPage(els[0]);cid=ids[0];commentEditor(txt)}
-  else if(b.dataset.s==="sh")quoteShare(txt,BT,BK>=0?LB[BK][1]:"")};
+   else if(b.dataset.s==="sh")quoteShare(txt,BT,BK>=0?LB[BK][1]:"")};
+ if(signedReader)refreshMateProgress();
 }
 useBk(DEF);
 function splash(next){app.className="app spl";
@@ -9570,9 +9796,8 @@ window.addEventListener("resize",pawPos);
 new MutationObserver(function(){pawF()}).observe(app,{childList:true});
 
 /* 독서 중 화면 오른쪽 위 메이트 묶음: 같이 읽는 메이트가 없으면 + 아이콘만 */
-function mtIn(){
- var mates=realSocialMode()?(BMT[BK]||[]).map(function(id){return REAL_SOCIAL.friends.find(function(peer){return peer.id===id})})
-  .filter(Boolean).map(function(peer){return [peer.nickname||'독자',null,'var(--pri)']}):MP.slice(0,3);
+function mtIn(peers=[]){
+ var mates=realSocialMode()?peers.map(function(peer){return [peer.nickname||'독자',null,'var(--pri)']}):MP.slice(0,3);
  return mates.map(function(m){return '<i style="background:'+m[2]+'">'+esc(m[0].charAt(0))+'</i>'}).join('')+'<i class="add">'+ic('plus')+'</i>';
 }
 /* 완독 후 홈 추천: 다 읽은 책을 빼고 성향 일치도가 높은 순으로 3권 */
@@ -9608,7 +9833,7 @@ function genrePg(g,restoreCount,aiKind){
  var books=readableBookIds().filter(function(k){return genOf(k).includes(g)}),shown=0;
  var filters=[['all','전체']].concat(AI_GENRES),selected=g===7&&filters.some(function(filter){return filter[0]===aiKind})?aiKind:'all';
  app.innerHTML='<div class="sh2"><button class="ib" id="gn0" aria-label="뒤로">'+ic('back')+'</button><h2>'+GEN[g]+'</h2><span class="sp3"></span></div>'+
-  (g===7?'<div class="category-filters ai-genres" id="ai-genres" role="group" aria-label="AI 소설 장르">'+filters.map(function(filter){return '<button type="button" data-kind="'+filter[0]+'" aria-pressed="'+(selected===filter[0])+'">'+filter[1]+'</button>'}).join('')+'</div>':'')+
+  (g===7?'<div class="category-filters ai-genres" id="ai-genres" role="group" aria-label="AI 소설 장르"><span class="category-selection" aria-hidden="true"></span>'+filters.map(function(filter){return '<button type="button" data-kind="'+filter[0]+'" aria-pressed="'+(selected===filter[0])+'">'+filter[1]+'</button>'}).join('')+'</div>':'')+
   '<div id="genre-books"></div>';
  document.getElementById('gn0').onclick=function(){library()};
  var host=app.querySelector('#genre-books');
@@ -10910,6 +11135,7 @@ function loginComplete(provider,newMember){
   if(devicePushEnabled)devicePushBridge()?.refreshPush();
   refreshReadingAlerts(true);
   refreshFriendAlerts(true);
+  refreshBookMateAlerts(true);
   if(readingBookView?.leaf.isConnected)readingBookView.refresh();else readingBookView=null;
  }
  setInterval(sbSyncRefresh,30000);

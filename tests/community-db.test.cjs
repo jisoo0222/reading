@@ -149,9 +149,9 @@ async function main(){
  await deny(()=>social('request',{id:mod}),'hidden profile');
  const [aDevice,bDevice]=['10000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000002'];
  const deviceToken='a'.repeat(43);
- await db.query('select public.ddok_push_device($1,$2,$3)',[aDevice,deviceToken,['friend_accepted']]);
+ await db.query('select public.ddok_push_device($1,$2,$3)',[aDevice,deviceToken,['friend_accepted','book_mate_accepted']]);
  await as(b);
- await db.query('select public.ddok_push_device($1,$2,$3)',[bDevice,deviceToken,['friend_request']]);
+ await db.query('select public.ddok_push_device($1,$2,$3)',[bDevice,deviceToken,['friend_request','book_mate_request','reading_comment']]);
  await as(a);
  assert.equal((await social('request',{id:b})).relation,'sent');checks++;
  assert.deepEqual(await friendAlerts(),[]);checks++;
@@ -175,6 +175,44 @@ async function main(){
  await as(b);
  assert.ok((await rpc('feed')).some(p=>p.id===friendPost));checks++;
  const anchor={book:65,page:2,paragraph:0,segment:1},note={...anchor,peer:b,body:'같은 문장을 읽고 남긴 코멘트',spoiler:true};
+ async function mateProgress(book,peers){
+  return (await db.query('select public.ddok_reading_mate_progress($1,$2::uuid[]) as data',[book,peers])).rows[0].data;
+ }
+ async function bookMates(action,book=null,peer=null){
+  return (await db.query('select public.ddok_book_mates($1,$2,$3) as data',[action,book,peer])).rows[0].data;
+ }
+ async function deviceKinds(device){
+  return (await db.query('select public.ddok_device_notifications($1,$2) as data',[device,deviceToken])).rows[0].data.notifications.map(n=>n.kind);
+ }
+ await as(null);
+ for(const peer of [b,mod]){
+  const data={OPN:[65],ST:{65:{pg:2}}};
+  await db.query("update public.ddok_states set state=jsonb_set(state,'{reading}',(state->'reading')||$2::jsonb) where user_id=$1",[peer,data]);
+ }
+ await as(null,'anon');await deny(()=>mateProgress(65,[b]),'guest mate progress');
+ await as(a);
+ await deny(()=>bookMates('request',65,mod),'only accepted friends can receive book invitations');
+ assert.deepEqual(await bookMates('request',65,b),{ok:true});checks++;
+ await deny(()=>bookMates('accept',65,b),'requester cannot accept own book invitation');
+ assert.deepEqual(await mateProgress(65,[b]),[]);checks++;
+ assert.ok((await deviceKinds(bDevice)).includes('book_mate_request'));checks++;
+ await as(b);
+ assert.deepEqual((await bookMates('list')).map(row=>[row.book_id,row.peer_id,row.accepted]),[[65,a,false]]);checks++;
+ assert.deepEqual(await bookMates('accept',65,a),{ok:true});checks++;
+ assert.deepEqual(await bookMates('list'),[]);checks++;
+ assert.ok(!(await deviceKinds(bDevice)).includes('book_mate_request'));checks++;
+ assert.ok((await deviceKinds(aDevice)).includes('book_mate_accepted'));checks++;
+ await as(a);
+ assert.deepEqual(await mateProgress(65,[b,mod]),[{id:b,page:2}]);checks++;
+ assert.deepEqual(await mateProgress(6,[b]),[]);checks++;
+ assert.deepEqual(await mateProgress(65,[b,mod,minor,a]),[]);checks++;
+ await as(mod);assert.deepEqual(await mateProgress(65,[b]),[]);checks++;
+ await as(a);
+ const automatic={...anchor,segment:4,body:'메이트에게 자동으로 보낸 코멘트'};
+ assert.deepEqual(await exchange('send_mates',automatic),{sent:1});checks++;
+ await as(b);assert.deepEqual((await exchange('inbox')).map(row=>row.body),[automatic.body]);checks++;
+ assert.ok((await deviceKinds(bDevice)).includes('reading_comment'));checks++;
+ await as(a);await exchange('remove',automatic);
  await as(null,'anon');await deny(()=>exchange('inbox'),'guest reading inbox');
  await as(a);await deny(()=>exchange('send',{...note,peer:mod}),'only accepted friends');
  await deny(()=>exchange('send',{...note,page:999999}),'invalid book page');
@@ -199,6 +237,8 @@ async function main(){
  await as(a);await exchange('send',note);await as(b);await exchange('seen_all');
  assert.ok((await exchange('inbox'))[0].seen_at);checks++;
  assert.equal((await social('remove',{id:a})).removed,true);checks++;
+ await as(a);assert.deepEqual(await mateProgress(65,[b]),[]);checks++;
+ await as(b);
  await deny(()=>rpc('detail',{id:friendPost}),'removed friend');
  await as(a);await social('request',{id:b});assert.equal((await social('cancel',{id:b})).removed,true);checks++;
  await social('request',{id:b});await as(b);await social('accept',{id:a});

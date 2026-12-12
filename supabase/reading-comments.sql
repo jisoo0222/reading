@@ -35,9 +35,131 @@ returns boolean language sql stable set search_path='' as $$
 $$;
 revoke all on function public.ddok_can_share_reading_comment(uuid,uuid) from public,anon,authenticated;
 
+create table if not exists public.ddok_book_mate_requests (
+ id uuid primary key default gen_random_uuid(),
+ book_id integer not null references public.ddok_books(id),
+ requester uuid not null references auth.users(id) on delete cascade,
+ recipient uuid not null references auth.users(id) on delete cascade,
+ accepted boolean not null default false,
+ created_at timestamptz not null default now(),
+ updated_at timestamptz not null default now(),
+ check(requester<>recipient)
+);
+create unique index if not exists ddok_book_mate_pair on public.ddok_book_mate_requests
+ (book_id,least(requester,recipient),greatest(requester,recipient));
+create index if not exists ddok_book_mate_recipient on public.ddok_book_mate_requests(recipient,updated_at desc);
+create index if not exists ddok_book_mate_requester on public.ddok_book_mate_requests(requester,updated_at desc);
+alter table public.ddok_book_mate_requests enable row level security;
+revoke all on public.ddok_book_mate_requests from public,anon,authenticated;
+
+create or replace function public.ddok_book_mates(p_action text,p_book integer default null,p_peer uuid default null)
+returns jsonb language plpgsql security definer set search_path='' as $$
+declare u uuid:=auth.uid(); entry public.ddok_book_mate_requests;
+begin
+ if u is null or not exists(select 1 from public.ddok_eligibility where user_id=u)
+  or not exists(select 1 from public.member_settings where id=u and onboarded)
+  or exists(select 1 from public.ddok_account_closures where user_id=u) then
+  raise exception 'login_required' using errcode='42501';
+ end if;
+ if p_action='list' then
+  return coalesce((select jsonb_agg(to_jsonb(rows) order by updated_at desc,id) from (
+   select m.id,m.book_id,b.title as book_title,m.accepted,m.requester=u as outgoing,
+    profile.id as peer_id,coalesce(profile.nickname,'독자') as nickname,m.updated_at
+   from public.ddok_book_mate_requests m
+   join public.ddok_books b on b.id=m.book_id
+   join public.profiles profile on profile.id=case when m.requester=u then m.recipient else m.requester end
+   where (m.requester=u or m.recipient=u)
+    and (p_book=m.book_id or (p_book is null and not m.accepted and m.recipient=u))
+    and public.ddok_can_share_reading_comment(u,profile.id)
+   order by m.updated_at desc,m.id limit 60
+  ) rows),'[]'::jsonb);
+ end if;
+ if p_book is null or p_peer is null or not exists(select 1 from public.ddok_books where id=p_book) then
+  raise exception 'invalid_book_mate' using errcode='22023';
+ end if;
+ perform pg_catalog.pg_advisory_xact_lock(173051,p_book);
+ perform public.ddok_social_lock_pair(u,p_peer);
+ if not public.ddok_can_share_reading_comment(u,p_peer) then
+  raise exception 'reading_friend_required' using errcode='42501';
+ end if;
+ select * into entry from public.ddok_book_mate_requests m
+ where m.book_id=p_book and least(m.requester,m.recipient)=least(u,p_peer)
+  and greatest(m.requester,m.recipient)=greatest(u,p_peer);
+ if p_action='request' then
+  if entry.id is not null then
+   if not entry.accepted and entry.recipient=u then raise exception 'book_mate_accept_required' using errcode='22023';end if;
+   return jsonb_build_object('ok',true);
+  end if;
+  if (select count(*) from public.ddok_book_mate_requests m where m.book_id=p_book
+    and (m.requester=u or (m.recipient=u and m.accepted))
+    and public.ddok_can_share_reading_comment(u,case when m.requester=u then m.recipient else m.requester end))>=3 then
+   raise exception 'book_mate_limit' using errcode='22023';
+  end if;
+  insert into public.ddok_book_mate_requests(book_id,requester,recipient) values(p_book,u,p_peer);
+ elsif p_action='accept' then
+  if entry.id is null or entry.recipient<>u then raise exception 'book_mate_request_required' using errcode='42501';end if;
+  if entry.accepted then return jsonb_build_object('ok',true);end if;
+  if (select count(*) from public.ddok_book_mate_requests m where m.book_id=p_book
+    and (m.requester=u or (m.recipient=u and m.accepted))
+    and public.ddok_can_share_reading_comment(u,case when m.requester=u then m.recipient else m.requester end))>=3 then
+   raise exception 'book_mate_limit' using errcode='22023';
+  end if;
+  update public.ddok_book_mate_requests set accepted=true,updated_at=now() where id=entry.id;
+ elsif p_action='cancel' and not entry.accepted and entry.requester=u
+    or p_action='decline' and not entry.accepted and entry.recipient=u
+    or p_action='leave' and entry.accepted then
+  delete from public.ddok_book_mate_requests where id=entry.id;
+ else
+  raise exception 'book_mate_request_required' using errcode='42501';
+ end if;
+ return jsonb_build_object('ok',true);
+end $$;
+revoke all on function public.ddok_book_mates(text,integer,uuid) from public,anon,authenticated;
+grant execute on function public.ddok_book_mates(text,integer,uuid) to authenticated;
+
+create or replace function public.ddok_remove_book_mates()
+returns trigger language plpgsql security definer set search_path='' as $$
+begin
+ delete from public.ddok_book_mate_requests m
+ where least(m.requester,m.recipient)=least(old.requester,old.recipient)
+  and greatest(m.requester,m.recipient)=greatest(old.requester,old.recipient);
+ return old;
+end $$;
+revoke all on function public.ddok_remove_book_mates() from public,anon,authenticated;
+drop trigger if exists ddok_remove_book_mates on public.ddok_friendships;
+create trigger ddok_remove_book_mates after delete on public.ddok_friendships
+ for each row execute function public.ddok_remove_book_mates();
+
+create or replace function public.ddok_reading_mate_progress(p_book integer,p_peers uuid[])
+returns jsonb language sql stable security definer set search_path='' as $$
+ with viewer as (
+  select m.id from public.member_settings m
+  join public.ddok_eligibility e on e.user_id=m.id
+  where m.id=auth.uid() and m.onboarded
+   and not exists(select 1 from public.ddok_account_closures c where c.user_id=m.id)
+   and cardinality(p_peers) between 1 and 3
+ ), mates as (
+  select s.user_id as id,
+   case when s.state #>> array['reading','ST',b.id::text,'pg'] ~ '^[0-9]{1,6}$'
+    then (s.state #>> array['reading','ST',b.id::text,'pg'])::integer end as page,
+   b.pages
+  from viewer v
+  join public.ddok_books b on b.id=p_book
+  join public.ddok_states s on s.user_id=any(p_peers)
+  where public.ddok_can_share_reading_comment(v.id,s.user_id)
+   and s.state #> '{reading,OPN}' @> jsonb_build_array(b.id)
+   and exists(select 1 from public.ddok_book_mate_requests m where m.book_id=b.id and m.accepted
+    and ((m.requester=v.id and m.recipient=s.user_id) or (m.recipient=v.id and m.requester=s.user_id)))
+ )
+ select coalesce(jsonb_agg(jsonb_build_object('id',id,'page',page) order by id),'[]'::jsonb)
+ from mates where page between 1 and pages
+$$;
+revoke all on function public.ddok_reading_mate_progress(integer,uuid[]) from public,anon,authenticated;
+grant execute on function public.ddok_reading_mate_progress(integer,uuid[]) to authenticated;
+
 create or replace function public.ddok_reading_exchange(p_action text,p_data jsonb default '{}')
 returns jsonb language plpgsql security definer set search_path='' as $$
-declare u uuid:=auth.uid(); peer uuid; target_id uuid; b integer; p integer; para integer; seg integer; content text; result jsonb;
+declare u uuid:=auth.uid(); peer uuid; target_id uuid; b integer; p integer; para integer; seg integer; content text; result jsonb; sent integer;
 begin
  if u is null or exists(select 1 from public.ddok_account_closures where user_id=u) then
   raise exception 'login_required' using errcode='42501';
@@ -53,8 +175,8 @@ begin
   raise exception 'age_confirmation_required' using errcode='42501';
  end if;
 
- if p_action='send' then
-  peer=(p_data->>'peer')::uuid;b=(p_data->>'book')::integer;
+ if p_action in ('send','send_mates') then
+  b=(p_data->>'book')::integer;
   p=(p_data->>'page')::integer;para=(p_data->>'paragraph')::integer;seg=(p_data->>'segment')::integer;
   content=btrim(p_data->>'body');
   if content is null or char_length(content) not between 1 and 2000
@@ -62,6 +184,20 @@ begin
    or not exists(select 1 from public.ddok_books where id=b and p between 1 and pages) then
    raise exception 'invalid_reading_comment' using errcode='22023';
   end if;
+  if p_action='send_mates' then
+   perform pg_catalog.pg_advisory_xact_lock(173051,b);
+   insert into public.ddok_reading_comments(author_id,recipient_id,book_id,page_no,paragraph_no,segment_no,body,spoiler)
+   select u,recipient.id,b,p,para,seg,content,coalesce((p_data->>'spoiler')::boolean,false)
+   from public.ddok_book_mate_requests m
+   cross join lateral (select case when m.requester=u then m.recipient else m.requester end as id) recipient
+   where m.book_id=b and m.accepted and (m.requester=u or m.recipient=u)
+    and public.ddok_can_share_reading_comment(u,recipient.id)
+   on conflict(author_id,recipient_id,book_id,page_no,paragraph_no,segment_no)
+   do update set body=excluded.body,spoiler=excluded.spoiler;
+   get diagnostics sent=row_count;
+   return jsonb_build_object('sent',sent);
+  end if;
+  peer=(p_data->>'peer')::uuid;
   if peer is null then raise exception 'reading_friend_required' using errcode='42501';end if;
   perform public.ddok_social_lock_pair(u,peer);
   if not public.ddok_can_share_reading_comment(u,peer) then
