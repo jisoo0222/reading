@@ -541,6 +541,16 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void reopenOnlineLogin(String start) {
+            if (!("login".equals(start) || "google".equals(start))) return;
+            runOnUiThread(() -> {
+                if (!ASSET_URL.equals(web.getUrl())) return;
+                fallbackLoaded = false;
+                web.loadUrl(PUBLISHED_URL + "?ddok_login=" + start);
+            });
+        }
+
+        @JavascriptInterface
         public void signInInBrowser(String provider, String challenge) {
             if (!("google".equals(provider) || "kakao".equals(provider))
                     || challenge == null || !challenge.matches("[A-Za-z0-9_-]{43}")) return;

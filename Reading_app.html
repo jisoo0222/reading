@@ -3338,6 +3338,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.signup-account .account-form .account-field>input:disabled{opacity:1!important;background:#EFF3EF!important;color:#526A5B}
 #app.signup-account .account-field>input{margin-top:8px!important}
 #app.signup-account .account-field:has(#account-password-confirm){margin-top:20px}
+.password-field{display:grid;min-width:0}
+.password-field>label,.password-field>.password-visibility{grid-area:1/1}
+#app .password-field>label>input{padding-inline-end:56px!important}
+#app.signup-account .password-field{margin-bottom:8px}
+#app.signup-account .password-field>.account-field{margin-bottom:0}
+#app .password-visibility{z-index:1;justify-self:end;align-self:end;display:grid;place-items:center;width:48px;height:48px;padding:0;margin:0 4px 4px 0;border:0;border-radius:8px;background:transparent;color:var(--ink)}
+#app.profile-settings .password-visibility{margin-block-end:0}
+#app .password-visibility:disabled{opacity:.5}
+.password-visibility svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #app.signup-account .account-status,#app.signup-account .account-help{font-size:14px;line-height:1.65;color:#34483B;margin-top:8px}
 #app.signup-account .account-status{margin-bottom:20px}
 #app.signup-account .account-status:empty{display:none}
@@ -5193,7 +5202,12 @@ async function sbBootstrap(){
    if(emailChange&&AUTH_SESSION.provider==='supabase')meEdit();
    return;
   }
-  if(start==='kakao'){sbCleanCallback();loginPage();await kakaoStart();return}
+   if(start==='kakao'||start==='google'||start==='login'){
+    sbCleanCallback();loginPage();
+    if(start==='kakao')await kakaoStart();
+    if(start==='google')googleStart();
+    return;
+   }
   if(start==='signup'){sbCleanCallback();signupAccount();return}
   var stored=JSON.parse(localStorage.getItem(SB_STORAGE)||'null');if(stored&&stored.access_token&&stored.refresh_token){finishLoading=uiLoadingBegin('연결하고 있어요.');SB_SESSION=stored;await sbAdoptMember();return}splash();
  }catch(error){if((!emailSignup||SB_SESSION)&&(error.status===401||error.status===400)){SB_SESSION=null;localStorage.removeItem(SB_STORAGE)}loginPage();authNotice(emailSignup&&!SB_SESSION&&error.status===400?'가입할 때 정한 이메일과 비밀번호로 로그인해 주세요.':error.message||'연결을 확인하고 다시 로그인해 주세요.')}
@@ -6051,6 +6065,7 @@ function accountInfoEdit(kind,draft){
  +'<p class="profile-settings-status is-error" id="credentials-error" role="status"></p><button class="btn profile-settings-submit" type="submit">'+(emailChange?'확인 메일 보내기':'비밀번호 저장')+'</button></form></div>';
  var form=app.querySelector('#profile-credentials'),back=app.querySelector('#profile-settings-back'),button=form.querySelector('button');
  var current=form.querySelector('#credentials-current'),value=form.querySelector('#credentials-value'),confirm=form.querySelector('#credentials-confirm'),error=form.querySelector('#credentials-error');
+ mountPasswordVisibility(form);
  form.querySelector('#credentials-username').value=user.email;back.onclick=function(){meEdit(draft)};
  form.onsubmit=async function(e){
   e.preventDefault();if(button.disabled)return;
@@ -9217,6 +9232,22 @@ function snsConsent(provider,onContinue){
 }
 
 var NEW_ACCOUNT=false,LOGIN_STATE=null,TEST_ACCOUNT_PENDING=false;
+function mountPasswordVisibility(form){
+ form.querySelectorAll('input[type="password"]').forEach(function(input){
+  var label=input.closest('label'),field=document.createElement('div'),button=document.createElement('button');
+  var name=label.textContent.trim();
+  field.className='password-field';label.before(field);field.append(label,button);
+  button.className='password-visibility';button.type='button';button.disabled=input.disabled;
+  button.setAttribute('aria-controls',input.id);
+  function update(){
+   var visible=input.type==='text';
+   button.setAttribute('aria-label',name+(visible?' 숨기기':' 보기'));
+   button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/>'+(visible?'<path d="M4 4l16 16"/>':'')+'</svg>';
+  }
+  button.onclick=function(){input.type=input.type==='password'?'text':'password';update()};
+  update();
+ });
+}
 function signupAccount(address){
  restoreLoginState();app.onclick=null;app.className='app signup-account';window.scrollTo(0,0);
  var cloud=sbCloudPage(),localOnly=cloud?'':' disabled';
@@ -9231,6 +9262,7 @@ function signupAccount(address){
  +'<div class="foot account-footer"><button class="btn" type="submit" form="account-form" id="account-next"'+(cloud?' disabled':'')+'>'+(cloud?'확인 메일 보내기':'배포 앱에서 가입하기')+'</button></div>';
  var form=document.getElementById('account-form'),back=document.getElementById('account-back'),next=document.getElementById('account-next');
  var email=form.querySelector('#account-email'),pw=form.querySelector('#account-password'),again=form.querySelector('#account-password-confirm');
+ mountPasswordVisibility(form);
  if(typeof address==='string')email.value=address;
  var status=form.querySelector('#email-status'),pwStatus=form.querySelector('#password-status');
  var kakao=document.getElementById('signup-kakao'),google=document.getElementById('signup-google'),sending=false;
@@ -9401,6 +9433,7 @@ function loginPage(){
  +'<button class="auth-provider google" id="auth-google" type="button" aria-label="구글로 로그인" title="구글로 로그인"><img src="'+FIGMA_ASSETS.login_img1+'" alt=""></button></div></section>';
  document.getElementById("auth-signup").onclick=signupAccount;
  var form=document.getElementById("login-form"),email=document.getElementById("login-email"),password=document.getElementById("login-password"),submit=document.getElementById("login-submit");
+ mountPasswordVisibility(form);
  function valid(){return email.validity.valid&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)&&password.value.trim().length>0}
  function update(){submit.disabled=!valid()||WEB_SIGN_IN||!!GOOGLE_SIGN_IN}
  form.addEventListener("input",update);form.addEventListener("change",update);form.addEventListener("focusin",update);update();
@@ -9411,7 +9444,11 @@ function loginPage(){
    if(attempt!=='1234'){authNotice('이메일과 비밀번호를 다시 확인해 주세요.');return}
    password.value='';startTestAccount();return
   }
-  if(!sbCloudPage()){authNotice('이 화면에서는 계정 정보를 확인할 수 없어요.\n배포된 똑독에서 로그인해 주세요.');return}
+   if(!sbCloudPage()){
+    if(window.AndroidBridge)authReconnect('login');
+    else authNotice('온라인 똑독을 열면 계정으로 로그인할 수 있어요.','온라인에서 열기',function(){location.assign(SB_CONFIG.redirect+'?ddok_login=login')});
+    return;
+   }
   WEB_SIGN_IN=true;update();submit.setAttribute('aria-busy','true');
   var finishLoading=uiLoadingBegin('연결하고 있어요.');
   try{
@@ -10670,11 +10707,19 @@ async function webSignInStart(provider){
  finally{finishLoading();WEB_SIGN_IN=false}
 }
 function kakaoStart(){return webSignInStart('kakao')}
+function authReconnect(start){
+ authNotice('온라인 화면에 연결하지 못했어요.\n인터넷 연결을 확인한 뒤 다시 열어 주세요.','다시 연결',function(){
+  if(typeof window.AndroidBridge?.reopenOnlineLogin==='function')window.AndroidBridge.reopenOnlineLogin(start);
+  else location.assign(SB_CONFIG.redirect+'?ddok_login='+start);
+ });
+}
 function googleCanSignIn(){return sbCloudPage()&&(!window.AndroidBridge||typeof window.AndroidBridge.signInInBrowser==='function'||typeof window.AndroidBridge.signInWithGoogle==='function')}
 function googleStart(){
  if(GOOGLE_SIGN_IN||WEB_SIGN_IN)return;
  if(!googleCanSignIn()){
-  authNotice(window.AndroidBridge?'최신 똑독 APK를 설치하고 인터넷에 연결한 뒤 다시 시도해 주세요.':'배포된 똑독 앱에서 구글 로그인을 이용할 수 있어요.');
+  if(window.AndroidBridge&&!sbCloudPage())authReconnect('google');
+  else if(window.AndroidBridge)authNotice('이 앱 버전에서는 구글 로그인을 열 수 없어요.\nPlay 스토어에서 똑독을 업데이트해 주세요.');
+  else authNotice('온라인 똑독을 열면 구글로 로그인할 수 있어요.','온라인에서 열기',function(){location.assign(SB_CONFIG.redirect+'?ddok_login=google')});
   return
  }
  if(!window.AndroidBridge||typeof window.AndroidBridge.signInInBrowser==='function')return webSignInStart('google');
@@ -10705,7 +10750,7 @@ async function ddokGoogleSignInResult(result){
   if(attempt.button&&attempt.button.isConnected){attempt.button.disabled=false;attempt.button.removeAttribute('aria-busy');attempt.button.focus()}
  }
 }
-function authNotice(message){var close=pop('<h3 style="white-space:pre-line">'+esc(message)+'</h3><button class="btn" id="auth-notice-close" style="width:100%;margin-top:16px">확인</button>');document.getElementById('auth-notice-close').onclick=close}
+function authNotice(message,actionLabel,action){var close=pop('<h3 style="white-space:pre-line">'+esc(message)+'</h3><button class="btn" id="auth-notice-close" style="width:100%;margin-top:16px">'+esc(actionLabel||'확인')+'</button>');document.getElementById('auth-notice-close').onclick=function(){close();if(action)action()}}
 function sbPreviewNotice(){authNotice('카카오나 구글로 가입해 주세요.')}
 function startTestAccount(){
  cmClearAccount();
