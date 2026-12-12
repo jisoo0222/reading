@@ -502,11 +502,7 @@ insert into public.ddok_books(id,title,pages) values
  (524,'고도 순례 ― 경주',4),
  (525,'설 때의 유쾌와 낳을 때의 고통',14),
  (526,'이러쿵 저러쿵',39),
- (527,'장주와 프랑스',12),
- (528,'3·1 독립선언서',5),
- (529,'부에 이르는 길 (영어 원문)',13),
- (530,'촛불의 과학 · 첫 번째 강의 (영어 원문)',27),
- (531,'훈민정음 해례본',6)
+ (527,'장주와 프랑스',12)
  on conflict(id) do update set title=excluded.title,pages=excluded.pages;
 insert into public.ddok_catalog(id,name,price) values
  ('PN0','접힌 스티커',200),('PN1','타원 스티커',200),('PN2','테이프 스티커',250),
