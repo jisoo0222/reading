@@ -25,6 +25,8 @@ async function main(){
  await db.exec(socialSql);await db.exec(socialSql);
  const readingSql=fs.readFileSync(path.join(root,'supabase/reading-comments.sql'),'utf8');
  await db.exec(readingSql);await db.exec(readingSql);
+ const pushSql=fs.readFileSync(path.join(root,'supabase/push.sql'),'utf8');
+ await db.exec(pushSql);await db.exec(pushSql);
  const ranksSql=fs.readFileSync(path.join(root,'supabase/reading-ranks.sql'),'utf8');
  await db.exec(ranksSql);await db.exec(ranksSql);
  const users=['00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000003','00000000-0000-0000-0000-000000000004'];
@@ -35,6 +37,7 @@ async function main(){
  async function as(u,role=u?'authenticated':null){await db.exec('reset role');await db.query("select set_config('request.jwt.claim.sub',$1,false)",[u||'']);if(role)await db.exec('set role '+role);}
  async function rpc(action,data={}){return (await db.query('select public.ddok_community($1,$2::jsonb) as data',[action,JSON.stringify(data)])).rows[0].data;}
  async function social(action,data={}){return (await db.query('select public.ddok_social($1,$2::jsonb) as data',[action,JSON.stringify(data)])).rows[0].data;}
+ async function friendAlerts(action='list',id=null){return (await db.query('select public.ddok_friend_notifications($1,$2) as data',[action,id])).rows[0].data;}
  async function exchange(action,data={}){return (await db.query('select public.ddok_reading_exchange($1,$2::jsonb) as data',[action,JSON.stringify(data)])).rows[0].data;}
  async function deny(fn,why){await assert.rejects(fn);checks++;}
  for(const u of [a,b,mod]){await as(u);await rpc('confirm_age',{age_band:'14plus'});await rpc('accept_terms',{version:'2026-11-24.1'});}
@@ -144,13 +147,32 @@ async function main(){
  await as(null);await db.query('update public.profiles set discoverable=false where id=$1',[mod]);
  await as(a);
  await deny(()=>social('request',{id:mod}),'hidden profile');
+ const [aDevice,bDevice]=['10000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000002'];
+ const deviceToken='a'.repeat(43);
+ await db.query('select public.ddok_push_device($1,$2,$3)',[aDevice,deviceToken,['friend_accepted']]);
+ await as(b);
+ await db.query('select public.ddok_push_device($1,$2,$3)',[bDevice,deviceToken,['friend_request']]);
+ await as(a);
  assert.equal((await social('request',{id:b})).relation,'sent');checks++;
+ assert.deepEqual(await friendAlerts(),[]);checks++;
  assert.deepEqual((await social('recommend')).users,[]);checks++;
  await deny(()=>social('accept',{id:b}),'sender cannot approve');
  await as(b);assert.deepEqual((await social('list')).incoming.map(p=>p.id),[a]);checks++;
  assert.equal((await social('request',{id:a})).relation,'received');checks++;
+ const incomingAlerts=await friendAlerts();
+ assert.deepEqual(incomingAlerts.map(n=>n.kind),['friend_request']);checks++;
  await deny(()=>rpc('detail',{id:friendPost}),'pending request is not a friend');
  assert.equal((await social('accept',{id:a})).relation,'friend');checks++;
+ assert.deepEqual(await friendAlerts('seen',incomingAlerts[0].id),{ok:true});
+ assert.ok((await friendAlerts())[0].seen_at);checks++;
+ await as(a);
+ assert.deepEqual((await friendAlerts()).map(n=>[n.kind,n.seen_at]),[['friend_accepted',null]]);checks++;
+ assert.deepEqual(await friendAlerts('seen',incomingAlerts[0].id),{ok:false});checks++;
+ for(const [device,recipient,kind] of [[aDevice,a,'friend_accepted'],[bDevice,b,'friend_request']]){
+  const {data}= (await db.query('select public.ddok_device_notifications($1,$2) as data',[device,deviceToken])).rows[0];
+  assert.deepEqual(data.notifications.map(n=>[n.user_id,n.kind]),[[recipient,kind]]);checks++;
+ }
+ await as(b);
  assert.ok((await rpc('feed')).some(p=>p.id===friendPost));checks++;
  const anchor={book:65,page:2,paragraph:0,segment:1},note={...anchor,peer:b,body:'같은 문장을 읽고 남긴 코멘트',spoiler:true};
  await as(null,'anon');await deny(()=>exchange('inbox'),'guest reading inbox');
@@ -181,6 +203,7 @@ async function main(){
  await as(a);await social('request',{id:b});assert.equal((await social('cancel',{id:b})).removed,true);checks++;
  await social('request',{id:b});await as(b);await social('accept',{id:a});
  await rpc('block',{user_id:a});await deny(()=>social('request',{id:a}),'blocked friend');
+ assert.deepEqual(await friendAlerts(),[]);checks++;
  assert.deepEqual((await social('recommend')).users,[]);checks++;
  assert.deepEqual(await exchange('inbox'),[]);checks++;
  assert.deepEqual(await exchange('book',{book:65}),[]);checks++;

@@ -157,6 +157,7 @@ public final class PushNotifications extends JobService {
             case "post_comment": body = "커뮤니티에 새 댓글이 달렸어요."; break;
             case "post_like": body = "누군가 내 글에 좋아요를 눌렀어요."; break;
             case "friend_request": body = "새 친구 신청이 왔어요."; break;
+            case "friend_accepted": body = "보낸 친구 신청이 수락됐어요."; break;
             default: return;
         }
         var manager = context.getSystemService(NotificationManager.class);

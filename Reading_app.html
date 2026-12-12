@@ -2136,6 +2136,11 @@ body:has(.app.hso) #pawf{display:none!important}
 .signup-heading h2{flex:1;text-align:center}
 .consent-popup{position:fixed;inset:0;margin:auto;width:calc(100% - 40px);max-width:372px;max-height:calc(100dvh - 48px);padding:24px;border:0;border-radius:20px;background:var(--card);color:var(--ink);font:inherit;word-break:keep-all;overflow-y:auto;box-shadow:0 16px 48px rgba(0,0,0,.18)}
 .consent-popup::backdrop{background:rgba(0,0,0,.4)}
+.push-offer h2{margin:0;font-size:21px;line-height:1.4}
+.push-offer p{margin:12px 0 0;font-size:14px;line-height:1.65;white-space:pre-line}
+.push-offer .btn.ghost{background:var(--card);border:1px solid var(--bd);color:var(--ink)}
+.push-offer .dbt .btn{flex:1 1 auto;min-width:0;padding-inline:12px;white-space:normal}
+.push-offer-open-settings{width:100%;margin-top:12px}
 #app #home-guide{--guide-dim:#10221966;position:absolute;inset:0;z-index:51;overflow:hidden;pointer-events:none;color:#17241C}
 #home-guide:has(>.home-guide-spot[hidden]){background:var(--guide-dim)}
 .home-guide-spot{position:absolute;border-radius:12px;box-shadow:0 0 0 2px #94D7AD,0 0 0 9999px var(--guide-dim)}
@@ -3998,7 +4003,7 @@ body{font-size:var(--font-body)}
 .login-required .btn{min-height:48px;font-size:16px}
 #app .login-required .btn{background:#174D37!important;border:1px solid #174D37!important;color:#FFFFFF!important}
 #app .login-required .btn.ghost{background:#FFFFFF!important;color:#174D37!important}
-#app.lib .gnc{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+#app.lib .gnc{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 #app.lib .gnt{overflow-wrap:anywhere}
 #app:is(.community,.community-detail,.home-feed) .pt2{font-size:16px!important}
 #app:is(.community,.community-detail,.home-feed) .ph2 .pn small{display:block;line-height:18px;margin:0;white-space:normal;overflow-wrap:anywhere}
@@ -4291,6 +4296,9 @@ dialog.app-loading-screen::backdrop{background:var(--bg)}
 #app .friend-search-head h3{margin:0;font-size:20px;line-height:1.4}
 #app .friend-search-head button{width:48px;min-height:48px;flex:none;border:0;background:none;color:#174D37}
 #app .friend-search-head .ic{width:24px;height:24px}
+#app .friend-search-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-bottom:16px;padding:4px;background:var(--soft);border-radius:12px}
+#app .friend-search-tabs button{min-height:44px;padding:6px 4px;border:0;border-radius:8px;background:transparent;color:var(--ink);font:inherit;font-size:14px;word-break:keep-all}
+#app .friend-search-tabs button[aria-pressed=true]{background:var(--card);color:var(--pri);font-weight:700}
 #app .friend-search-form label{display:block;font-size:14px;font-weight:600;margin-bottom:8px}
 #app .friend-search-field{display:flex;gap:8px;align-items:center}
 #app .friend-search-field input{flex:1;min-width:0;width:100%;min-height:48px;margin:0;font-size:16px;border:1px solid #91A599;border-radius:10px;background:#FFFFFF;color:#17241C;padding:10px 12px}
@@ -4994,6 +5002,7 @@ function quoteSVG(q,bt,au,th,serif){
 var SB_CONFIG={url:'https://zgsodnnlblfnrbcwatvs.supabase.co',key:'sb_publishable_3L-8Yd6v-Mqu2fame76GJQ_63Nji_ov',redirect:'https://jisoo0222.github.io/reading/Reading_app.html'};
 var SB_SESSION=null,SB_REFRESH=null,SB_MEMBER=null,SB_STORAGE='ddok_supabase_session_v1',SB_PKCE='ddok_supabase_pkce_v1',SB_EMAIL_PKCE='ddok_email_change_pkce_v1';
 var SB_SIGNUP_PKCE='ddok_email_signup_pkce_v1:',SB_SIGNUP_LINK_AGE=86400000,SB_ANDROID_PKCE='ddok_android_oauth_pkce_v1';
+var signupEmailSettings=null,signupEmailRetry=new Map();
 var SB_OAUTH_LABELS={kakao:'카카오',google:'구글'};
 function sbPreviewAllowed(){return !window.AndroidBridge&&!sbCloudPage()&&(location.protocol==='file:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')}
 function sbCloudPage(){return location.origin==='https://jisoo0222.github.io'&&location.pathname==='/reading/Reading_app.html'}
@@ -5047,10 +5056,18 @@ async function sbRequest(path,options){
   if(!response.ok){
    var error=new Error(response.status===401?'로그인 시간이 지났어요.\n다시 로그인해 주세요.':response.status===403?'회원 정보 접근 권한을 확인해 주세요.':response.status===429?'요청이 잠시 몰렸어요.\n조금 뒤 다시 시도해 주세요.':'정보를 불러오거나 저장하지 못했어요.\n잠시 후 다시 시도해 주세요.');
    error.status=response.status;error.code=data?.error_code||data?.code;error.detail=data?.message||data?.msg;
+   if(response.status===429)error.retryAfter=Number(response.headers.get('Retry-After'))||60;
    throw error;
   }
   return data;
- }catch(error){if(error.name==='AbortError'||error instanceof TypeError)throw Error('서버에 연결하지 못했어요.\n인터넷 연결을 확인한 뒤 다시 시도해 주세요.');throw error}finally{clearTimeout(timeout);if(finishLoading)finishLoading()}
+ }catch(error){
+  if(error.name==='AbortError'||error instanceof TypeError){
+   var connectionError=new Error('서버에 연결하지 못했어요.\n인터넷 연결을 확인한 뒤 다시 시도해 주세요.');
+   connectionError.code=error.name==='AbortError'?'request_timeout':'network_error';
+   throw connectionError;
+  }
+  throw error;
+ }finally{clearTimeout(timeout);if(finishLoading)finishLoading()}
 }
 function sbAnswersValid(a){return Array.isArray(a)&&a.length===4&&a.every(function(v){return v===null||Number.isInteger(v)&&v>=0&&v<=3})}
 async function sbSaveMember(overrides){
@@ -5092,9 +5109,12 @@ async function sbMakePkce(){
  return {verifier:verifier,challenge:btoa(String.fromCharCode.apply(null,hash)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 }
 async function sbSendSignupEmail(email,password){
- var settings=await sbRequest('/auth/v1/settings',{background:true});
+ var pendingSettings=signupEmailSettings&&Date.now()-signupEmailSettings.at<300000?signupEmailSettings.value:sbRequest('/auth/v1/settings',{background:true}).then(function(value){
+  signupEmailSettings={at:Date.now(),value:value};return value;
+ });
+ var [settings,pair]=await Promise.all([pendingSettings,sbMakePkce()]);
  if(settings.disable_signup||!settings.external?.email||settings.mailer_autoconfirm!==false)throw Error('지금은 이메일로 가입할 수 없어요.\n카카오나 구글로 가입해 주세요.');
- var pair=await sbMakePkce(),flow=crypto.randomUUID(),key=SB_SIGNUP_PKCE+flow,now=Date.now(),redirect=sbEmailRedirect('email-signup',flow);
+ var flow=crypto.randomUUID(),key=SB_SIGNUP_PKCE+flow,now=Date.now(),redirect=sbEmailRedirect('email-signup',flow);
  Object.keys(localStorage).filter(function(k){return k.startsWith(SB_SIGNUP_PKCE)}).forEach(function(k){
   try{if(now-JSON.parse(localStorage.getItem(k)).at<SB_SIGNUP_LINK_AGE)return}catch(e){}
   localStorage.removeItem(k);
@@ -5108,8 +5128,11 @@ async function sbSendSignupEmail(email,password){
   if(result?.access_token||result?.refresh_token||(password!==undefined&&!result?.id&&!result?.user?.id)){
    throw Error('이메일 확인을 시작하지 못했어요.\n잠시 후 다시 시도해 주세요.');
   }
+  signupEmailRetry.set(email,Date.now()+60000);
  }catch(error){
-  localStorage.removeItem(key);
+  // 요청 중 연결이 끊겼더라도 도착한 메일의 확인 링크를 이어서 쓸 수 있어요.
+  if(error.status>=400&&error.status<500)localStorage.removeItem(key);
+  if(error.status===429)signupEmailRetry.set(email,Date.now()+error.retryAfter*1000);
   throw error;
  }
 }
@@ -5260,7 +5283,7 @@ function sbWalletApply(wallet){
  PT=wallet.balance;OWN=wallet.owned;ARCH.points=wallet.points;PS=wallet.day;msSync();archiveSave(true);
 }
 function sbSyncCanApply(){
- return !document.hidden&&!document.querySelector('dialog[open],#dlg')&&(app.classList.contains('hm')||document.getElementById('pme'));
+ return !document.hidden&&!CX_READING_ENTERING&&!document.querySelector('dialog[open],#dlg')&&(app.classList.contains('hm')||document.getElementById('pme'));
 }
 function sbSyncCurrent(sync){return sync===SB_SYNC&&SB_SESSION?.user?.id===sync.uid}
 async function sbSyncConnect(sync){
@@ -5551,6 +5574,7 @@ function currentDdtiType(){
 function ddtiBookProfile(k){
  if(ddtiCatalogFeatures.has(k))return ddtiCatalogFeatures.get(k);
  var genre=genOf(k)[0],quick=DDTI_BOOK_FEATURES[k],sample,length;
+ if(genre===GEN_POETRY)genre=1;
  if(quick){var excerpt=quick();length=excerpt.length;sample=excerpt.sample}
  else{
   var pages=BD[k];sample=pages.slice(0,6).flat(3).join(' ').slice(0,5200);length=pages.length*180;
@@ -5620,13 +5644,13 @@ var M=[["지민",89,"#666161"],["은우",84,"#898585"],["하린",78,"#444141"],[
 var AC=["#4CAE85","#B1AFAE","#666161"];
 function warn(cb,fromShelf){
  if(!AUTH_SESSION.signedIn){if(cb)cb();return}
- if(!OPN.length){if(cb)cb();return}
- if(BK!==DEF)useBk(DEF);var left=TOT-pg;if(left<=0){if(cb)cb();return}
+ var recent=readingBooksInProgress()[0];if(recent===undefined){if(cb)cb();return}
+ var progress=bprog(recent);
  var o=document.createElement("div"),d=document.createElement("div");o.id="ov2";d.id="dlg";d.setAttribute("role","alertdialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-labelledby","dt");
- d.innerHTML='<h3 id="dt">아직 읽고 있는 책이 남았어요.</h3><p>‘'+LB[DEF][0]+'’를 '+left+'쪽('+Math.round(left*100/TOT)+'%) 더 읽으면 완독이에요.<br>그래도 다른 책을 보시겠어요.</p><div class="dbt"><button class="btn ghost" id="dg">그래도 볼래요</button><button class="btn" id="dc">이어서 읽기</button></div>';
+ d.innerHTML='<h3 id="dt">읽고 있는 책이 있어요.</h3><p>『'+esc(LB[recent][0])+'』를 '+progress.c+'% 읽었어요.<br>다른 책을 보시겠어요?</p><div class="dbt"><button class="btn ghost" id="dg">다른 책 보기</button><button class="btn" id="dc">이어서 읽기</button></div>';
  function x(){o.remove();d.remove()}
  o.onclick=x;app.appendChild(o);app.appendChild(d);
- document.getElementById("dg").onclick=function(){x();if(cb)cb()};document.getElementById("dc").onclick=function(){x();if(fromShelf&&window.cxOpenReadingFromDetail)window.cxOpenReadingFromDetail(DEF,null,app.querySelector('[data-k="'+DEF+'"] .book-cover'));else reader()};document.getElementById("dc").focus();
+ document.getElementById("dg").onclick=function(){x();if(cb)cb()};document.getElementById("dc").onclick=function(){x();if(fromShelf&&window.cxOpenReadingFromDetail)window.cxOpenReadingFromDetail(recent,null,app.querySelector('[data-k="'+recent+'"] .book-cover'));else reader(recent)};document.getElementById("dc").focus();
  d.onkeydown=function(e){if(e.key==="Escape")x()}}
 var FR={"지민":1,"은우":1},FRIEND_REQ={},VL=["비공개","친구공개","전체공개"],BC=["#6A4F6A","#B2A5D6","#C9B3C9"],
 PF={"지민":{t:["#슬로우리더","#감정·공감"],g:["고전","인문학","여행"],sv:2,pv:1,b:["느리게 읽는 밤","나의 작은 서재","여행의 이유"],p:["오늘 읽은 문장이 하루 종일 마음에 남았다.","천천히 읽는 시간이 가장 좋다."]},
@@ -5667,7 +5691,10 @@ I.trash="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7";
 var MYT=["#슬로우리더","#논리·분석","#재미형"],MYX=["#소설","#에세이","#새벽독서"],ME="",MEP="",PRIV=0,SHB=[0,1,2,3,4,5,6],SHMAX=24;
 var DEFAULT_PROFILE_NAME="User";
 function profileNickname(){return typeof ME==="string"&&ME.trim()?ME:""}
-function myShelf(){if(NEW_ACCOUNT&&!OPN.length&&!RDB.length)return [];if(BK!==DEF)useBk(DEF);var d=LB[DEF];return[{t:d[0],a:d[1],c:d[2],s:"읽는 중 · "+Math.round(pg*100/TOT)+"%",k:DEF}].concat(RDB.map(function(b,k){return{t:b[0],a:b[1],c:BC[k%3],s:"완독 "+b[3]}}))}
+function myShelf(){
+ var recent=readingBooksInProgress()[0],books=recent===undefined?[]:[{t:LB[recent][0],a:LB[recent][1],c:LB[recent][2],s:"읽는 중 · "+bprog(recent).c+"%",k:recent}];
+ return books.concat(RDB.map(function(b,k){return{t:b[0],a:b[1],c:BC[k%3],s:"완독 "+b[3]}}));
+}
 function bkTile(b){return'<div class="bkm"><div class="c" style="background:'+b.c+'"></div><p>'+b.t+'</p><small>'+b.s+'</small></div>'}
 function shelfHTML(L){var H=[128,112,136,120,104,132,116,124,108,130],rows=[];for(var i=0;i<L.length;i+=5)rows.push(L.slice(i,i+5));while(rows.length<3)rows.push([]);
  return'<div class="sfw">'
@@ -5783,12 +5810,16 @@ function realFriendProfile(peer){
  closeButton.onclick=function(){x();restoreFocus()};
  closeButton.focus();
 }
-function friendSearch(back,initial){
- if(!requireLogin('친구를 찾으려면',function(){friendSearch(back,initial)}))return;
+function friendSearch(back,initial,initialSection){
+ if(!requireLogin('친구를 찾으려면',function(){friendSearch(back,initial,initialSection)}))return;
  var trigger=document.activeElement,query=initial||'',timer=null,version=0,composing=false,previousScroll=app.querySelector('.sc')?app.querySelector('.sc').scrollTop:0;
- var x=pop('<div class="friend-search-head"><h3 id="friend-search-title">친구 찾기</h3><button type="button" id="friend-search-close" aria-label="닫기">'+ic('close')+'</button></div><form class="friend-search-form" id="friend-search-form"><label for="friend-search-input">닉네임</label><div class="friend-search-field"><input type="search" id="friend-search-input" maxlength="10" autocomplete="off" placeholder="닉네임으로 찾기"><button type="submit" aria-label="검색">'+ic('search')+'</button></div></form><p class="friend-search-note" id="friend-search-status" role="status" aria-live="polite"></p><div class="friend-search-results" id="friend-search-results"></div>');
+ var section=initialSection||'find',tabs=[['find','친구 찾기'],['outgoing','보낸 신청'],['incoming','받은 신청']];
+ var x=pop('<div class="friend-search-head"><h3 id="friend-search-title">친구</h3><button type="button" id="friend-search-close" aria-label="닫기">'+ic('close')+'</button></div>'
+  +'<div class="friend-search-tabs" role="group" aria-label="친구 메뉴">'+tabs.map(function(tab){return '<button type="button" data-section="'+tab[0]+'" aria-pressed="'+(section===tab[0])+'">'+tab[1]+'</button>'}).join('')+'</div>'
+  +'<form class="friend-search-form" id="friend-search-form"><label for="friend-search-input">닉네임</label><div class="friend-search-field"><input type="search" id="friend-search-input" maxlength="10" autocomplete="off" placeholder="닉네임으로 찾기"><button type="submit" aria-label="검색">'+ic('search')+'</button></div></form><p class="friend-search-note" id="friend-search-status" role="status" aria-live="polite"></p><div class="friend-search-results" id="friend-search-results"></div>');
  var d=document.getElementById('dlg'),overlay=document.getElementById('ov2'),input=d.querySelector('input'),status=d.querySelector('#friend-search-status'),results=d.querySelector('#friend-search-results');d.classList.add('friend-search');d.setAttribute('aria-labelledby','friend-search-title');input.value=query;
- function close(refresh){clearTimeout(timer);version++;x();if(refresh!==false&&typeof back==='function'){back();var sc=app.querySelector('.sc');if(sc)sc.scrollTop=previousScroll;var add=document.getElementById('pfa');if(add)add.focus({preventScroll:true})}else if(trigger&&trigger.isConnected)trigger.focus()}
+ var form=d.querySelector('form'),menu=d.querySelector('.friend-search-tabs');form.hidden=section!=='find';
+ function close(refresh){clearTimeout(timer);version++;x();if(refresh!==false&&typeof back==='function'){back();var sc=app.querySelector('.sc');if(sc)sc.scrollTop=previousScroll}if(trigger?.isConnected)trigger.focus({preventScroll:true});else document.getElementById('pfa')?.focus({preventScroll:true})}
  function message(text,login){status.textContent=text;results.innerHTML=login?'<button class="btn" id="friend-search-login" style="width:100%;margin-top:8px">로그인하기</button>':'';var b=d.querySelector('#friend-search-login');if(b)b.onclick=function(){close(false);loginPage()}}
  var ownType=currentDdtiType();
  function row(user){
@@ -5803,8 +5834,13 @@ function friendSearch(back,initial){
   var note=failed?'추천 친구를 불러오지 못했어요.':!type?'DDTI를 알아보면 성향이 비슷한 친구를 만날 수 있어요.':'지금은 성향이 비슷한 새 친구가 없어요.';
   return '<h4>DDTI 추천 친구</h4>'+(users.length?'<div role="list">'+users.map(row).join('')+'</div>':'<p class="friend-search-note">'+note+'</p>');
  }
+ function requestList(users){
+  status.textContent='';
+  results.innerHTML=users.length?'<div role="list">'+users.map(row).join('')+'</div>':'<p class="friend-search-note">'+(section==='incoming'?'받은 친구 신청이 없어요.':'보낸 친구 신청이 없어요.')+'</p>';
+ }
  function previewSearch(){
   var members=previewFriendMembers(),q=query.normalize('NFC').toLocaleLowerCase('ko'),found=q?members.filter(function(m){return m.nickname.normalize('NFC').toLocaleLowerCase('ko').includes(q)}):[];
+  if(section!=='find'){requestList(section==='outgoing'?members.filter(function(m){return m.relation==='sent'}):[]);return}
   var suggested=ddtiPeerOrder(members.filter(function(m){return m.relation==='none'&&ddtiSharedAxes(ownType,m.type).length&&!found.some(function(f){return f.id===m.id})}),ownType);
   status.textContent=q?(found.length?found.length+'명의 독자를 찾았어요.':'해당 닉네임의 독자를 찾지 못했어요.'):'찾고 싶은 친구의 닉네임을 입력해 주세요.';
   results.innerHTML=(q?'<h4>검색 결과</h4><div role="list">'+found.map(row).join('')+'</div>':'')+suggestionsMarkup(suggested,ownType,false);
@@ -5815,37 +5851,44 @@ function friendSearch(back,initial){
   var finishLoading=background?null:uiLoadingBegin();
   status.textContent='';results.innerHTML='';results.setAttribute('aria-busy','true');
   try{
-   if(!query){
-    var [summary,recommended]=await Promise.all([realSocialRequest('list'),realSocialRequest('recommend').catch(function(){return null})]);if(!d.isConnected||request!==version)return;
+   if(section!=='find'||!query){
+    var [summary,recommended]=await Promise.all([realSocialRequest('list'),section==='find'?realSocialRequest('recommend').catch(function(){return null}):null]);
+    if(!d.isConnected||request!==version)return;
     REAL_SOCIAL.friends=summary.friends;REAL_SOCIAL.incoming=summary.incoming;REAL_SOCIAL.authenticated=true;REAL_SOCIAL.status='ready';REAL_SOCIAL.at=Date.now();
+    if(section!=='find'){requestList(summary[section]);return}
     if(recommended)ownType=recommended.type||'';
     status.textContent='찾고 싶은 친구의 닉네임을 입력해 주세요.';
-    results.innerHTML=suggestionsMarkup(recommended?.users||[],ownType,!recommended)+[['받은 친구 신청',summary.incoming],['보낸 친구 신청',summary.outgoing],['내 친구',ddtiPeerOrder(summary.friends,ownType)]].map(function(group){
-     return group[1].length?'<h4>'+group[0]+' '+group[1].length+'</h4><div role="list">'+group[1].map(row).join('')+'</div>':''
-    }).join('');
+    results.innerHTML=suggestionsMarkup(recommended?.users||[],ownType,!recommended)+(summary.friends.length?
+     '<h4>내 친구 '+summary.friends.length+'</h4><div role="list">'+ddtiPeerOrder(summary.friends,ownType).map(row).join('')+'</div>':'');
     return
    }
    var data=await realSocialRequest('search',{query:query});if(!d.isConnected||request!==version)return;
    status.textContent=data.users.length?data.users.length+'명의 독자를 찾았어요.':'해당 닉네임의 가입 계정을 찾지 못했어요.';results.innerHTML='<div role="list">'+data.users.map(row).join('')+'</div>';
-  }catch(e){if(d.isConnected&&request===version)message(e.status===401?e.message:'검색을 마치지 못했어요.\n잠시 후 다시 검색해 주세요.',e.status===401)}
+  }catch(e){if(d.isConnected&&request===version)message(e.status===401?e.message:'목록을 불러오지 못했어요.\n잠시 후 다시 시도해 주세요.',e.status===401)}
   finally{if(request===version)results.removeAttribute('aria-busy');if(finishLoading)finishLoading()}
  }
  d.querySelector('#friend-search-close').onclick=function(){close(true)};overlay.onclick=function(){close(true)};
+ menu.onclick=function(e){
+  var choice=e.target.closest('[data-section]');if(!choice||section===choice.dataset.section)return;
+  section=choice.dataset.section;form.hidden=section!=='find';
+  menu.querySelectorAll('button').forEach(function(button){button.setAttribute('aria-pressed',String(button===choice))});search(true);
+ };
  function scheduleSearch(){clearTimeout(timer);timer=setTimeout(function(){search(true)},250)}
  d.querySelector('form').onsubmit=function(e){e.preventDefault();if(!composing)search()};input.oncompositionstart=function(){composing=true};input.oncompositionend=function(){composing=false;scheduleSearch()};input.oninput=function(){version++;if(!composing)scheduleSearch()};
  results.onclick=async function(e){var button=e.target.closest('[data-action]');if(!button)return;var card=button.closest('[data-user]'),id=card.dataset.user,action=button.dataset.action;card.querySelectorAll('button').forEach(function(b){b.disabled=true});status.textContent='';
   if(!realSocialMode()){var member=previewFriendMembers().find(function(m){return m.id===id});if(!member)return;FRIEND_REQ[member.nickname]=true;previewSearch();status.textContent='친구 신청을 보냈어요.';input.focus();return}
   var finishLoading=uiLoadingBegin();
   try{
-   var response=await realSocialRequest(action,{id:id});await loadRealFriends(true);if(!d.isConnected)return;await search(true);if(!d.isConnected)return;
+   var response=await realSocialRequest(action,{id:id});if(section==='find'&&query)await loadRealFriends(true);
+   refreshFriendAlerts(false);if(!d.isConnected)return;await search(true);if(!d.isConnected)return;
    var messages={request:'친구 신청을 보냈어요.',accept:'친구가 되었어요.',decline:'친구 신청을 거절했어요.',cancel:'친구 신청을 취소했어요.',remove:'친구 관계를 끊었어요.'};
    status.textContent=action==='request'&&response.relation==='received'?'이 독자에게서 온 친구 신청을 확인해 주세요.':messages[action];
-   finishLoading();var next=Array.from(results.querySelectorAll('[data-user]')).find(function(r){return r.dataset.user===id});var focus=next&&next.querySelector('button:not(:disabled)');(focus||input).focus();
+   finishLoading();var next=Array.from(results.querySelectorAll('[data-user]')).find(function(r){return r.dataset.user===id});var focus=next&&next.querySelector('button:not(:disabled)');(focus||(form.hidden?menu.querySelector('[aria-pressed=true]'):input)).focus();
   }
   catch(error){if(d.isConnected){if(error.status===401){message(error.message,true);return}card.querySelectorAll('button').forEach(function(b){b.disabled=false});status.textContent='친구 신청을 처리하지 못했어요.\n잠시 후 다시 시도해 주세요.'}}
   finally{finishLoading()}
  };
- d.onkeydown=function(e){if(e.key==='Escape'){e.preventDefault();close(true);return}if(e.key==='Tab'){var controls=Array.from(d.querySelectorAll('button:not(:disabled),input')),first=controls[0],last=controls[controls.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}};search();input.focus();
+ d.onkeydown=function(e){if(e.key==='Escape'){e.preventDefault();close(true);return}if(e.key==='Tab'){var controls=Array.from(d.querySelectorAll('button:not(:disabled),input')).filter(function(control){return !control.closest('[hidden]')}),first=controls[0],last=controls[controls.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}};search();(form.hidden?menu.querySelector('[aria-pressed=true]'):input).focus();
 }
 function frList(addOnly,back){
  addOnly=addOnly===true;
@@ -7341,7 +7384,7 @@ function bookDt(k,back,go){
  var mt=bkMatch(k);
  var b=LB[k],c=-1,ci;app.className="app";for(ci in CB)if(CB[ci].indexOf(k)>-1){c=+ci;break}
  var d=BD[k],original=PUBLIC_DOMAIN_BOOKS[k],opening="";
- var cat=original?GEN[original[2]]:c>-1?(KD[c][0]?KD[c][0]+" ":"")+KD[c][1]:"문학";
+ var cat=original?GEN[genOf(k)[0]]:c>-1?(KD[c][0]?KD[c][0]+" ":"")+KD[c][1]:"문학";
  for(var a=0;a<d.length&&!opening;a++)for(var q=0;q<d[a].length;q++){
   var line=d[a][q].join(" ").trim();
   if(line&&line!==b[0]&&(original||/[.?!。”"」’]$/.test(line))){opening=line;break}
@@ -7372,13 +7415,44 @@ function ntfT(n){
  if(!goal)return "오늘은 쉬는 날이에요.";
  return GOAL?"오늘 목표 "+goal+"쪽, 아직 읽을 시간이 남았어요.\n이어 읽어 볼까요?":"오늘도 한 쪽만 가볍게 읽어 볼까요?";
 }
-var READING_ALERTS={user:null,rows:[],pending:null},readingBookView=null;
+var READING_ALERTS={user:null,rows:[],pending:null},FRIEND_ALERTS={user:null,rows:[],pending:null},readingBookView=null,CX_READING_ENTERING=false;
 function readingUser(){return realSocialMode()?SB_SESSION.user?.id:null}
 function readingExchange(action,data){
  return sbRequest('/rest/v1/rpc/ddok_reading_exchange',{member:true,background:true,body:{p_action:action,p_data:data||{}}});
 }
 function readingAlertText(note){return (note.peer_name||'독자')+'님이 『'+note.book_title+'』에 코멘트를 남겼어요.'}
 function readingAlerts(){return READING_ALERTS.user===readingUser()?READING_ALERTS.rows:[]}
+function friendAlerts(){return FRIEND_ALERTS.user===readingUser()?FRIEND_ALERTS.rows:[]}
+function friendAlertText(alert){
+ return alert.actor_name+(alert.kind==='friend_accepted'?'님이 친구 신청을 수락했어요.':'님에게서 친구 신청이 왔어요.');
+}
+function friendAlertRequest(action,id){
+ return sbRequest('/rest/v1/rpc/ddok_friend_notifications',{member:true,background:true,body:{p_action:action,p_id:id||null}});
+}
+function updateInbox(previous,rows){
+ var bell=app.querySelector('#cx-notice'),dot=bell?.querySelector('.cx-dot');
+ if(bell&&unread()&&!dot)bell.insertAdjacentHTML('beforeend','<i class="cx-dot"></i>');
+ else if(dot&&!unread())dot.remove();
+ if(!app.classList.contains('notification-page')||JSON.stringify(previous)===JSON.stringify(rows)||app.querySelector('#dlg,.ntr:disabled,#nall:disabled[data-busy]'))return;
+ var focus=document.activeElement,filter=app.querySelector('#ntc'),scroll=filter?.scrollLeft;
+ var selector=focus?.dataset.readingAlert?'[data-reading-alert="'+focus.dataset.readingAlert+'"]':focus?.dataset.friendAlert?'[data-friend-alert="'+focus.dataset.friendAlert+'"]':focus?.id?'#'+focus.id:'';
+ drawInbox(NFC,focus?.closest('#ntc')?scroll:undefined);
+ if(selector)app.querySelector(selector)?.focus({preventScroll:true});
+}
+function refreshFriendAlerts(notify){
+ var user=readingUser();if(!user)return;
+ if(FRIEND_ALERTS.user!==user)FRIEND_ALERTS={user:user,rows:[],pending:null};
+ var state=FRIEND_ALERTS;if(state.pending)return state.pending;
+ state.pending=friendAlertRequest('list').then(function(rows){
+  if(state!==FRIEND_ALERTS||user!==readingUser())return;
+  var previous=state.rows,known=new Set(previous.map(function(alert){return alert.id}));
+  state.rows=rows;
+  var fresh=rows.find(function(alert){return !alert.seen_at&&!known.has(alert.id)});
+  if(notify&&fresh&&ALM.fr&&!app.querySelector('dialog[open],#sheet.on,#dlg'))ptToast(friendAlertText(fresh),'info',3500);
+  updateInbox(previous,rows);
+ }).catch(function(){}).finally(function(){state.pending=null});
+ return state.pending;
+}
 function refreshReadingAlerts(notify){
  var user=readingUser();if(!user)return;
  if(READING_ALERTS.user!==user)READING_ALERTS={user:user,rows:[],pending:null};
@@ -7389,19 +7463,12 @@ function refreshReadingAlerts(notify){
   var previous=state.rows,known=new Set(previous.map(function(note){return note.id}));
   state.rows=rows;
   var fresh=rows.find(function(note){return !note.seen_at&&!known.has(note.id)});
-  var bell=app.querySelector('#cx-notice');
-  if(bell){var dot=bell.querySelector('.cx-dot');if(unread()&&!dot)bell.insertAdjacentHTML('beforeend','<i class="cx-dot"></i>');else if(dot&&!unread())dot.remove()}
   if(notify&&fresh&&ALM.pp&&!app.querySelector('dialog[open],#sheet.on,#dlg'))ptToast(readingAlertText(fresh),'info',3500);
-  if(app.classList.contains('notification-page')&&JSON.stringify(previous)!==JSON.stringify(rows)&&!app.querySelector('.ntr:disabled,#nall:disabled[data-busy]')){
-   var focus=document.activeElement,filter=app.querySelector('#ntc'),scroll=filter?.scrollLeft;
-   var selector=focus?.dataset.readingAlert?'[data-reading-alert="'+focus.dataset.readingAlert+'"]':focus?.id?'#'+focus.id:'';
-   drawInbox(NFC,focus?.closest('#ntc')?scroll:undefined);
-   if(selector)app.querySelector(selector)?.focus({preventScroll:true});
-  }
+  updateInbox(previous,rows);
  }).catch(function(){}).finally(function(){state.pending=null});
  return state.pending;
 }
-function unread(){return NTF.filter(function(n){return!n.rd}).length+REQ.filter(function(r){return r.st===0}).length+readingAlerts().filter(function(n){return !n.seen_at}).length}
+function unread(){return NTF.filter(function(n){return!n.rd}).length+REQ.filter(function(r){return r.st===0}).length+readingAlerts().concat(friendAlerts()).filter(function(n){return !n.seen_at}).length}
 var NFC="all",NCAT=[["all","전체"],["fr","친구"],["rm","독서"],["pp","커뮤니티"],["pt","포인트"]];
 function bindCategoryFilters(filters,onPick){
  var buttons=Array.from(filters.children);
@@ -7426,23 +7493,28 @@ function bindCategoryFilters(filters,onPick){
  };
  updateEdges();
 }
-function inbox(c,filterScroll){drawInbox(c,filterScroll);refreshReadingAlerts(false)}
+function inbox(c,filterScroll){drawInbox(c,filterScroll);refreshReadingAlerts(false);refreshFriendAlerts(false)}
 function drawInbox(c,filterScroll){if(typeof c==="string")NFC=c;
  app.className="app notification-page";
  var notes=readingAlerts(),newNotes=notes.filter(function(n){return !n.seen_at}).length;
+ var friendNotes=friendAlerts(),newFriendNotes=friendNotes.filter(function(n){return !n.seen_at}).length;
  var VIS=NTF.map(function(n,i){return i}).filter(function(i){return NFC==="all"||NTF[i].k===NFC});
  var exchanges=(NFC==="all"||NFC==="rm")?notes.map(function(n){
   return '<button class="ntr'+(n.seen_at?'':' new')+'" data-reading-alert="'+esc(n.id)+'"><span class="nti">'+ic('chat')+'</span><span class="ntx"><b>'+esc(readingAlertText(n))+'</b><small>'+n.page_no+'쪽 · '+new Date(n.created_at).toLocaleDateString('ko-KR')+'</small></span>'+(n.seen_at?'':'<i class="ntd" aria-label="읽지 않음"></i>')+'</button>';
  }).join(''):'';
- app.innerHTML='<div class="sh2"><button class="ib" id="nb0" aria-label="뒤로">'+ic("back")+'</button><h2>알림</h2><button class="nall" id="nall"'+(NTF.some(function(n){return !n.rd})||newNotes?'':' disabled')+'>모두 읽기</button></div>'
+ var social=(NFC==="all"||NFC==="fr")?friendNotes.map(function(n){
+  return '<button class="ntr'+(n.seen_at?'':' new')+'" data-friend-alert="'+esc(n.id)+'"><span class="nti">'+ic('users')+'</span><span class="ntx"><b>'+esc(friendAlertText(n))+'</b><small>'+new Date(n.created_at).toLocaleDateString('ko-KR')+'</small></span>'+(n.seen_at?'':'<i class="ntd" aria-label="읽지 않음"></i>')+'</button>';
+ }).join(''):'';
+ app.innerHTML='<div class="sh2"><button class="ib" id="nb0" aria-label="뒤로">'+ic("back")+'</button><h2>알림</h2><button class="nall" id="nall"'+(NTF.some(function(n){return !n.rd})||newNotes||newFriendNotes?'':' disabled')+'>모두 읽기</button></div>'
  +(REQ.length?(function(){var nw=REQ.filter(function(r){return r.st===0}).length;return'<button class="ntm" id="ntm"><span class="nti">'+envSvg(0)+'</span><span class="ntx"><b>우체통</b><small>새 편지 '+nw+'통</small></span>'+(nw?'<i class="ntd" aria-label="새 편지"></i>':'')+ic("next")+'</button>'})():'')
- +'<div class="category-filters" role="group" aria-label="알림 분류" id="ntc">'+NCAT.map(function(t){var u=NTF.filter(function(n){return !n.rd&&(t[0]==="all"||n.k===t[0])}).length+(t[0]==="all"||t[0]==="rm"?newNotes:0);return'<button type="button" data-kind="'+t[0]+'" aria-pressed="'+(NFC===t[0])+'">'+t[1]+(u?'<i class="ntu" aria-label="읽지 않음 '+u+'개">'+u+'</i>':'')+'</button>'}).join("")+'</div>'
- +(VIS.length||exchanges?'<div class="ntl">'+exchanges+VIS.map(function(i){var n=NTF[i];return'<button class="ntr'+(n.rd?"":" new")+'" data-i="'+i+'"><span class="nti">'+ic(NIC[n.k])+'</span><span class="ntx"><b>'+esc(ntfT(n))+'</b><small>'+n.tm+'</small></span>'+(n.rd?'':'<i class="ntd" aria-label="읽지 않음"></i>')+'</button>'}).join("")+'</div>':'<div class="emp">새 알림이 없어요.</div>');
+ +'<div class="category-filters" role="group" aria-label="알림 분류" id="ntc">'+NCAT.map(function(t){var u=NTF.filter(function(n){return !n.rd&&(t[0]==="all"||n.k===t[0])}).length+(t[0]==="all"||t[0]==="rm"?newNotes:0)+(t[0]==="all"||t[0]==="fr"?newFriendNotes:0);return'<button type="button" data-kind="'+t[0]+'" aria-pressed="'+(NFC===t[0])+'">'+t[1]+(u?'<i class="ntu" aria-label="읽지 않음 '+u+'개">'+u+'</i>':'')+'</button>'}).join("")+'</div>'
+ +(VIS.length||exchanges||social?'<div class="ntl">'+social+exchanges+VIS.map(function(i){var n=NTF[i];return'<button class="ntr'+(n.rd?"":" new")+'" data-i="'+i+'"><span class="nti">'+ic(NIC[n.k])+'</span><span class="ntx"><b>'+esc(ntfT(n))+'</b><small>'+n.tm+'</small></span>'+(n.rd?'':'<i class="ntd" aria-label="읽지 않음"></i>')+'</button>'}).join("")+'</div>':'<div class="emp">새 알림이 없어요.</div>');
  document.getElementById("nb0").onclick=home;var ntm=document.getElementById("ntm");if(ntm)ntm.onclick=function(){var c=NFC;mailPg(function(){inbox(c)})};
  document.getElementById("nall").onclick=async function(){
   this.disabled=true;this.dataset.busy='1';
   try{
-   if(newNotes){await readingExchange('seen_all');if(!this.isConnected)return;notes.forEach(function(note){note.seen_at=note.seen_at||new Date().toISOString()})}
+   await Promise.all([newNotes?readingExchange('seen_all'):null,newFriendNotes?friendAlertRequest('seen_all'):null]);if(!this.isConnected)return;
+   notes.concat(friendNotes).forEach(function(note){note.seen_at=note.seen_at||new Date().toISOString()});
    NTF.forEach(function(n){n.rd=1});inbox(NFC);
   }catch(error){if(this.isConnected){this.disabled=false;delete this.dataset.busy;ptToast(error.message,'info')}}
  };
@@ -7452,6 +7524,17 @@ function drawInbox(c,filterScroll){if(typeof c==="string")NFC=c;
   filters.scrollLeft=filterScroll;
  }
  bindCategoryFilters(filters,function(kind){inbox(kind,filters.scrollLeft)});
+ app.querySelectorAll('[data-friend-alert]').forEach(function(button){button.onclick=async function(){
+  var note=friendNotes.find(function(n){return n.id===button.dataset.friendAlert});if(!note)return;
+  button.disabled=true;
+  try{
+   if(!note.seen_at){await friendAlertRequest('seen',note.id);note.seen_at=new Date().toISOString()}
+  }catch(error){}
+  if(!button.isConnected)return;
+  button.disabled=false;drawInbox(NFC,filters.scrollLeft);
+  app.querySelector('[data-friend-alert="'+note.id+'"]')?.focus({preventScroll:true});
+  friendSearch(function(){inbox(NFC,filters.scrollLeft)},'',note.kind==='friend_request'?'incoming':'find');
+ }});
  app.querySelectorAll('[data-reading-alert]').forEach(function(button){button.onclick=async function(){
   var note=notes.find(function(n){return n.id===button.dataset.readingAlert});
   if(!hasReadableBook(note.book_id)){ptToast('이 책의 본문을 열 수 없어요.','info');return}
@@ -7489,13 +7572,13 @@ function bmPop(done){
  document.getElementById("bcl").onclick=function(e){var b=e.target.closest("button");if(b){c=CL[+b.dataset.i];r()}};
  document.getElementById("bcx").onclick=x;
  document.getElementById("bap").onclick=function(){BMV={c:c,p:p?BP[p]:""};AP.BM=null;x();if(done)done()}}
-var ALM={rm:1,pp:1,cm:1,fr:0,pt:0},
-AL=[["rm","독서 리마인드","매일 저녁 9시에 이어 읽기를 알려줘요."],["pp","핑퐁 알림","메이트가 코멘트를 남기면 알려줘요."],["cm","커뮤니티 알림","내 글의 댓글과 좋아요를 알려줘요."],["fr","친구 요청","친구 요청과 독서 메이트 추천을 알려줘요."],["pt","포인트·이벤트","포인트 적립과 이벤트 소식을 알려줘요."]];
-var devicePushPending=null,devicePushCalls=new Map(),devicePushEnabled=false;
+var ALM={rm:1,pp:1,cm:1,fr:1,pt:0},
+AL=[["rm","독서 리마인드","매일 저녁 9시에 이어 읽기를 알려줘요."],["pp","핑퐁 알림","메이트가 코멘트를 남기면 알려줘요."],["cm","커뮤니티 알림","내 글의 댓글과 좋아요를 알려줘요."],["fr","친구 신청","받은 친구 신청과 내 신청의 수락을 알려줘요."],["pt","포인트·이벤트","포인트 적립과 이벤트 소식을 알려줘요."]];
+var devicePushPending=null,devicePushCalls=new Map(),devicePushEnabled=false,devicePushOffered=new Set();
 function devicePushBridge(){return typeof window.AndroidBridge?.requestPushToken==='function'?window.AndroidBridge:null}
 function devicePushKey(user){return 'ddok_notifications:'+user}
 function loadNotificationSettings(){
- ALM={rm:1,pp:1,cm:1,fr:0,pt:0};devicePushEnabled=false;
+ ALM={rm:1,pp:1,cm:1,fr:1,pt:0};devicePushEnabled=false;
  var user=readingUser();if(!user)return;
  try{
   var saved=JSON.parse(localStorage.getItem(devicePushKey(user))||'null');
@@ -7510,7 +7593,7 @@ function saveNotificationSettings(){
   device:devicePushEnabled,alerts:Object.fromEntries(AL.map(function(a){return [a[0],!!ALM[a[0]]]}))
  }))}catch(e){}
 }
-window.ddokPushResult=function(id,status,token){devicePushCalls.get(id)?.({status:status,token:token})};
+window.ddokPushResult=function(id,status,token,friendAccepted){devicePushCalls.get(id)?.({status:status,token:token,friendAccepted:friendAccepted===true})};
 function requestDevicePushToken(bridge,prompt){
  return new Promise(function(resolve){
   var id=crypto.randomUUID(),timer=setTimeout(function(){finish({status:'error'})},120000);
@@ -7528,7 +7611,7 @@ function devicePushRequest(record){
  return sbRequest('/rest/v1/rpc/ddok_push_device',{member:true,background:true,body:{p_installation:devicePushInstallation(),p_token:record.token||null,p_kinds:record.kinds||[]}});
 }
 function disableNativeNotifications(){devicePushBridge()?.configurePush('','','','')}
-function deviceNotificationKinds(){return [...(ALM.pp?['reading_comment']:[]),...(ALM.cm?['post_comment','post_like']:[]),...(ALM.fr?['friend_request']:[])]}
+function deviceNotificationKinds(friendAccepted){return [...(ALM.pp?['reading_comment']:[]),...(ALM.cm?['post_comment','post_like']:[]),...(ALM.fr?['friend_request']:[]),...(ALM.fr&&friendAccepted?['friend_accepted']:[])]}
 function syncDevicePush(prompt){
  var bridge=devicePushBridge(),user=readingUser();
  if(!bridge||!user)return Promise.resolve('unavailable');
@@ -7538,7 +7621,7 @@ function syncDevicePush(prompt){
    var result=await requestDevicePushToken(bridge,prompt);
    if(user!==readingUser()||!prompt&&!devicePushEnabled)return 'error';
    if(result.status!=='ready')return result.status;
-   var kinds=deviceNotificationKinds();
+   var kinds=deviceNotificationKinds(result.friendAccepted);
    await devicePushRequest({token:result.token,kinds:kinds});
    if(user!==readingUser()||!prompt&&!devicePushEnabled)return 'error';
    bridge.configurePush(user,devicePushInstallation(),SB_CONFIG.key,kinds.join(','));
@@ -7547,6 +7630,41 @@ function syncDevicePush(prompt){
   }catch(e){return 'error'}
  })().finally(function(){devicePushPending=null});
  return devicePushPending;
+}
+function offerDevicePush(onClose){
+ var bridge=devicePushBridge(),user=readingUser(),key='ddok_push_offer_v1:'+user;
+ if(!bridge||!user||devicePushEnabled||devicePushOffered.has(user)||!app.classList.contains('hm')||app.querySelector('dialog[open],#dlg,#home-guide'))return false;
+ try{if(localStorage.getItem(key)==='1')return false}catch(e){}
+ var dialog=document.createElement('dialog');
+ dialog.className='consent-popup push-offer';
+ dialog.setAttribute('aria-labelledby','push-offer-title');
+ dialog.setAttribute('aria-describedby','push-offer-copy');
+ dialog.innerHTML='<h2 id="push-offer-title" tabindex="-1" autofocus>휴대폰으로 알림을 받을까요?</h2>'
+  +'<p id="push-offer-copy">친구 신청과 수락, 책 코멘트, 내 글의 댓글과 좋아요를 알려 드려요.<br>마이페이지의 알림 설정에서 언제든 바꿀 수 있어요.</p>'
+  +'<p id="push-offer-status" role="status" hidden></p>'
+  +'<button class="btn ghost push-offer-open-settings" type="button" hidden>기기 알림 설정 열기</button>'
+  +'<div class="dbt"><button class="btn ghost" data-push-later type="button">나중에</button><button class="btn" data-push-allow type="button">알림 받기</button></div>';
+ var enable=dialog.querySelector('[data-push-allow]'),later=dialog.querySelector('[data-push-later]'),status=dialog.querySelector('#push-offer-status'),settings=dialog.querySelector('.push-offer-open-settings');
+ var busy=false;
+ function close(){dialog.close();dialog.remove();onClose?.()}
+ later.onclick=close;
+ dialog.addEventListener('cancel',function(event){event.preventDefault();if(!busy)close()});
+ settings.onclick=function(){bridge.openNotificationSettings()};
+ enable.onclick=async function(){
+  busy=enable.disabled=later.disabled=true;settings.hidden=true;
+  status.hidden=false;status.textContent='휴대폰 알림을 연결하고 있어요.';
+  var result=await syncDevicePush(true);
+  if(!dialog.isConnected||user!==readingUser())return;
+  if(result==='ready'){close();return}
+  busy=enable.disabled=later.disabled=false;
+  status.textContent=result==='denied'?'휴대폰 설정에서 똑독 알림을 허용해 주세요.':'휴대폰 알림을 연결하지 못했어요.\n잠시 후 다시 해 주세요.';
+  settings.hidden=result!=='denied'||typeof bridge.openNotificationSettings!=='function';
+  enable.textContent='다시 확인하기';
+ };
+ app.appendChild(dialog);dialog.showModal();
+ devicePushOffered.add(user);
+ try{localStorage.setItem(key,'1')}catch(e){}
+ return true;
 }
 function alarm(){
  var x=pop(""),d=document.getElementById("dlg"),bridge=devicePushBridge();d.classList.add("alp");
@@ -7581,7 +7699,6 @@ function alarm(){
  function updateAll(){all.setAttribute('aria-checked',allOn())}
  function saveAlerts(){
   updateAll();saveNotificationSettings();
-  if(devicePushEnabled&&bridge&&readingUser())bridge.configurePush(readingUser(),devicePushInstallation(),SB_CONFIG.key,deviceNotificationKinds().join(','));
  }
  var controls=AL.map(function(a){
   var key=a[0],button=d.querySelector('#alarm-'+key);
@@ -7643,32 +7760,36 @@ function calendar(y,m,sd){
  var now=new Date();if(y===undefined){y=now.getFullYear();m=now.getMonth()}
  var dt=new Date(y,m,1);y=dt.getFullYear();m=dt.getMonth();
  app.className="app calendar-page";
- var first=dt.getDay(),dim=new Date(y,m+1,0).getDate(),past=y<now.getFullYear()||(y===now.getFullYear()&&m<now.getMonth()),cur=y===now.getFullYear()&&m===now.getMonth(),td=now.getDate(),cells="",tdp=RDY.d===todayStr()?Object.keys(RDY.p).length:0,G=GOAL||10;
+ var first=dt.getDay(),dim=new Date(y,m+1,0).getDate(),past=y<now.getFullYear()||(y===now.getFullYear()&&m<now.getMonth()),cur=y===now.getFullYear()&&m===now.getMonth(),td=now.getDate(),cells="",tdp=RDY.d===todayStr()?Object.keys(RDY.p).length:0;
  function ok(d){return past||(cur&&d<=td)}
  var z=function(n){return(n<10?"0":"")+n},dk=function(d){return y+"."+z(m+1)+"."+z(d)},ev={};RDB.forEach(function(b){ev[b[3]]=1});CMTS.forEach(function(c){ev[c.d]=1});
- function rd(d){if(NEW_ACCOUNT)return ok(d)&&(cur&&d===td?tdp>0||!!ev[dk(d)]:!!RDAYS[dk(d)]||!!ev[dk(d)]);return ok(d)&&(cur&&d===td?tdp>0||!!ev[dk(d)]:(d*7+m*3)%5!==0||!!ev[dk(d)])}
- function dp(d){if(NEW_ACCOUNT)return cur&&d===td?tdp:(RLOG[dk(d)]||[]).reduce(function(n,r){return n+(r.n||0)},0);return !rd(d)?0:cur&&d===td?tdp:5+(d*13+m*7)%20}
+ function rd(d){return ok(d)&&(!!RDAYS[dk(d)]||!!ev[dk(d)]||cur&&d===td&&tdp>0)}
+ function dp(d){return cur&&d===td?tdp:(RLOG[dk(d)]||[]).reduce(function(n,r){return n+(r.n||0)},0)}
  if(sd===undefined){sd=cur?td:0;if(!cur)for(var q=dim;q>0;q--)if(rd(q)){sd=q;break}}
  for(var i=0;i<first;i++)cells+='<span></span>';
  for(var d=1;d<=dim;d++){var on=rd(d);cells+=(ok(d)?'<button class="cd'+(on?" on":"")+(cur&&d===td?" td":"")+(d===sd?" sel":"")+'" data-d="'+d+'" aria-pressed="'+(d===sd)+'" aria-label="'+(m+1)+'월 '+d+'일'+(on?" 읽은 날":"")+'">'+d+'</button>':'<span class="cd fu">'+d+'</span>')}
- var ds=dk(sd),pgs=dp(sd),pc=Math.round(pgs*100/G);
- var bk=null;if(rd(sd)){if(cur&&sd===td){var D=LB[DEF];bk={t:D[0],a:D[1],c:D[2],s:"읽는 중"}}else{var L=RDB.map(function(b,k){return{t:b[0],a:b[1],c:BC[k%3],d:b[3]}}).filter(function(b){return b.d>=ds}).sort(function(a,b){return a.d<b.d?-1:1})[0];if(L)bk={t:L.t,a:L.a,c:L.c,s:L.d===ds?"이 날 완독했어요.":"읽는 중"};else{var D2=LB[DEF];bk={t:D2[0],a:D2[1],c:D2[2],s:"읽는 중"}}}}
+ var ds=dk(sd),pgs=dp(sd),G=dailyReadingGoal(ds),reached=!!G&&pgs>=G;
  var cms=CMTS.filter(function(c){return c.d===ds}),tl=[];
- if(sd&&rd(sd)){var z2=function(n){return(n<10?"0":"")+n},bkh=function(t){return'<div class="lgb"><span style="background:'+bk.c+'"></span><p><b>'+t+'</b><small>'+bk.a+' · '+bk.s+'</small></p></div>'};
-  var R=((NEW_ACCOUNT||cur&&sd===td)?RLOG[ds]:null)||[];
-  if(R.length)R.forEach(function(v){if(v.k==="o")tl.push({tm:v.tm,ts:v.ts,ic:"book",h:'<b>읽기 시작</b>'+bkh(v.b)});else tl.push({tm:v.tm,ts:v.ts,ic:"stack",h:'<b>읽기 종료</b><p>'+v.n+'쪽 읽음</p>'})});
-  else if(!NEW_ACCOUNT){var oh=19+sd%4,om=(sd*7+m*11)%50,dur=18+(sd*5)%27,cm2=om+dur,ch=oh+Math.floor(cm2/60);cm2%=60;
-   tl.push({tm:z2(oh)+":"+z2(om),ic:"book",h:'<b>읽기 시작</b>'+bkh(bk.t)});tl.push({tm:z2(ch)+":"+z2(cm2),ic:"stack",h:'<b>읽기 종료</b><p>'+pgs+'쪽 읽음 · '+dur+'분</p>'})}
-  cms.forEach(function(c,i){var t=c.tm;if(!t&&tl.length>1){var a2=tl[0].tm.split(":"),mm=+a2[0]*60+(+a2[1])+8+i*3;t=z2(Math.floor(mm/60))+":"+z2(mm%60)}tl.push({tm:t||"",ts:c.ts,ic:"chat",h:'<b>코멘트 작성</b><p class="lgq">“'+esc(c.t)+'”</p><small>'+esc(c.b)+'</small>'})});
+ if(sd&&rd(sd)){
+  var R=RLOG[ds]||[];
+  R.forEach(function(v){
+   if(v.k==="o"){
+    var book=Object.values(LB).find(function(b){return b&&b[0]===v.b});
+    var title=v.b?'<div class="lgb"><span style="background:'+(book?.[2]||'var(--sec)')+'"></span><p><b>'+esc(v.b)+'</b>'+(book?.[1]?'<small>'+esc(book[1])+'</small>':'')+'</p></div>':'';
+    tl.push({tm:v.tm,ts:v.ts,ic:"book",h:'<b>읽기 시작</b>'+title});
+   }else tl.push({tm:v.tm,ts:v.ts,ic:"stack",h:'<b>읽기 종료</b><p>'+v.n+'쪽 읽음</p>'});
+  });
+  cms.forEach(function(c){tl.push({tm:c.tm||"",ts:c.ts,ic:"chat",h:'<b>코멘트 작성</b><p class="lgq">“'+esc(c.t)+'”</p><small>'+esc(c.b)+'</small>'})});
   var kk=function(v){if(v.ts)return v.ts;var q=(v.tm||"0:0").split(":");return(+q[0]*60+(+q[1]))*60000};tl.sort(function(a,b){return kk(a)-kk(b)});
-  tl.push({c:pc>=100?"goal":"next",ic:pc>=100?"check":"next",h:'<b>'+(pc>=100?"하루 목표 달성":"하루 목표 미달성")+'</b><p>총 '+pgs+'쪽 읽었어요.</p>'})
+  if(pgs>0)tl.push({c:reached?"goal":"next",ic:reached?"check":"next",h:'<b>'+(reached?"하루 목표 달성":"읽은 쪽수")+'</b><p>총 '+pgs+'쪽 읽었어요.</p>'})
+  if(!tl.length)tl.push({ic:"book",h:'<b>독서한 날이에요.</b>'});
   tl.reverse()/* 맨 아래가 읽기 시작, 위로 갈수록 최근 기록이 쌓이도록 */}
  var pm=new Date(y,m-1,1).getMonth()+1,nm=new Date(y,m+1,1).getMonth()+1;
  app.innerHTML='<div class="sh2"><button class="ib" id="cb0" aria-label="뒤로">'+ic("back")+'</button><h2>독서 달력</h2><span class="sp3"></span></div>'
  +'<section class="box cbx"><div class="cmn cmc"><button class="cmo" id="cpv" aria-label="이전 달 ('+pm+'월)">'+ic("back")+'</button><b>'+y+'년 '+(m+1)+'월</b><button class="cmo" id="cnx" aria-label="다음 달 ('+nm+'월)">'+ic("next")+'</button></div>'
  +'<div class="cgd cwk">'+"일월화수목금토".split("").map(function(w){return'<span>'+w+'</span>'}).join("")+'</div><div class="cgd" id="cgd">'+cells+'</div>'
  +'<div class="clg"><span><i class="on"></i>읽은 날</span><span><i class="td"></i>오늘</span><span><i class="sl"></i>선택한 날</span></div></section>'
- +'<section class="lgw"><div class="lgt-h"><h3>'+(sd?(m+1)+'월 '+sd+'일 독서 기록':'독서 기록')+'</h3>'+(sd&&rd(sd)?'<span class="lgp'+(pc>=100?" ok":"")+'">'+(pc>=100?'목표 달성 · ':'')+pgs+'쪽 읽음</span>':'')+'</div>'
+ +'<section class="lgw"><div class="lgt-h"><h3>'+(sd?(m+1)+'월 '+sd+'일 독서 기록':'독서 기록')+'</h3>'+(sd&&rd(sd)&&pgs>0?'<span class="lgp'+(reached?" ok":"")+'">'+(reached?'목표 달성 · ':'')+pgs+'쪽 읽음</span>':'')+'</div>'
  +(!sd?'<p class="lge">날짜를 누르면 그날의 기록을 볼 수 있어요.</p>':!rd(sd)?'<ol class="lgt"><li class="rest"><time></time><i>'+ic("clock")+'</i><div><b>'+(cur&&sd===td?"오늘은 아직 기록이 없어요.":"기록 없음")+'</b><p>'+(cur&&sd===td?"책을 펼치면 여기에 기록돼요.":"이 날은 책을 읽지 않았어요.")+'</p></div></li></ol>'
  :'<ol class="lgt">'+tl.map(function(v){return'<li class="'+(v.c||"")+'"><time>'+(v.tm||"")+'</time><i>'+ic(v.ic)+'</i><div>'+v.h+'</div></li>'}).join("")+'</ol>')
  +'</section>';
@@ -7990,9 +8111,9 @@ var OPN=[],DEF=6,BK=-1,ST={},SPG=PAGES,SPN=PGN,TOT=200,BT="너는 지금도 충�
 var SDT={},DNB={};function ymd(d){d=d||new Date();return d.getFullYear()+"."+("0"+(d.getMonth()+1)).slice(-2)+"."+("0"+d.getDate()).slice(-2)}
 function touchBk(k){if(!hasReadableBook(k))return;OPN=OPN.filter(function(x){return x!==k});OPN.unshift(k);DEF=k;PICKED=1;if(!SDT[k])SDT[k]=ymd()}
 function RLs(){
- var readable=OPN.filter(hasReadableBook);
- return !readable.length&&cmIsDemo()&&hasReadableBook(DEF)?[DEF]:readable;
+ return OPN.filter(hasReadableBook);
 }
+function readingBooksInProgress(){return RLs().filter(function(k){return !isDone(k)&&bprog(k).c<100})}
 function bprog(k){if(!cmIsDemo()&&!OPN.includes(k))return{p:0,t:BD[k]?BD[k].length:0,c:0};if(k>=0&&!BD[k])return{p:0,t:0,c:0};var t=BD[k]?BD[k].length:TOT,p=(k===BK?pg:(ST[k]&&ST[k].pg))||1;return{p:p,t:t,c:Math.min(100,Math.round(p*100/t))}}
 function readList(){var U=[],D=[],T=new Set(RDB.map(function(b){return JSON.stringify([b[0],b[1]])}));
  RLs().forEach(function(k){var B=LB[k],q=bprog(k);if(T.has(JSON.stringify([B[0],B[1]])))return;(q.c>=100?D:U).push({t:B[0],a:B[1],c:B[2],done:q.c>=100,s:q.c>=100?"완독":"읽는 중 · "+q.c+"%"})});
@@ -8071,8 +8192,10 @@ var demoReaderGuideSeen=false;
 function reader(k,sharedNote){
  k=typeof k==="number"?k:DEF;
  if(!hasReadableBook(k)){ptToast('이 책의 본문을 열 수 없어요.','info');return}
- useBk(k);touchBk(BK);
- if(!S){S={f:1,n:0,m:0,s:0,ff:0};und={};my={};BM=[];MMO={}}tool=0;eid=null;drg=null;busy=false;cur=cur||0;pg=pg||PGN[0];
+ useBk(k);
+ if(!S)S={f:1,n:0,m:0,s:0,ff:0};
+ tool=0;eid=null;drg=null;busy=false;
+ cur=Math.min(Math.max(Number.isInteger(cur)?cur:0,0),PAGES.length-1);pg=PGN[cur];
  var layout=PUBLIC_DOMAIN_BOOKS[k]?BD[k].layout:null;
  var sharedAnchor=sharedNote&&readingAnchor(sharedNote);
  if(sharedAnchor){cur=Number(sharedAnchor.split('-')[0]);pg=PGN[cur]}
@@ -8082,7 +8205,7 @@ function reader(k,sharedNote){
  +'<div class="bkw" id="tx"><div class="pgl" id="un"></div><div class="pgl leaf" id="lf" role="region" aria-label="책 본문"></div></div>'
  +'<div class="prg" id="pg"></div><div id="ov"></div><div id="sheet" role="dialog"></div><div id="np" role="tooltip"></div>';
  var tx=document.getElementById("tx"),lf=document.getElementById("lf"),un=document.getElementById("un"),sheet=document.getElementById("sheet"),ov=document.getElementById("ov"),hn=document.getElementById("hn"),np=document.getElementById("np");
- var scrollFirst=0,scrollEnd=0,scrollFrame=0,dictionaryRange=null;
+ var scrollFirst=0,scrollEnd=0,scrollFrame=0,dictionaryRange=null,finishPageTurn=null;
  var signedReader=readingUser(),receivedNotes=new Map(),visibleNotes=new Map(),outgoingNotes=new Map();
  var mateButton=document.getElementById('mt');
  function updateMateButton(){if(mateButton.isConnected&&signedReader===readingUser())mateButton.innerHTML=mtIn()}
@@ -8124,7 +8247,11 @@ function reader(k,sharedNote){
   }).catch(function(){}).finally(function(){readingPending=null});
   return readingPending;
  }
- readingBookView={leaf:lf,refresh:refreshSharedNotes};
+ readingBookView={leaf:lf,refresh:refreshSharedNotes,resume:function(){
+  if(!lf.isConnected)return;
+  if(finishPageTurn)finishPageTurn();
+  else if(!lf.querySelector('.s')){rt(false);pr()}
+ }};
  var foldSegments=matchMedia("(horizontal-viewport-segments: 2)");
  var foldWidth=matchMedia("(min-width: 600px) and (min-height: 480px) and (min-aspect-ratio: 3/4)");
  var spread=false;
@@ -8271,7 +8398,7 @@ function reader(k,sharedNote){
   if(first!==scrollFirst)lf.scrollTop=anchor.offsetTop+offset;
   scrollFirst=first;scrollEnd=end;
  }
- function rt(){
+ function rt(save=true){
   closeFriendComment();nmx();app.classList.toggle("reader-scroll",S.m===1);
   var open=spread;
   spread=canShowSpread();
@@ -8291,7 +8418,7 @@ function reader(k,sharedNote){
    lf.removeAttribute("tabindex");
    if(spread)renderSpread(open?null:"open");else lf.innerHTML=pH(cur);
   }
-  recordPage();
+  if(save)recordPage();
  }
  function canShowSpread(){return S.m!==1&&(foldSegments.matches||foldWidth.matches)}
  function spreadStart(){return cur-cur%2}
@@ -8379,12 +8506,14 @@ function reader(k,sharedNote){
     recordPage();pr();if(after)after();return;
    }
    busy=true;var d=n>cur?1:-1;pg=PGN[n];
-   function fin(){if(!lf.isConnected)return;cur=n;lf.style.transition="none";lf.style.transform="none";lf.classList.remove("flip");busy=false;rt();un.innerHTML="";pr();if(after)after()}
-  if(matchMedia("(prefers-reduced-motion: reduce)").matches){fin();return}
+   var timer;
+   function fin(){if(finishPageTurn!==fin)return;finishPageTurn=null;clearTimeout(timer);if(!lf.isConnected)return;cur=n;lf.style.transition="none";lf.style.transform="none";lf.classList.remove("flip");busy=false;rt();un.innerHTML="";pr();if(after)after()}
+  finishPageTurn=fin;
+  if(document.hidden||matchMedia("(prefers-reduced-motion: reduce)").matches){fin();return}
   lf.classList.add("flip");
   if(d>0){un.innerHTML=pH(n);lf.style.transition="transform .6s ease";lf.style.transform="rotateY(-100deg)"}
   else{un.innerHTML=pH(cur);lf.style.transition="none";lf.innerHTML=pH(n);lf.style.transform="rotateY(-100deg)";void lf.offsetWidth;lf.style.transition="transform .6s ease";lf.style.transform="none"}
-  setTimeout(fin,620)}
+  timer=setTimeout(fin,620)}
  function sg(label,key,options){
   var selected=options[S[key]]===undefined?0:+S[key];
   return '<fieldset class="reader-setting-group"><legend>'+label+'</legend><div class="reader-setting-choices" style="--choice-count:'+options.length+';--choice-index:'+selected+'">'+options.map(function(text,i){
@@ -8651,8 +8780,10 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
    rt()};
   d.querySelector("h3").focus({preventScroll:true})}
  function tset(t){tool=tool===t?0:t;showToolHint()}
- var s0=RDY.d===todayStr()?Object.keys(RDY.p).length:0,lgd=todayStr();(RLOG[lgd]=RLOG[lgd]||[]).push({k:"o",tm:hm(),b:BT,ts:Date.now()});
- ap();rt();pr();
+ var s0=RDY.d===todayStr()?Object.keys(RDY.p).length:0,lgd=todayStr();
+ ap();rt(false);pr();
+ touchBk(k);
+ (RLOG[lgd]=RLOG[lgd]||[]).push({k:"o",tm:hm(),b:BT,ts:Date.now()});recordPage();
  var x0=0,sw=false;
  var y0=0;tx.addEventListener("pointerdown",function(e){x0=e.clientX;y0=e.clientY;sw=false});
  var lpt=null,lpx=0,lpy=0;tx.addEventListener("pointerdown",function(e){var q=e.target.closest(".mm:not(.ed)");if(!q||eid)return;lpx=e.clientX;lpy=e.clientY;var pid=e.pointerId;clearTimeout(lpt);
@@ -9068,7 +9199,7 @@ function snsConsent(provider,onContinue){
 }
 
 var NEW_ACCOUNT=false,LOGIN_STATE=null,TEST_ACCOUNT_PENDING=false;
-function signupAccount(){
+function signupAccount(address){
  restoreLoginState();app.onclick=null;app.className='app signup-account';window.scrollTo(0,0);
  var cloud=sbCloudPage(),localOnly=cloud?'':' disabled';
  app.innerHTML='<header class="sh2"><button class="ib" id="account-back" aria-label="뒤로">'+ic('back')+'</button><h2>회원가입</h2><span class="sp3"></span></header>'
@@ -9082,6 +9213,7 @@ function signupAccount(){
  +'<div class="foot account-footer"><button class="btn" type="submit" form="account-form" id="account-next"'+(cloud?' disabled':'')+'>'+(cloud?'확인 메일 보내기':'배포 앱에서 가입하기')+'</button></div>';
  var form=document.getElementById('account-form'),back=document.getElementById('account-back'),next=document.getElementById('account-next');
  var email=form.querySelector('#account-email'),pw=form.querySelector('#account-password'),again=form.querySelector('#account-password-confirm');
+ if(typeof address==='string')email.value=address;
  var status=form.querySelector('#email-status'),pwStatus=form.querySelector('#password-status');
  var kakao=document.getElementById('signup-kakao'),google=document.getElementById('signup-google'),sending=false;
  function valid(){return email.validity.valid&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())&&pw.value.length>=8&&pw.value.trim()&&pw.value===again.value}
@@ -9115,6 +9247,7 @@ function signupAccount(){
   googleStart()
  };
  update();
+ if(typeof address==='string'){email.focus();email.select()}
 }
 function signupEmailError(error){
  var messages={
@@ -9122,7 +9255,9 @@ function signupEmailError(error){
   email_address_not_authorized:'이 주소로 확인 메일을 보낼 수 없어요.\n카카오나 구글로 가입해 주세요.',
   email_exists:'이미 가입한 이메일이라면 로그인해 주세요.',
   user_already_exists:'이미 가입한 이메일이라면 로그인해 주세요.',
-  over_email_send_rate_limit:'확인 메일을 더 보내기까지 잠시 기다려야 해요.\n조금 뒤에 다시 시도해 주세요.',
+  over_email_send_rate_limit:'메일을 다시 보내기까지 잠시 기다려야 해요.\n기다리는 동안 스팸함도 확인해 주세요.',
+  over_request_rate_limit:'요청이 잠시 몰렸어요.\n조금 뒤에 다시 시도해 주세요.',
+  request_timeout:'메일 요청에 시간이 더 걸리고 있어요.\n메일함을 먼저 확인해 주세요.',
   weak_password:'더 길거나 복잡한 비밀번호를 써 주세요.'
  };
  return messages[error.code]||error.message||'확인 메일을 요청하지 못했어요.\n다시 시도해 주세요.';
@@ -9160,13 +9295,25 @@ function kakaoEmailSignup(user){
   if(busy||!email.validity.valid||SB_SESSION?.user?.id!==user.id)return;
   var address=email.value.trim().toLowerCase(),verify=!sendAgain&&sent===address;
   if(verify&&!/^\d{6,10}$/.test(code.value.trim()))return;
-  status.textContent='';status.classList.remove('account-error');busy=true;update();
+  status.classList.remove('account-error');
+  var remaining=Math.ceil(((signupEmailRetry.get(address)||0)-Date.now())/1000);
+  if(!verify&&remaining>0){status.textContent=remaining+'초 뒤에 다시 보낼 수 있어요.\n메일함을 확인해 주세요.';return}
+  status.textContent=verify?'이메일을 확인하고 있어요.':'확인 코드를 요청하고 있어요.';busy=true;update();
   try{
    if(!verify){
-    var updated=await sbRequest('/auth/v1/user',{method:'PUT',member:true,body:{email:address}});
+    var updated,recovered=false;
+    try{updated=await sbRequest('/auth/v1/user',{method:'PUT',member:true,background:true,body:{email:address}})}
+    catch(error){
+     if(error.status===429)signupEmailRetry.set(address,Date.now()+error.retryAfter*1000);
+     if(error.status!==429&&error.code!=='request_timeout'&&error.code!=='network_error')throw error;
+     updated=await sbRequest('/auth/v1/user',{member:true,background:true}).catch(function(){return null});
+     if(updated?.id!==user.id||updated.new_email?.toLowerCase()!==address)throw error;
+     recovered=true;
+    }
     if(SB_SESSION?.user?.id!==user.id||updated?.id!==user.id||updated.new_email?.toLowerCase()!==address)throw Error('확인 메일 요청을 확인하지 못했어요.\n다시 시도해 주세요.');
+    if(!recovered)signupEmailRetry.set(address,Date.now()+60000);
     sbRemember({...SB_SESSION,user:updated});sent=address;code.value='';
-    if(form.isConnected)status.textContent='확인 코드를 보냈어요.';
+    if(form.isConnected)status.textContent=recovered?'메일함을 확인해 주세요.':'확인 코드를 보냈어요.';
    }else{
     // 이미 메일의 확인 링크를 눌렀다면 같은 계정의 확인 상태로도 이어갈 수 있어요.
     var current=await sbRequest('/auth/v1/user',{member:true,background:true}),session=SB_SESSION;
@@ -9194,11 +9341,14 @@ function signupEmailWaiting(address){
  +'<h1 id="signup-mail-title" tabindex="-1">확인 메일을 열어 주세요.</h1>'
  +'<p class="account-intro"><b class="signup-mail-address">'+esc(address)+'</b><br>받은 메일의 확인 링크를 누르면 가입을 이어갈 수 있어요.<br>메일이 보이지 않으면 스팸함을 확인해 주세요.</p>'
  +'<button class="btn ghost" id="signup-mail-resend" type="button">확인 메일 다시 보내기</button><p id="email-status" class="account-status" role="status"></p>'
+ +'<button class="auth-link" id="signup-mail-edit" type="button">이메일 주소 바꾸기</button>'
  +'<div class="foot account-footer"><button class="btn" id="signup-mail-login" type="button">로그인 화면으로</button></div>';
  var back=document.getElementById('account-back'),login=document.getElementById('signup-mail-login'),resend=document.getElementById('signup-mail-resend'),status=document.getElementById('email-status');
- back.onclick=signupAccount;login.onclick=loginPage;
+ back.onclick=document.getElementById('signup-mail-edit').onclick=function(){signupAccount(address)};login.onclick=loginPage;
  document.getElementById('signup-mail-title').focus({preventScroll:true});
  resend.onclick=async function(){
+  var remaining=Math.ceil(((signupEmailRetry.get(address)||0)-Date.now())/1000);
+  if(remaining>0){status.classList.remove('account-error');status.textContent=remaining+'초 뒤에 다시 보낼 수 있어요.\n메일함을 확인해 주세요.';return}
   resend.disabled=true;status.classList.remove('account-error');status.textContent='확인 메일을 다시 요청하고 있어요.';
   try{await sbSendSignupEmail(address);if(resend.isConnected)status.textContent='메일함을 확인해 주세요.\n이미 이메일을 확인했다면 로그인해 주세요.'}
   catch(error){if(resend.isConnected){status.classList.add('account-error');status.textContent=signupEmailError(error)}}
@@ -9379,13 +9529,17 @@ function likedPg(){app.className="app";window.scrollTo(0,0);var ids=readableBook
  document.getElementById("lk0").onclick=profile;var go=app.querySelector('[data-archive-destination]');if(go)go.onclick=library;lbWire(likedPg)}
 
 /* 장르 · 검색 · 완독 도장 */
-var LQ="",GEN=["소설","시·에세이","인문·철학","사회·역사","자기계발","과학·기술","예술·언어","AI 소설"],GIC=["gIncog","gScroll","bulb","globe","gTree","gRocket","gMusic","gStar"];
+var LQ="",GEN=["소설","에세이","인문·철학","사회·역사","자기계발","과학·기술","예술·언어","AI 소설","시"],GIC=["gIncog","gScroll","bulb","globe","gTree","gRocket","gMusic","gStar"];
+var GEN_POETRY=8,POETRY_BOOKS=new Set([0,423,455]);
 /* 장르: 카테고리에서 기본 장르를 정하고, 책마다 더 들어갈 장르를 GX에 적어요 */
 var GX={0:[1],1:[1],2:[1],3:[1],13:[4],15:[4],18:[4],22:[4],23:[1],26:[4],46:[1],56:[1,4]};
-function genOf(k){if(PUBLIC_DOMAIN_BOOKS[k])return [PUBLIC_DOMAIN_BOOKS[k][2]];var g=(GX[k]||[]).slice(),c=-1,ci;for(ci in CB)if(CB[ci].indexOf(k)>-1){c=+ci;break}
+function genOf(k){if(POETRY_BOOKS.has(k))return [GEN_POETRY];if(PUBLIC_DOMAIN_BOOKS[k])return [PUBLIC_DOMAIN_BOOKS[k][2]];var g=(GX[k]||[]).slice(),c=-1,ci;for(ci in CB)if(CB[ci].indexOf(k)>-1){c=+ci;break}
  var m={8:0,0:2,1:2,2:2,3:3,4:5,5:5,6:6,7:6,9:3,10:7}[c];if(m!==undefined&&g.indexOf(m)<0)g.unshift(m);if(k>=0&&k<=3)g=[1];return g}
 function genreMenuMarkup(){
- return GEN.map(function(g,i){return '<button class="gnt" data-g="'+i+'"><span><img src="'+genreIconSource(i)+'" alt=""></span><b class="gnt-label">'+g+'</b></button>'}).join('');
+ return [0,GEN_POETRY,1,2,3,4,5,6,7].map(function(i){
+  var art=i===GEN_POETRY?ic('pen'):'<img src="'+genreIconSource(i)+'" alt="">';
+  return '<button class="gnt" data-g="'+i+'"><span>'+art+'</span><b class="gnt-label">'+GEN[i]+'</b></button>';
+ }).join('');
 }
 I.grow="M12 21v-9M12 12c0-4.5 3-7 7.5-7 0 4.5-3 7-7.5 7zM12 15c0-3.5-2.4-5.5-6.5-5.5 0 3.5 2.4 5.5 6.5 5.5z";
 function isDone(k){var b=LB[k];if(!b)return false;return RDB.some(function(r){return r[0]===b[0]&&r[1]===b[1]})||(OPN.indexOf(k)>-1&&!!BD[k]&&bprog(k).c>=100)}
@@ -10246,7 +10400,6 @@ archiveLoad();
 <script>/* 별도 디자인 시안: 기존 책·기록·동작을 사용하고 새 예시 데이터는 만들지 않아요. */
 (function(){
 
-var CX_READING_ENTERING=false;
 function readingMotionBook(art){
  var scene=document.createElement('div');scene.className='cx-motion-book-scene';
  var book=document.createElement('div');book.className='cx-motion-book';
@@ -10268,15 +10421,33 @@ async function cxEnterReading(k,button,detailCover){
  var fromDetail=detailCover!==undefined;
  if(!requireLogin('책을 읽으려면',function(){if(fromDetail)cxEnterReading(k,null,null);else{home();cxEnterReading(k,document.getElementById('cx-read'))}}))return;
  if(CX_READING_ENTERING)return;
- if(!viewMotionEnabled()){reader(k);return}
+ function showReader(){
+  try{reader(k)}
+  catch(error){
+   app.className='app';
+   app.innerHTML='<header class="sh2"><button class="ib" id="reader-error-back" aria-label="뒤로">'+ic('back')+'</button><h2>'+esc(LB[k][0])+'</h2><span class="sp3"></span></header><section class="emp"><p role="status">책의 본문을 열지 못했어요.</p><button class="btn ghost" id="reader-error-retry" type="button">다시 열기</button></section>';
+   app.querySelector('#reader-error-back').onclick=home;
+   app.querySelector('#reader-error-retry').onclick=showReader;
+  }
+  var title=app.querySelector('.rh h2,#reader-error-retry');if(title){title.tabIndex=-1;title.focus({preventScroll:true})}
+ }
+ if(!viewMotionEnabled()||document.hidden){showReader();return}
  var source=fromDetail?detailCover:app.querySelector('[data-stack-book="'+k+'"]'),art=source?.querySelector('svg.cva');
  if(!art&&fromDetail){var template=document.createElement('template');template.innerHTML=coverSVG(k,null,true,107,154.12);art=template.content.firstElementChild}
- if(!art){reader(k);return}
- CX_READING_ENTERING=true;var layer=null,animations=[],opened=false,startView=app.querySelector('.sc');
+ if(!art){showReader();return}
+ CX_READING_ENTERING=true;
+ var layer=null,animations=[],opened=false,startView=app.querySelector('.sc')||app.firstElementChild,skip=false,stop;
+ var interrupted=new Promise(function(resolve){stop=resolve});
+ function skipMotion(){skip=true;stop()}
+ function onVisibility(){if(document.hidden)skipMotion()}
+ var deadline=setTimeout(skipMotion,1650);
+ document.addEventListener('visibilitychange',onVisibility);
+ function waitForMotion(promise){return Promise.race([promise,interrupted])}
  function animate(el,frames,options){var animation=el.animate(frames,options);animations.push(animation);return animation}
  try{
   if(button?.isConnected){button.disabled=true;button.setAttribute('aria-busy','true')}
   var a=app.getBoundingClientRect(),r=source?.getBoundingClientRect();
+  if(!(a.width>0&&a.height>0))return;
   var visible=source?.isConnected&&r.width>0&&r.height>0&&r.bottom>a.top&&r.top<a.bottom;
   var width=Math.min(164,a.width*.4),height=width*(visible?source.offsetHeight/source.offsetWidth:154.12/107),left=(a.width-width)/2,top=(a.height-height)/2-12;
   var origin={left:a.left+left,top:a.top+top,width:width,height:height};
@@ -10295,27 +10466,30 @@ async function cxEnterReading(k,button,detailCover){
   var opening=animate(flap,[{transform:'rotateY(0deg)'},{transform:'rotateY(-165deg)'}],{delay:80,duration:600,easing:'cubic-bezier(.2,.55,.3,1)',fill:'both'});
   animate(leaf,[{transform:'rotateY(0deg)'},{transform:'rotateY(-153deg)'}],{delay:110,duration:570,easing:'cubic-bezier(.2,.55,.3,1)',fill:'both'});
   animate(spine,[{opacity:0},{opacity:.7}],{delay:80,duration:600,easing:'ease-in',fill:'forwards'});
-  await Promise.all([fly.finished,opening.finished]);if(!startView?.isConnected)return;
+  await waitForMotion(Promise.all([fly.finished,opening.finished]));if(skip||!startView?.isConnected)return;
   layer.dataset.phase='approaching';cover.classList.add('cx-motion-whole-approach');
   // 오른쪽 면을 바라보는 위치로 이동하면서 책 전체를 같은 비율로 키워요.
-  var pr=right.getBoundingClientRect(),factor=Math.max(a.width/pr.width,a.height/pr.height)*1.06;
+  var pr=right.getBoundingClientRect();if(!(pr.width>0&&pr.height>0))return;
+  var factor=Math.max(a.width/pr.width,a.height/pr.height)*1.06;
   var pageX=pr.left-a.left-left-width/2,pageY=pr.top-a.top-top;
   var targetX=a.width/2-left-(pageX+pr.width/2)*factor,targetY=a.height/2-top-(pageY+pr.height/2)*factor;
   cover.style.transformOrigin='0 0';
   var approach=animate(cover,[{transform:'translate('+(width/2)+'px,0px) scale(1)'},{transform:'translate('+targetX+'px,'+targetY+'px) scale('+factor+')'}],{duration:700,easing:'cubic-bezier(.35,.05,.2,1)',fill:'forwards'});
   // 오른쪽 페이지가 화면을 채우는 순간 본문을 보여 줘요.
-  await new Promise(function(resolve){
-   var settled=false;function finish(){if(settled)return;settled=true;resolve()}
-   function check(){if(settled)return;if(!layer.isConnected||!startView.isConnected){finish();return}var page=right.getBoundingClientRect(),bounds=app.getBoundingClientRect();if(page.left<=bounds.left+.5&&page.top<=bounds.top+.5&&page.right>=bounds.right-.5&&page.bottom>=bounds.bottom-.5){finish();return}requestAnimationFrame(check)}
-   approach.finished.then(finish,finish);requestAnimationFrame(check);
-  });if(!startView.isConnected)return;
-  reader(k);opened=true;layer.dataset.phase='reading';
+  await waitForMotion(approach.finished);if(skip||!startView.isConnected)return;
+  opened=true;showReader();layer.dataset.phase='reading';
   var fade=animate(cover,[{opacity:1},{opacity:0}],{duration:60,easing:'ease-out',fill:'forwards'});
   animate(veil,[{opacity:1},{opacity:0}],{duration:60,easing:'ease-out',fill:'forwards'});
   var readingContent=app.querySelector('.sc.rdc');if(readingContent)animate(readingContent,[{opacity:0},{opacity:1}],{duration:60,easing:'ease-out'});
-  await fade.finished;var title=app.querySelector('.rh h2');if(title){title.tabIndex=-1;title.focus({preventScroll:true})}
- }catch(e){if(!opened&&startView?.isConnected)reader(k)}
- finally{animations.forEach(function(animation){animation.cancel()});if(layer)layer.remove();if(button?.isConnected){button.disabled=false;button.removeAttribute('aria-busy')}CX_READING_ENTERING=false}
+  await waitForMotion(fade.finished);
+ }catch(error){}
+ finally{
+  clearTimeout(deadline);document.removeEventListener('visibilitychange',onVisibility);
+  animations.forEach(function(animation){animation.cancel()});if(layer)layer.remove();
+  if(button?.isConnected){button.disabled=false;button.removeAttribute('aria-busy')}
+  CX_READING_ENTERING=false;
+  if(!opened&&startView?.isConnected)showReader();
+ }
 }
 window.cxOpenReadingFromDetail=function(k,button,cover){return cxEnterReading(k,button,cover||null)};
 
@@ -10343,7 +10517,6 @@ window.cxCloseReading=function(k,leaf){
  });
 };
 
-function cxReadingBooks(){return RLs().filter(function(k){return !isDone(k)&&bprog(k).c<100}).slice(0,3)}
 function cxOpenReadingBooks(books){
  if(activeViewHandoff)activeViewHandoff.cancel();
  if(document.getElementById('cx-book-picker'))return;
@@ -10404,7 +10577,7 @@ function cxHomeCard(state,books,k,q,pages,goal,recs){
 }
 home=function(){
  app.onclick=null;app.className='app hm home-feed';window.scrollTo(0,0);
- var stackBooks=AUTH_SESSION.signedIn?cxReadingBooks():[],key=currentDdtiType(),state=!AUTH_SESSION.signedIn?'guest':stackBooks.length?'reading':key?'recommend':'assessment',recs=state==='recommend'?recList(key):[];
+ var stackBooks=AUTH_SESSION.signedIn?readingBooksInProgress().slice(0,3):[],key=currentDdtiType(),state=!AUTH_SESSION.signedIn?'guest':stackBooks.length?'reading':key?'recommend':'assessment',recs=state==='recommend'?recList(key):[];
  if(stackBooks.length&&!stackBooks.includes(DEF))DEF=stackBooks[0];if(state==='reading'&&BK!==DEF)useBk(DEF);
  var k=DEF,B=LB[k],q=state==='reading'?bprog(k):{c:0},now=new Date(),today=now.getDay(),date=ymd(now),G=dailyReadingGoal(date),pages=AUTH_SESSION.signedIn&&RDY.d===date?Object.keys(RDY.p).length:0;
  var balance=AUTH_SESSION.signedIn?Number(PT)||0:0,points=AUTH_SESSION.signedIn?Number(psDay().act)||0:0;
@@ -10605,12 +10778,13 @@ function requireLogin(reason,after){
 function loginComplete(provider){
  REAL_SOCIAL={status:'idle',authenticated:false,friends:[],incoming:[],pending:null,at:0};
  READING_ALERTS={user:null,rows:[],pending:null};
+ FRIEND_ALERTS={user:null,rows:[],pending:null};
  AUTH_SESSION.signedIn=true;AUTH_SESSION.provider=provider;
  loadNotificationSettings();
  if(devicePushEnabled)syncDevicePush(false);else disableNativeNotifications();
  if(provider==='demo'){demoReaderGuideSeen=false;PT=5000;recordPoints(PT,'테스트 포인트 지급')}
  try{if(provider==='google')sessionStorage.setItem('ddok_preview_auth',provider);else sessionStorage.removeItem('ddok_preview_auth')}catch(e){}
- if(NEW_ACCOUNT)LOGIN_STATE=null;archiveSave();var next=AUTH_NEXT;AUTH_NEXT=null;if(next)next();else home();refreshReadingAlerts(false);
+ if(NEW_ACCOUNT)LOGIN_STATE=null;archiveSave();var next=AUTH_NEXT;AUTH_NEXT=null;if(next)next();else home();refreshReadingAlerts(false);refreshFriendAlerts(false);
 }
 (function(){
  var guarded={reader:'책을 읽으려면',bkStart:'책을 읽으려면',mateSel:'책을 읽으려면',profile:'마이페이지를 보려면',readPg:'독서 기록을 보려면',shelfPg:'내 책장을 보려면',likedPg:'찜한 책을 보려면',quoteArchive:'문장 보관함을 보려면',quoteShare:'문장을 저장하려면',archiveQuote:'문장을 저장하려면',pointHistory:'포인트 내역을 보려면',hMis:'포인트를 받으려면',calendar:'독서 기록을 보려면',frList:'독서 메이트를 보려면',friend:'독서 메이트를 보려면',inbox:'알림을 보려면',vault:'보관함을 보려면',craft:'문구를 만들려면',invitePop:'메이트를 초대하려면',applyItem:'문구를 적용하려면',typePg:'내 DDTI를 보려면'};
@@ -10639,12 +10813,16 @@ function loginComplete(provider){
   if(document.visibilityState==='hidden')return;
   if(devicePushEnabled)devicePushBridge()?.refreshPush();
   refreshReadingAlerts(true);
+  refreshFriendAlerts(true);
   if(readingBookView?.leaf.isConnected)readingBookView.refresh();else readingBookView=null;
  }
  setInterval(sbSyncRefresh,30000);
  setInterval(refreshReadingExchange,30000);
  window.addEventListener('online',function(){SB_SYNC.nextTry=0;sbCheckpoint();sbSyncFlush()});
- document.addEventListener('visibilitychange',function(){sbCheckpoint();if(document.visibilityState==='hidden')sbSyncFlush();else{sbSyncRefresh();refreshReadingExchange()}});
+ function restoreReading(){if(!document.hidden)readingBookView?.resume()}
+ document.addEventListener('visibilitychange',function(){sbCheckpoint();if(document.visibilityState==='hidden')sbSyncFlush();else{restoreReading();sbSyncRefresh();refreshReadingExchange()}});
+ window.addEventListener('pageshow',restoreReading);
+ window.addEventListener('focus',restoreReading);
  window.addEventListener('pagehide',sbCheckpoint);
 })();
 /* 출시용 커뮤니티: 화면의 mine/admin 값이 아니라 서버가 권한을 검사해요. */
@@ -11233,7 +11411,8 @@ function privacyNotice(){var close=pop('<h3>개인정보 처리 안내</h3><p><b
  }
  var previousHome=home;home=function(){
   var args=arguments,out=previousHome.apply(this,args);
-  if(activeViewHandoff)activeViewHandoff.done.then(showAppTour);else showAppTour();
+  function showHomeGuides(){if(!offerDevicePush(function(){showAppTour();refresh()}))showAppTour()}
+  if(activeViewHandoff)activeViewHandoff.done.then(showHomeGuides);else showHomeGuides();
   function refresh(){
    if(appTour&&app.querySelector('#home-guide')){appTour.refreshHome=refresh;return}
    if(!app.classList.contains('hm')||app.querySelector('#dlg,dialog[open],#cx-book-picker')||document.querySelector('.cx-reading-transition'))return;

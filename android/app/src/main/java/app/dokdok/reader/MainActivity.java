@@ -227,7 +227,7 @@ public class MainActivity extends Activity {
     private void sendPushResult(String request, String status, String token) {
         if (isPublishedPage()) web.evaluateJavascript(
                 "window.ddokPushResult?.(" + JSONObject.quote(request) + "," + JSONObject.quote(status)
-                        + "," + JSONObject.quote(token) + ")", null);
+                        + "," + JSONObject.quote(token) + ",true)", null);
     }
 
     private void getPushToken(String request) {
