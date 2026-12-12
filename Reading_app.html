@@ -8466,17 +8466,15 @@ function reader(k,sharedNote){
   function dismiss(){close();mateOverview=null;mateButton.focus({preventScroll:true})}
   mateOverview=function(){
    if(!list.isConnected){mateOverview=null;return}
-   var people=selectedMates(),emptySlots=Math.max(0,BOOK_MATE_LIMIT-people.length);
+   var people=selectedMates().reverse(),canAdd=people.length<BOOK_MATE_LIMIT;
    var addSlot='<button class="reader-mate-card reader-mate-invite" type="button" data-mate-edit><span class="reader-mate-avatar" aria-hidden="true">'+ic('plus')+'</span><b>메이트 추가</b></button>';
    list.innerHTML='<p class="reader-mates-copy">'+(people.length?'『'+esc(BT)+'』의 진도와 코멘트를 메이트와 나눠요.':'친구가 신청을 수락하면 함께 읽을 수 있어요.')+'</p>'
     +'<div class="reader-mates-cards">'+people.map(function(peer){
      var name=peer.nickname||'독자',page=matePages.get(peer.peer_id);
      return '<article class="reader-mate-card"><span class="reader-mate-avatar" aria-hidden="true">'+esc(name.charAt(0))+'</span><b>'+esc(name)+'</b><small>'+(page?page+'쪽 읽는 중':'읽기 시작 전')+'</small></article>';
-    }).join('')+addSlot.repeat(emptySlots)+'</div>'
-    +(emptySlots?'':'<button class="btn ghost reader-mates-manage" type="button" data-mate-edit>메이트 관리</button>');
-   list.querySelectorAll('[data-mate-edit]').forEach(function(button){
-    button.onclick=function(){dismiss();mateSel(k,openMateOverview,[],true)};
-   });
+    }).join('')+(canAdd?addSlot:'')+'</div>'
+    +(canAdd?'':'<button class="btn ghost reader-mates-manage" type="button" data-mate-edit>메이트 관리</button>');
+   list.querySelector('[data-mate-edit]').onclick=function(){dismiss();mateSel(k,openMateOverview,[],true)};
   };
   mateOverview();
   closeButton.onclick=app.querySelector('#ov2').onclick=dismiss;
