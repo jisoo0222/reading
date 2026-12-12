@@ -10700,7 +10700,7 @@ async function completeSignupHome(){
  if(button){button.disabled=true;button.setAttribute('aria-busy','true')}
  if(back)back.disabled=true;
  var finishLoading=uiLoadingBegin('연결하고 있어요.');
- try{await cmConfirmSignupAge();await sbSaveMember();SIGNUP_AGE_CONFIRMED=false;SB_ONBOARDING_PENDING=false;NEW_ACCOUNT=false;LOGIN_STATE=null;await sbSyncStart(GOAL_PLAN,true);loginComplete('supabase')}
+ try{await cmConfirmSignupAge();await sbSaveMember();SIGNUP_AGE_CONFIRMED=false;SB_ONBOARDING_PENDING=false;NEW_ACCOUNT=false;LOGIN_STATE=null;await sbSyncStart(GOAL_PLAN,true);loginComplete('supabase',true)}
  catch(e){authNotice(e.message||'연결을 확인하고 다시 시도해 주세요.')}
  finally{finishLoading();SB_ONBOARDING_SAVING=false;if(back)back.disabled=false;if(button){button.disabled=false;button.removeAttribute('aria-busy')}}
 }
@@ -10775,7 +10775,7 @@ function requireLogin(reason,after){
  dialog.querySelector('#login-required-go').onclick=function(){close(true);loginPage()};
  dialog.showModal();dialog.querySelector('#login-required-go').focus();return false;
 }
-function loginComplete(provider){
+function loginComplete(provider,newMember){
  REAL_SOCIAL={status:'idle',authenticated:false,friends:[],incoming:[],pending:null,at:0};
  READING_ALERTS={user:null,rows:[],pending:null};
  FRIEND_ALERTS={user:null,rows:[],pending:null};
@@ -10784,7 +10784,11 @@ function loginComplete(provider){
  if(devicePushEnabled)syncDevicePush(false);else disableNativeNotifications();
  if(provider==='demo'){demoReaderGuideSeen=false;PT=5000;recordPoints(PT,'테스트 포인트 지급')}
  try{if(provider==='google')sessionStorage.setItem('ddok_preview_auth',provider);else sessionStorage.removeItem('ddok_preview_auth')}catch(e){}
- if(NEW_ACCOUNT)LOGIN_STATE=null;archiveSave();var next=AUTH_NEXT;AUTH_NEXT=null;if(next)next();else home();refreshReadingAlerts(false);refreshFriendAlerts(false);
+ if(NEW_ACCOUNT)LOGIN_STATE=null;archiveSave();
+ var next=AUTH_NEXT;AUTH_NEXT=null;
+ if(next&&newMember&&devicePushBridge()&&!devicePushEnabled)home(next);
+ else if(next)next();else home();
+ refreshReadingAlerts(false);refreshFriendAlerts(false);
 }
 (function(){
  var guarded={reader:'책을 읽으려면',bkStart:'책을 읽으려면',mateSel:'책을 읽으려면',profile:'마이페이지를 보려면',readPg:'독서 기록을 보려면',shelfPg:'내 책장을 보려면',likedPg:'찜한 책을 보려면',quoteArchive:'문장 보관함을 보려면',quoteShare:'문장을 저장하려면',archiveQuote:'문장을 저장하려면',pointHistory:'포인트 내역을 보려면',hMis:'포인트를 받으려면',calendar:'독서 기록을 보려면',frList:'독서 메이트를 보려면',friend:'독서 메이트를 보려면',inbox:'알림을 보려면',vault:'보관함을 보려면',craft:'문구를 만들려면',invitePop:'메이트를 초대하려면',applyItem:'문구를 적용하려면',typePg:'내 DDTI를 보려면'};
@@ -11411,7 +11415,11 @@ function privacyNotice(){var close=pop('<h3>개인정보 처리 안내</h3><p><b
  }
  var previousHome=home;home=function(){
   var args=arguments,out=previousHome.apply(this,args);
-  function showHomeGuides(){if(!offerDevicePush(function(){showAppTour();refresh()}))showAppTour()}
+  var next=typeof args[0]==='function'?args[0]:null;
+  function proceed(){if(next)next();else showAppTour()}
+  function showHomeGuides(){
+   if(!offerDevicePush(function(){proceed();if(!next)refresh()}))proceed();
+  }
   if(activeViewHandoff)activeViewHandoff.done.then(showHomeGuides);else showHomeGuides();
   function refresh(){
    if(appTour&&app.querySelector('#home-guide')){appTour.refreshHome=refresh;return}
