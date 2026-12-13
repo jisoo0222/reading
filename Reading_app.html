@@ -3588,9 +3588,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.rd .reader-friend-comment-head b{flex:1;overflow-wrap:anywhere;font-size:14px}
 #app.rd .reader-comment-popover .reader-friend-comment-head button{min-width:48px;min-height:48px;margin:-8px -8px -8px 0}
 #app.rd .reader-comment-popover .reader-friend-comment-head+p{text-align:start;text-wrap:wrap}
-#app.rd .reader-own-comment-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;border-top:1px solid var(--reader-line)}
-#app.rd .reader-own-comment-footer small{color:var(--reader-muted);font-size:13px}
-#app.rd .reader-own-comment-footer .reader-own-comment-delete{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:48px;min-height:48px;margin-inline-start:auto;padding-inline:4px;font:inherit;font-size:14px}
+#app.rd .reader-own-comment-title{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 7px}
+#app.rd .reader-own-comment-title small{color:var(--reader-muted);font-size:13px;font-weight:500;white-space:nowrap}
+#app.rd .reader-own-comment-footer{display:flex;justify-content:flex-end;margin-top:4px}
+#app.rd .reader-own-comment-footer .reader-own-comment-delete{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:48px;min-height:48px;padding-inline:4px;font:inherit;font-size:14px}
 #app.rd .fol{bottom:76px;color:var(--reader-muted);font:500 14px/1.5 Pretendard,sans-serif}
 #app.rd.reader-scroll #lf{top:calc(var(--target-min) + 4px);padding-block:0 76px;overflow-y:auto;overflow-anchor:none;overscroll-behavior-y:contain;touch-action:pan-y}
 #app.rd.reader-scroll .reader-scroll-page{position:relative;display:flow-root;min-height:168px;padding:20px 0 18px;border-bottom:1px solid var(--reader-line)}
@@ -8923,10 +8924,9 @@ function reader(k,sharedNote){
   commentPopover.style.setProperty("--comment-color",commentAccent(comment));
   var name=comment.n||'메이트';
   commentPopover.setAttribute('aria-label',own?'내 코멘트':'메이트 코멘트');
-  commentPopover.innerHTML='<div class="reader-comment-popover-content"><div class="reader-friend-comment-head"><span class="reader-mate-avatar" aria-hidden="true">'+(own?ic('chat'):esc(name.charAt(0)))+'</span><b>'+esc(name)+'</b><button type="button" class="reader-friend-comment-close" aria-label="코멘트 닫기">'+ic('close')+'</button></div>'
+  commentPopover.innerHTML='<div class="reader-comment-popover-content"><div class="reader-friend-comment-head"><span class="reader-mate-avatar" aria-hidden="true">'+(own?ic('chat'):esc(name.charAt(0)))+'</span><b'+(own?' class="reader-own-comment-title"':'')+'><span>'+esc(name)+'</span>'+(own&&comment.sp?'<small>스포 방지 켜짐</small>':'')+'</b><button type="button" class="reader-friend-comment-close" aria-label="코멘트 닫기">'+ic('close')+'</button></div>'
    +'<p id="reader-comment-text">'+(hidden?'스포 방지 중이라 숨겨져 있어요.<br>설정에서 끌 수 있어요.':esc(comment.t))+'</p>'
-   +(own?'<div class="reader-own-comment-footer">'+(comment.sp?'<small>스포 방지 켜짐</small>':'')
-    +'<button type="button" class="reader-own-comment-delete" aria-label="코멘트 삭제">'+ic('trash')+'삭제</button></div>':'')+'</div>';
+   +(own?'<div class="reader-own-comment-footer"><button type="button" class="reader-own-comment-delete" aria-label="코멘트 삭제">'+ic('trash')+'삭제</button></div>':'')+'</div>';
   commentTrigger=trigger;trigger.setAttribute("aria-expanded","true");commentPopover.hidden=false;
   positionReaderComment();
   if(!commentPopover.hidden)commentPopover.focus({preventScroll:true});
