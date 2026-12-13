@@ -10847,7 +10847,7 @@ function cxOpenReadingBooks(books){
  overlay.querySelector('.cx-picker-close').onclick=close;overlay.onclick=function(e){if(e.target===overlay)close()};
  overlay.querySelectorAll('[data-reading-book]').forEach(function(button){var key=+button.dataset.readingBook,cover=button.querySelector('span');button.onclick=function(){
    var from=cover.getBoundingClientRect(),art=viewMotionEnabled()?cover.querySelector('svg').cloneNode(true):null;
-   DEF=key;useBk(key);overlay.remove();home();
+   DEF=key;useBk(key);sbCheckpoint();overlay.remove();home();
    var chooser=document.getElementById('cx-detail');if(!chooser)return;
    chooser.focus({preventScroll:true});
    if(!art||!from.width||!from.height)return;
@@ -10895,8 +10895,11 @@ function cxHomeCard(state,books,k,q,pages,goal,recs){
 }
 home=function(){
  app.onclick=null;app.className='app hm home-feed';window.scrollTo(0,0);
- var stackBooks=AUTH_SESSION.signedIn?readingBooksInProgress().slice(0,3):[],key=currentDdtiType(),state=!AUTH_SESSION.signedIn?'guest':stackBooks.length?'reading':key?'recommend':'assessment',recs=state==='recommend'?recList(key):[];
- if(stackBooks.length&&!stackBooks.includes(DEF))DEF=stackBooks[0];if(state==='reading'&&BK!==DEF)useBk(DEF);
+ var books=AUTH_SESSION.signedIn?readingBooksInProgress():[];
+ if(books.length&&!books.includes(DEF))DEF=books[0];
+ var stackBooks=books.length?[DEF,...books.filter(function(book){return book!==DEF}).slice(0,2)]:[];
+ var key=currentDdtiType(),state=!AUTH_SESSION.signedIn?'guest':stackBooks.length?'reading':key?'recommend':'assessment',recs=state==='recommend'?recList(key):[];
+ if(state==='reading'&&BK!==DEF)useBk(DEF);
  var k=DEF,B=LB[k],q=state==='reading'?bprog(k):{c:0},now=new Date(),today=now.getDay(),date=ymd(now),G=dailyReadingGoal(date),pages=AUTH_SESSION.signedIn&&RDY.d===date?Object.keys(RDY.p).length:0;
  var balance=AUTH_SESSION.signedIn?Number(PT)||0:0,points=AUTH_SESSION.signedIn?Number(psDay().act)||0:0;
  var days='일월화수목금토'.split('').map(function(d,i){
