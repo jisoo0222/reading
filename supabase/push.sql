@@ -180,7 +180,11 @@ begin
   from public.ddok_push_jobs j
   where j.installation=device.installation and j.user_id=device.user_id and j.kind=any(device.kinds)
    and not public.ddok_pair_blocked(j.actor_id,j.user_id)
-   and (j.kind<>'reading_comment' or public.ddok_can_share_reading_comment(j.user_id,j.actor_id))
+   and case when j.kind='reading_comment' then exists(
+    select 1 from public.ddok_reading_comments c where c.id=j.event_key::uuid
+     and c.recipient_id=j.user_id and c.author_id=j.actor_id
+     and public.ddok_are_book_mates(c.book_id,j.user_id,j.actor_id)
+   ) else true end
    and not exists(select 1 from public.ddok_account_closures c where c.user_id=j.actor_id)
   order by j.id limit 40
  ) p;

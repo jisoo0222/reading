@@ -167,7 +167,7 @@ public final class PushNotifications extends JobService {
     private static void post(Context context, String kind, String key) {
         String body;
         switch (kind) {
-            case "reading_comment": body = "친구가 책에 코멘트를 남겼어요."; break;
+            case "reading_comment": body = "독서 메이트가 책에 코멘트를 남겼어요."; break;
             case "post_comment": body = "커뮤니티에 새 댓글이 달렸어요."; break;
             case "post_like": body = "누군가 내 글에 좋아요를 눌렀어요."; break;
             case "friend_request": body = "새 친구 신청이 왔어요."; break;

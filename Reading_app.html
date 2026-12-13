@@ -8535,7 +8535,7 @@ function reader(k,sharedNote){
  var scrollBookmark=tx.querySelector("#reader-scroll-bookmark");
  var commentPopover=document.createElement("div"),commentTrigger=null;
  commentPopover.id="reader-comment-popover";commentPopover.className="reader-comment-popover";commentPopover.hidden=true;commentPopover.tabIndex=-1;
- commentPopover.setAttribute("role","dialog");commentPopover.setAttribute("aria-label","친구 코멘트");commentPopover.setAttribute("aria-describedby","reader-comment-text");
+ commentPopover.setAttribute("role","dialog");commentPopover.setAttribute("aria-label","메이트 코멘트");commentPopover.setAttribute("aria-describedby","reader-comment-text");
  function clearDictionaryDim(){
   if(!dictionaryRange)return;
   dictionaryRange=null;ov.replaceChildren();
@@ -8807,7 +8807,8 @@ function reader(k,sharedNote){
   quote=quote||lf.querySelector('.s[data-id="'+cid+'"]')?.textContent;
   so('<section class="reader-comment-editor"><h3>코멘트 남기기</h3>'
    +(quote?'<blockquote class="reader-note-quote">'+esc(quote)+'</blockquote>':'')
-   +'<label for="ta">코멘트</label><textarea id="ta" rows="4" maxlength="2000" placeholder="이 문장을 읽고 어떤 생각이 들었나요?"></textarea>'
+   +'<label for="ta">코멘트</label>'+(signedReader?'<p class="reader-note-meta" id="reader-comment-audience">이 책을 함께 읽는 메이트만 볼 수 있어요.</p>':'')
+   +'<textarea id="ta" rows="4" maxlength="2000"'+(signedReader?' aria-describedby="reader-comment-audience"':'')+' placeholder="이 문장을 읽고 어떤 생각이 들었나요?"></textarea>'
    +spoilerSwitch('comment-spoiler',false,'이 쪽을 아직 읽지 않은 메이트에게 코멘트를 가려요.')
    +'<p class="sm" id="reader-comment-save-status" role="status" hidden></p>'
    +'<div class="reader-comment-actions"><button class="btn ghost cl" type="button">취소</button><button class="btn" id="sv" type="button" disabled>저장</button></div></section>',false);

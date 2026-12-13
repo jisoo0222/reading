@@ -52,6 +52,16 @@ create index if not exists ddok_book_mate_requester on public.ddok_book_mate_req
 alter table public.ddok_book_mate_requests enable row level security;
 revoke all on public.ddok_book_mate_requests from public,anon,authenticated;
 
+create or replace function public.ddok_are_book_mates(p_book integer,a uuid,b uuid)
+returns boolean language sql stable set search_path='' as $$
+ select public.ddok_can_share_reading_comment(a,b) and exists(
+  select 1 from public.ddok_book_mate_requests m
+  where m.book_id=p_book and m.accepted
+   and least(m.requester,m.recipient)=least(a,b) and greatest(m.requester,m.recipient)=greatest(a,b)
+ )
+$$;
+revoke all on function public.ddok_are_book_mates(integer,uuid,uuid) from public,anon,authenticated;
+
 create or replace function public.ddok_book_mates(p_action text,p_book integer default null,p_peer uuid default null)
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare u uuid:=auth.uid(); entry public.ddok_book_mate_requests;
@@ -146,10 +156,8 @@ returns jsonb language sql stable security definer set search_path='' as $$
   from viewer v
   join public.ddok_books b on b.id=p_book
   join public.ddok_states s on s.user_id=any(p_peers)
-  where public.ddok_can_share_reading_comment(v.id,s.user_id)
+  where public.ddok_are_book_mates(b.id,v.id,s.user_id)
    and s.state #> '{reading,OPN}' @> jsonb_build_array(b.id)
-   and exists(select 1 from public.ddok_book_mate_requests m where m.book_id=b.id and m.accepted
-    and ((m.requester=v.id and m.recipient=s.user_id) or (m.recipient=v.id and m.requester=s.user_id)))
  )
  select coalesce(jsonb_agg(jsonb_build_object('id',id,'page',page) order by id),'[]'::jsonb)
  from mates where page between 1 and pages
@@ -198,10 +206,11 @@ begin
    return jsonb_build_object('sent',sent);
   end if;
   peer=(p_data->>'peer')::uuid;
-  if peer is null then raise exception 'reading_friend_required' using errcode='42501';end if;
+  if peer is null then raise exception 'reading_mate_required' using errcode='42501';end if;
+  perform pg_catalog.pg_advisory_xact_lock(173051,b);
   perform public.ddok_social_lock_pair(u,peer);
-  if not public.ddok_can_share_reading_comment(u,peer) then
-   raise exception 'reading_friend_required' using errcode='42501';
+  if not public.ddok_are_book_mates(b,u,peer) then
+   raise exception 'reading_mate_required' using errcode='42501';
   end if;
   insert into public.ddok_reading_comments(author_id,recipient_id,book_id,page_no,paragraph_no,segment_no,body,spoiler)
    values(u,peer,b,p,para,seg,content,coalesce((p_data->>'spoiler')::boolean,false))
@@ -215,13 +224,13 @@ begin
  if p_action='seen' then
   update public.ddok_reading_comments c set seen_at=coalesce(c.seen_at,now())
   where c.id=(p_data->>'id')::uuid and c.recipient_id=u
-   and public.ddok_can_share_reading_comment(u,c.author_id);
+   and public.ddok_are_book_mates(c.book_id,u,c.author_id);
   return jsonb_build_object('ok',found);
  end if;
 
  if p_action='seen_all' then
   update public.ddok_reading_comments c set seen_at=now()
-  where c.recipient_id=u and c.seen_at is null and public.ddok_can_share_reading_comment(u,c.author_id);
+  where c.recipient_id=u and c.seen_at is null and public.ddok_are_book_mates(c.book_id,u,c.author_id);
   return jsonb_build_object('ok',true);
  end if;
 
@@ -235,7 +244,8 @@ begin
    join public.profiles peer on peer.id=case when c.author_id=u then c.recipient_id else c.author_id end
    where ((p_action='inbox' and c.recipient_id=u) or
     (p_action='book' and c.book_id=b and (c.author_id=u or c.recipient_id=u)))
-    and public.ddok_can_share_reading_comment(u,peer.id)
+    and case when c.author_id=u then public.ddok_can_share_reading_comment(u,peer.id)
+     else public.ddok_are_book_mates(c.book_id,u,peer.id) end
    order by c.created_at desc,c.id
    limit case when p_action='inbox' then 50 else null end
   )

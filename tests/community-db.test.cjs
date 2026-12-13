@@ -189,13 +189,24 @@ async function main(){
   const data={OPN:[65],ST:{65:{pg:2}}};
   await db.query("update public.ddok_states set state=jsonb_set(state,'{reading}',(state->'reading')||$2::jsonb) where user_id=$1",[peer,data]);
  }
+ const {id:legacyNote}=(await db.query(`insert into public.ddok_reading_comments
+  (author_id,recipient_id,book_id,page_no,paragraph_no,segment_no,body)
+  values($1,$2,65,2,0,2,'예전에 친구에게 보낸 코멘트') returning id`,[a,b])).rows[0];
  await as(null,'anon');await deny(()=>mateProgress(65,[b]),'guest mate progress');
  await as(a);
  await deny(()=>bookMates('request',65,mod),'only accepted friends can receive book invitations');
  assert.deepEqual(await bookMates('request',65,b),{ok:true});checks++;
  await deny(()=>bookMates('accept',65,b),'requester cannot accept own book invitation');
+ await assert.rejects(()=>exchange('send',note),/reading_mate_required/);checks++;
+ assert.deepEqual(await exchange('send_mates',note),{sent:0});checks++;
  assert.deepEqual(await mateProgress(65,[b]),[]);checks++;
  assert.ok((await deviceKinds(bDevice)).includes('book_mate_request'));checks++;
+ assert.ok(!(await deviceKinds(bDevice)).includes('reading_comment'));checks++;
+ await as(b);
+ assert.deepEqual(await exchange('book',{book:65}),[]);checks++;
+ assert.deepEqual(await exchange('inbox'),[]);checks++;
+ assert.deepEqual(await exchange('seen',{id:legacyNote}),{ok:false});checks++;
+ await as(a);await exchange('remove',{...anchor,segment:2});
  await as(b);
  assert.deepEqual((await bookMates('list')).map(row=>[row.book_id,row.peer_id,row.accepted]),[[65,a,false]]);checks++;
  assert.deepEqual(await bookMates('accept',65,a),{ok:true});checks++;
@@ -208,9 +219,12 @@ async function main(){
  assert.deepEqual(await mateProgress(65,[b,mod,minor,a,b]),[]);checks++;
  await as(mod);assert.deepEqual(await mateProgress(65,[b]),[]);checks++;
  await as(a);
- const automatic={...anchor,segment:4,body:'메이트에게 자동으로 보낸 코멘트'};
+ const automatic={...anchor,segment:4,body:'함께 읽는 책에 남긴 코멘트'};
+ await assert.rejects(()=>exchange('send',{...note,book:6}),/reading_mate_required/);checks++;
+ assert.deepEqual(await exchange('send_mates',{...automatic,book:6}),{sent:0});checks++;
  assert.deepEqual(await exchange('send_mates',automatic),{sent:1});checks++;
- await as(b);assert.deepEqual((await exchange('inbox')).map(row=>row.body),[automatic.body]);checks++;
+ await as(b);assert.deepEqual((await exchange('book',{book:65})).map(row=>row.body),[automatic.body]);checks++;
+ assert.deepEqual((await exchange('inbox')).map(row=>row.body),[automatic.body]);checks++;
  assert.ok((await deviceKinds(bDevice)).includes('reading_comment'));checks++;
  await as(a);await exchange('remove',automatic);
  const extraMates=[5,6,7,8,9].map(n=>'00000000-0000-0000-0000-'+String(n).padStart(12,'0'));
@@ -241,7 +255,7 @@ async function main(){
  await exchange('remove',fourMateNote);
  await as(null);await db.query('delete from auth.users where id=any($1::uuid[])',[extraMates]);
  await as(null,'anon');await deny(()=>exchange('inbox'),'guest reading inbox');
- await as(a);await deny(()=>exchange('send',{...note,peer:mod}),'only accepted friends');
+ await as(a);await deny(()=>exchange('send',{...note,peer:mod}),'only accepted book mates');
  await deny(()=>exchange('send',{...note,page:999999}),'invalid book page');
  const shared=(await exchange('send',note)).id;
  assert.equal((await exchange('send',note)).id,shared);checks++;
@@ -261,8 +275,14 @@ async function main(){
  assert.ok((await exchange('inbox'))[0].seen_at);checks++;
  await as(a);await exchange('remove',anchor);
  await as(b);assert.deepEqual(await exchange('inbox'),[]);checks++;
- await as(a);await exchange('send',note);await as(b);await exchange('seen_all');
+ await as(a);const {id:formerMateNote}=await exchange('send',note);await as(b);await exchange('seen_all');
  assert.ok((await exchange('inbox'))[0].seen_at);checks++;
+ await bookMates('leave',65,a);
+ assert.ok((await social('list')).friends.some(peer=>peer.id===a));checks++;
+ assert.deepEqual(await exchange('book',{book:65}),[]);checks++;
+ assert.deepEqual(await exchange('inbox'),[]);checks++;
+ assert.deepEqual(await exchange('seen',{id:formerMateNote}),{ok:false});checks++;
+ assert.ok(!(await deviceKinds(bDevice)).includes('reading_comment'));checks++;
  assert.equal((await social('remove',{id:a})).removed,true);checks++;
  await as(a);assert.deepEqual(await mateProgress(65,[b]),[]);checks++;
  await as(b);
