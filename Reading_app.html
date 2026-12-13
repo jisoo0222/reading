@@ -3588,6 +3588,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.rd .reader-friend-comment-head b{flex:1;overflow-wrap:anywhere;font-size:14px}
 #app.rd .reader-comment-popover .reader-friend-comment-head button{min-width:48px;min-height:48px;margin:-8px -8px -8px 0}
 #app.rd .reader-comment-popover .reader-friend-comment-head+p{text-align:start;text-wrap:wrap}
+#app.rd .reader-own-comment-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;border-top:1px solid var(--reader-line)}
+#app.rd .reader-own-comment-footer small{color:var(--reader-muted);font-size:13px}
+#app.rd .reader-own-comment-footer .reader-own-comment-delete{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:48px;min-height:48px;margin-inline-start:auto;padding-inline:4px;font:inherit;font-size:14px}
 #app.rd .fol{bottom:76px;color:var(--reader-muted);font:500 14px/1.5 Pretendard,sans-serif}
 #app.rd.reader-scroll #lf{top:calc(var(--target-min) + 4px);padding-block:0 76px;overflow-y:auto;overflow-anchor:none;overscroll-behavior-y:contain;touch-action:pan-y}
 #app.rd.reader-scroll .reader-scroll-page{position:relative;display:flow-root;min-height:168px;padding:20px 0 18px;border-bottom:1px solid var(--reader-line)}
@@ -3693,19 +3696,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.rd #sheet .reader-comment-editor textarea{display:block;width:100%;min-height:104px;margin:0 0 12px;padding:12px;line-height:1.6}
 .reader-comment-actions{display:grid;grid-template-columns:1fr 2fr;gap:10px}
 #app.rd #sheet .reader-comment-actions .cl{margin:0}
-#app.rd #sheet .reader-note-body{margin:0 0 16px;padding:14px;border:1px solid var(--reader-line);border-radius:12px;background:var(--reader-surface);color:var(--reader-ink);font-size:16px;line-height:1.65;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
 #app.rd #sheet .reader-note-meta{display:block;margin:0 0 10px;color:var(--reader-muted);font-size:13px}
 #app.rd #sheet .reader-note-delete{width:100%}
-#app.rd #sheet .reader-own-note-head{display:flex;align-items:center;gap:10px;margin-bottom:16px}
-#app.rd #sheet .reader-own-note-head h3{margin:0 0 2px;font-size:20px;line-height:1.4}
-#app.rd #sheet .reader-own-note-head small{display:block;color:var(--reader-muted);line-height:1.5;font-size:14px}
-#app.rd #sheet .reader-own-note-icon{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:12px;background:var(--reader-soft);color:var(--reader-accent)}
-#app.rd #sheet .reader-own-note-icon .ic{width:22px;height:22px}
-#app.rd #sheet .reader-own-note-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px}
-#app.rd #sheet .reader-own-note-actions .btn{margin:0;min-height:56px;height:auto}
-#app.rd #sheet .reader-own-note-actions .reader-note-delete{display:flex;align-items:center;justify-content:center;gap:5px;color:var(--reader-muted);border-color:var(--reader-line);font-size:14px}
-#app.rd #sheet .reader-own-note-actions .cl{background:var(--reader-accent)!important;color:var(--reader-surface)!important}
-#app.rd #sheet .reader-own-note-actions .ic{width:16px;height:16px;flex:none}
 #app.rd #sheet #reader-note-share{width:100%;margin:0 0 8px}
 #app.rd #sheet .reader-note-panel>label{display:block;margin-bottom:6px;font-size:14px;font-weight:750}
 #app.rd #reader-note-friend{width:100%;min-height:48px;padding:0 12px;border:1px solid var(--reader-line);border-radius:10px;background:var(--reader-canvas);color:var(--reader-ink);font:inherit}
@@ -8546,7 +8538,7 @@ function reader(k,sharedNote){
  var scrollBookmark=tx.querySelector("#reader-scroll-bookmark");
  var commentPopover=document.createElement("div"),commentTrigger=null;
  commentPopover.id="reader-comment-popover";commentPopover.className="reader-comment-popover";commentPopover.hidden=true;commentPopover.tabIndex=-1;
- commentPopover.setAttribute("role","dialog");commentPopover.setAttribute("aria-label","메이트 코멘트");commentPopover.setAttribute("aria-describedby","reader-comment-text");
+ commentPopover.setAttribute("role","dialog");commentPopover.setAttribute("aria-describedby","reader-comment-text");
  function clearDictionaryDim(){
   if(!dictionaryRange)return;
   dictionaryRange=null;ov.replaceChildren();
@@ -8554,7 +8546,7 @@ function reader(k,sharedNote){
   else if(selRange())window.getSelection().removeAllRanges();
  }
  function so(h,showClose=true){
-  closeFriendComment();clearDictionaryDim();sheet.innerHTML=h+(showClose?'<button class="btn ghost cl" type="button">닫기</button>':'');
+  closeReaderComment();clearDictionaryDim();sheet.innerHTML=h+(showClose?'<button class="btn ghost cl" type="button">닫기</button>':'');
   var title=sheet.querySelector('h3');
   if(title)sheet.setAttribute('aria-label',title.textContent);else sheet.removeAttribute('aria-label');
   sheet.classList.add("on");ov.classList.add("on");
@@ -8602,7 +8594,7 @@ function reader(k,sharedNote){
    var mate=CM[x.c],vc=mate&&cmOK(mate.n),accent=vc?commentAccent(mate):"";
    var colorStyle=accent?' style="--comment-color:'+accent+';--comment-name-ink:'+commentNameInk(accent)+'"':'';
    var tg=vc?'<button class="ct" type="button" data-c="'+x.c+'" aria-haspopup="dialog" aria-controls="reader-comment-popover" aria-expanded="false"><span class="reader-comment-name"'+colorStyle+'><i class="ctv" aria-hidden="true"></i>'+esc(mate.n)+(S.s===0&&mate.sp?" (스포주의)":"")+'</span></button>':'';
-  if(my[id])tg+='<button class="ct reader-own-comment" type="button" aria-haspopup="dialog" aria-controls="sheet"'+(my[id].sp?' aria-label="내 코멘트, 스포 방지 켜짐"':'')+' data-m="'+id+'"><span class="reader-comment-name">'+ic('chat')+'내 코멘트</span></button>';
+  if(my[id])tg+='<button class="ct reader-own-comment" type="button" aria-haspopup="dialog" aria-controls="reader-comment-popover" aria-expanded="false"'+(my[id].sp?' aria-label="내 코멘트, 스포 방지 켜짐"':'')+' data-m="'+id+'"><span class="reader-comment-name">'+ic('chat')+'내 코멘트</span></button>';
    (receivedNotes.get(id)||[]).forEach(function(note){
     tg+='<button class="ct reader-shared-note" type="button" data-reading-share="'+esc(note.id)+'" aria-haspopup="dialog" aria-controls="reader-comment-popover" aria-expanded="false"><span class="reader-comment-name"><i class="ctv" aria-hidden="true"></i>'+esc((note.peer_name||'독자')+'님')+(S.s===0&&note.spoiler?' (스포주의)':'')+'</span></button>';
    });
@@ -8681,7 +8673,7 @@ function reader(k,sharedNote){
   scrollFirst=first;scrollEnd=end;
  }
  function rt(save=true){
-  closeFriendComment();nmx();app.classList.toggle("reader-scroll",S.m===1);
+  closeReaderComment();nmx();app.classList.toggle("reader-scroll",S.m===1);
   var open=spread;
   spread=canShowSpread();
   app.classList.toggle("reader-spread",spread);
@@ -8784,7 +8776,7 @@ function reader(k,sharedNote){
    toast('책갈피를 되돌렸어요.');
   });
  }
-   function fl(n,after){if(!busy&&n===PGN.length&&cur===PGN.length-1&&BK>=0&&BD[BK]){closeFriendComment();doneBk(BK);return}if(busy||n<0||n>=PGN.length||n===cur)return;var wasEditing=eid!==null;eid=null;closeFriendComment();
+   function fl(n,after){if(!busy&&n===PGN.length&&cur===PGN.length-1&&BK>=0&&BD[BK]){closeReaderComment();doneBk(BK);return}if(busy||n<0||n>=PGN.length||n===cur)return;var wasEditing=eid!==null;eid=null;closeReaderComment();
    if(S.m===1){nmx();cur=n;pg=PGN[n];moveScrollToPage(n);recordPage();pr();if(after)after();return}
    if(spread){
     nmx();var first=spreadStart();cur=n;pg=PGN[n];
@@ -8833,31 +8825,25 @@ function reader(k,sharedNote){
   var matches=CMTS.filter(function(entry){return entry.bookId===undefined&&entry.b===BT&&entry.t===note.t});
   return matches.length===1?CMTS.indexOf(matches[0]):-1;
  }
- function ownComment(id){
-  var note=my[id];if(!note)return;
-  var [page,paragraph,sentence]=id.split('-').map(Number);
-  var quote=PAGES[page]?.[paragraph]?.[sentence]?.t;
-  so('<section class="reader-own-note"><header class="reader-own-note-head"><span class="reader-own-note-icon" aria-hidden="true">'+ic('chat')+'</span>'
-   +'<div><h3>내 코멘트</h3><small>'+PGN[page]+'쪽'+(note.sp?' · 스포 방지 켜짐':'')+'</small></div></header>'
-   +(quote?'<blockquote class="reader-note-quote">'+esc(quote)+'</blockquote>':'')
-   +'<p class="reader-note-body">'+esc(note.t)+'</p>'
-   +'<div class="reader-own-note-actions"><button class="btn ghost reader-note-delete" type="button" aria-label="코멘트 삭제">'+ic('trash')+'삭제</button>'
-   +'<button class="btn cl" type="button" autofocus>닫기</button></div></section>',false);
-  sheet.querySelector('.reader-note-delete').onclick=async function(){
-   var button=this;
-   if(signedReader&&(note.shared||outgoingNotes.has(id))){
-    button.disabled=true;
-    var anchors=outgoingNotes.has(id)?Array.from(outgoingNotes.get(id).values()):[commentAnchor(id)];
-    try{await Promise.all(anchors.map(function(anchor){return readingExchange('remove',anchor)}))}
-    catch(error){if(button.isConnected){button.disabled=false;toast(error.message)}return}
-    if(!lf.isConnected||signedReader!==readingUser())return;
-    outgoingNotes.delete(id);
-   }
-   var archiveIndex=commentArchiveIndex(id,note);
-   if(archiveIndex!==-1)CMTS.splice(archiveIndex,1);
-   if(my[id]===note)delete my[id];
-   if(button.isConnected)sc();rt();toast('코멘트를 삭제했어요.');
-  };
+ async function deleteOwnComment(id,button){
+  var note=my[id];if(!note||button.disabled)return;
+  var active=commentPopover.contains(document.activeElement);
+  if(signedReader&&(note.shared||outgoingNotes.has(id))){
+   button.disabled=true;
+   var anchors=outgoingNotes.has(id)?Array.from(outgoingNotes.get(id).values()):[commentAnchor(id)];
+   try{await Promise.all(anchors.map(function(anchor){return readingExchange('remove',anchor)}))}
+   catch(error){if(button.isConnected){button.disabled=false;toast(error.message)}return}
+   if(!lf.isConnected||signedReader!==readingUser())return;
+   outgoingNotes.delete(id);
+  }
+  var archiveIndex=commentArchiveIndex(id,note);
+  if(archiveIndex!==-1)CMTS.splice(archiveIndex,1);
+  if(my[id]===note)delete my[id];
+  var returnToSentence=active&&button.isConnected&&!commentPopover.hidden;
+  rt();
+  var sentence=returnToSentence&&lf.querySelector('.s[data-id="'+id+'"]');
+  if(sentence){sentence.tabIndex=-1;sentence.focus({preventScroll:true})}
+  toast('코멘트를 삭제했어요.');
  }
  function commentAnchor(id){
   var parts=layout?.byPosition.get(id);
@@ -8903,20 +8889,20 @@ function reader(k,sharedNote){
  function nm(el){if(app.classList.contains("zen"))return;var k=+el.dataset.k;np.innerHTML='<div class="who"><i style="background:'+AVC[k%4]+'">'+esc(CH[k][0]).charAt(0)+'</i>'+esc(CH[k][0])+'</div><p>'+esc(CH[k][1])+'</p>';np.classList.add("on");
   var a=app.getBoundingClientRect(),r=el.getBoundingClientRect(),w=np.offsetWidth,h=np.offsetHeight,l=Math.min(Math.max(8,r.left-a.left+r.width/2-w/2),a.width-w-8),t=r.top-a.top-h-8;if(t<8)t=r.bottom-a.top+8;np.style.left=l+"px";np.style.top=t+"px"}
  function nmx(){np.classList.remove("on")}
- function closeFriendComment(restoreFocus){
+ function closeReaderComment(restoreFocus){
   if(!commentTrigger)return;
   var trigger=commentTrigger;commentTrigger=null;
   trigger.setAttribute("aria-expanded","false");commentPopover.hidden=true;
   if(restoreFocus&&trigger.isConnected)trigger.focus({preventScroll:true});
  }
- function positionFriendComment(){
+ function positionReaderComment(){
   if(!commentTrigger)return;
-  if(!commentTrigger.isConnected||!commentTrigger.getClientRects().length){closeFriendComment();return}
+  if(!commentTrigger.isConnected||!commentTrigger.getClientRects().length){closeReaderComment();return}
   var frame=app.getBoundingClientRect(),page=lf.getBoundingClientRect(),anchor=commentTrigger.firstElementChild.getBoundingClientRect(),view=window.visualViewport;
   var sx=frame.width/app.offsetWidth||1,sy=frame.height/app.offsetHeight||1,gap=8*sy;
   var left=Math.max(frame.left,view?view.offsetLeft:0)+10*sx,right=Math.min(frame.right,view?view.offsetLeft+view.width:innerWidth)-10*sx;
   var top=Math.max(page.top,view?view.offsetTop:0)+gap,bottom=Math.min(page.bottom,view?view.offsetTop+view.height:innerHeight)-gap;
-  if(right<=left||bottom<=top||anchor.bottom<top||anchor.top>bottom){closeFriendComment();return}
+  if(right<=left||bottom<=top||anchor.bottom<top||anchor.top>bottom){closeReaderComment();return}
   var above=anchor.top-top-gap,below=bottom-anchor.bottom-gap;
   commentPopover.style.setProperty("--comment-viewport-width",(right-left)/sx+"px");
   commentPopover.style.setProperty("--comment-max-height",Math.max(48,Math.max(above,below)/sy-2)+"px");
@@ -8930,19 +8916,25 @@ function reader(k,sharedNote){
   commentPopover.style.setProperty("--comment-arrow",Math.max(12,Math.min(box.width/sx-12,(center-x)/sx))+"px");
 
  }
- function showFriendComment(trigger,comment){
-  if(commentTrigger===trigger){closeFriendComment(true);return}
-  closeFriendComment();nmx();selHide();
-  var hidden=S.s===0&&comment.sp;
+ function showReaderComment(trigger,comment){
+  if(commentTrigger===trigger){closeReaderComment(true);return}
+  closeReaderComment();nmx();selHide();
+  var own=!!trigger.dataset.m,hidden=!own&&S.s===0&&comment.sp;
   commentPopover.style.setProperty("--comment-color",commentAccent(comment));
   var name=comment.n||'메이트';
-  commentPopover.innerHTML='<div class="reader-comment-popover-content"><div class="reader-friend-comment-head"><span class="reader-mate-avatar" aria-hidden="true">'+esc(name.charAt(0))+'</span><b>'+esc(name)+'</b><button type="button" class="reader-friend-comment-close" aria-label="코멘트 닫기">'+ic('close')+'</button></div><p id="reader-comment-text">'+(hidden?'스포 방지 중이라 숨겨져 있어요.<br>설정에서 끌 수 있어요.':esc(comment.t))+'</p></div>';
+  commentPopover.setAttribute('aria-label',own?'내 코멘트':'메이트 코멘트');
+  commentPopover.innerHTML='<div class="reader-comment-popover-content"><div class="reader-friend-comment-head"><span class="reader-mate-avatar" aria-hidden="true">'+(own?ic('chat'):esc(name.charAt(0)))+'</span><b>'+esc(name)+'</b><button type="button" class="reader-friend-comment-close" aria-label="코멘트 닫기">'+ic('close')+'</button></div>'
+   +'<p id="reader-comment-text">'+(hidden?'스포 방지 중이라 숨겨져 있어요.<br>설정에서 끌 수 있어요.':esc(comment.t))+'</p>'
+   +(own?'<div class="reader-own-comment-footer">'+(comment.sp?'<small>스포 방지 켜짐</small>':'')
+    +'<button type="button" class="reader-own-comment-delete" aria-label="코멘트 삭제">'+ic('trash')+'삭제</button></div>':'')+'</div>';
   commentTrigger=trigger;trigger.setAttribute("aria-expanded","true");commentPopover.hidden=false;
-  positionFriendComment();
+  positionReaderComment();
   if(!commentPopover.hidden)commentPopover.focus({preventScroll:true});
  }
  commentPopover.onclick=function(e){
-  if(e.target.closest('.reader-friend-comment-close'))closeFriendComment(true);
+  var button=e.target.closest('.reader-own-comment-delete');
+  if(button&&commentTrigger?.dataset.m)deleteOwnComment(commentTrigger.dataset.m,button);
+  else if(e.target.closest('.reader-friend-comment-close'))closeReaderComment(true);
  };
  function nmr(t){if(!CH.length)return t;var nms=CH.map(function(c){return c[0]}),re=new RegExp(nms.slice().sort(function(a,b){return b.length-a.length}).map(function(n){return n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}).join("|"),"g");return t.replace(re,function(m){var k=nms.indexOf(m);return'<span class="nm" tabindex="0" data-k="'+k+'" style="color:'+TXC[k%4]+'">'+m+'</span>'})}
  function dic(){so('<h3 class="dh">인물 사전</h3><div class="cdi"><p><b>나만 보는 인물 사전이에요.</b> 메이트와 공유되지 않아요.</p><ul><li>등장인물을 추가하면 본문에서 그 이름이 색으로 표시돼요.</li><li>이름에 손가락이나 마우스를 올리면 적어 둔 설명이 말풍선으로 떠요.</li><li>읽으면서 알게 된 관계나 특징을 언제든 고쳐 쓸 수 있어요.</li></ul></div>'+(CH.length?CH.map(function(c,k){return'<div class="who"><i style="background:'+AVC[k%4]+'">'+esc(c[0]).charAt(0)+'</i><span style="flex:1">'+esc(c[0])+'</span><button class="dl" data-ed="'+k+'" aria-label="'+esc(c[0])+' 수정">수정</button><button class="dl" data-del="'+k+'" aria-label="'+esc(c[0])+' 삭제">삭제</button></div><p class="sm">'+esc(c[1])+'</p>'}).join(""):'<p class="sm" style="color:var(--sub)">아직 추가한 인물이 없어요.</p>')+'<button class="btn" id="ca" style="width:100%;margin-top:10px">인물 추가</button>')}
@@ -9057,15 +9049,15 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
  tx.addEventListener("pointerout",function(e){var n=e.target.closest(".nm");if(n&&e.pointerType==="mouse"&&!n.contains(e.relatedTarget))nmx()});
  app.onpointerdown=function(e){
   if(document.getElementById("np")&&!e.target.closest(".nm,#np"))nmx();
-  if(commentTrigger&&!commentTrigger.contains(e.target)&&!commentPopover.contains(e.target))closeFriendComment();
+  if(commentTrigger&&!commentTrigger.contains(e.target)&&!commentPopover.contains(e.target))closeReaderComment();
  };
  tx.addEventListener("contextmenu",function(e){e.preventDefault()});
  tx.addEventListener("keydown",function(e){var n=e.target.closest(".nm");if(n&&e.key==="Enter")nm(n);if(e.key==="Escape")nmx()});
   lf.addEventListener("focusin",function(e){useSpreadPage(e.target)});
-  lf.addEventListener("scroll",function(e){if(spread&&e.target.matches(".reader-spread-page")){positionFriendComment();updateDictionaryDim();selShow()}},true);
+  lf.addEventListener("scroll",function(e){if(spread&&e.target.matches(".reader-spread-page")){positionReaderComment();updateDictionaryDim();selShow()}},true);
  app.onkeydown=function(e){
   if(e.target.closest("#tut"))return;
-  if(e.key==="Escape"&&commentTrigger){e.preventDefault();closeFriendComment(true);return}
+  if(e.key==="Escape"&&commentTrigger){e.preventDefault();closeReaderComment(true);return}
   if(e.isComposing||e.keyCode===229||e.target.closest('input,textarea,select,[contenteditable]')||!document.getElementById("lf"))return;
   if(e.target.matches('mark[data-highlight-start]')&&(e.key==="Enter"||e.key===" ")){e.preventDefault();highlightActions(e.target);return}
    if(e.key==="ArrowRight")turnPage(1);
@@ -9086,16 +9078,20 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
   var c=e.target.closest(".ct"),s=e.target.closest(".s"),n=e.target.closest(".nm"),mark=e.target.closest("mark[data-highlight-start]");
   if(mark&&!tool){highlightActions(mark);return}
   if(n&&!tool){nm(n);return}
-  if(c&&c.dataset.m){ownComment(c.dataset.m);return}
+  if(c&&c.dataset.m){
+   var own=my[c.dataset.m];
+   if(own)showReaderComment(c,{n:'내 코멘트',t:own.t,sp:own.sp});
+   return;
+  }
   if(c&&c.dataset.readingShare){
    var note=visibleNotes.get(c.dataset.readingShare);
    if(note&&signedReader===readingUser()){
-    showFriendComment(c,{n:note.peer_name,t:note.body,sp:note.spoiler,c:'#337358'});
+    showReaderComment(c,{n:note.peer_name,t:note.body,sp:note.spoiler,c:'#337358'});
     if(!note.seen_at)readingExchange('seen',{id:note.id}).then(function(result){if(result.ok)note.seen_at=new Date().toISOString()}).catch(function(){});
    }
    return;
   }
-  if(c){showFriendComment(c,CM[+c.dataset.c]);return}
+  if(c){showReaderComment(c,CM[+c.dataset.c]);return}
   if(s&&tool){var id=s.dataset.id;
    if(tool===1){var L=s.textContent.length,remove=hR(id,L).length>0;updateHighlights([id],remove,function(){und[id]=remove?null:hPaint([],0,L)})}
    if(tool===3){cid=id;commentEditor()}return}
@@ -9201,7 +9197,7 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
  ov.onclick=sc;
  document.getElementById("bk2").onclick=function(){syncScrollPage();var n=(RDY.d===todayStr()?Object.keys(RDY.p).length:0)-(lgd===todayStr()?s0:0);(RLOG[todayStr()]=RLOG[todayStr()]||[]).push({k:"c",tm:hm(),b:BT,n:Math.max(0,n),ts:Date.now()});if(window.cxCloseReading)window.cxCloseReading(BK,lf);else home()};
  mateButton.onclick=function(){
-  closeFriendComment();
+  closeReaderComment();
   if(signedReader){openMateOverview();return}
   matePop(BT);var dl=document.getElementById("dlg");
   if(dl)new MutationObserver(function(_,ob){if(!dl.isConnected){ob.disconnect();updateMateButton()}}).observe(app,{childList:true});
@@ -9239,7 +9235,7 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
  var settings=document.createElement("button");settings.type="button";settings.id="reader-settings";settings.setAttribute("aria-label","읽기 설정");settings.setAttribute("aria-haspopup","dialog");settings.setAttribute("aria-controls","sheet");settings.innerHTML=ic("cog");
  var selb=document.createElement("div");selb.id="selb";selb.setAttribute("role","toolbar");selb.setAttribute("aria-label","선택한 문장");selb.innerHTML='<button data-s="hl">'+ic("ul")+'형광펜</button><button data-s="cm">'+ic("chat")+'코멘트</button><button data-s="wd">'+ic("dict")+'단어 사전</button><button data-s="sh">'+ic("share")+'공유하기</button>';
  [pov,cp,grb,settings,selb,commentPopover].forEach(function(el){app.appendChild(el)});
- function cpOpen(){closeFriendComment();if(tool)tset(tool);nmx();selHide();pr();app.classList.add("cpo");cp.classList.add("on");pov.classList.add("on");refreshMateProgress()}
+ function cpOpen(){closeReaderComment();if(tool)tset(tool);nmx();selHide();pr();app.classList.add("cpo");cp.classList.add("on");pov.classList.add("on");refreshMateProgress()}
  function cpClose(){app.classList.remove("cpo");cp.classList.remove("on");pov.classList.remove("on")}
  pov.onclick=cpClose;grb.onclick=cpOpen;
  scrollBookmark.onclick=function(e){e.stopPropagation();syncScrollPage();toggleBookmark()};
@@ -9410,7 +9406,7 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
  var selectionTimer,selectionViewport=window.visualViewport||window;
  function scheduleSelectionMenu(){
   if(!lf.isConnected){window.SELH();return}
-  positionFriendComment();
+  positionReaderComment();
   updateDictionaryDim();
   clearTimeout(selectionTimer);selectionTimer=setTimeout(selShow,120)
  }
@@ -9429,9 +9425,9 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
   foldSegments.addEventListener("change",updateSpreadLayout);
   foldWidth.addEventListener("change",updateSpreadLayout);
  lf.addEventListener("scroll",function(){
-  if(S.m!==1){positionFriendComment();updateDictionaryDim();selShow();return}
+  if(S.m!==1){positionReaderComment();updateDictionaryDim();selShow();return}
   if(scrollFrame)return;
-  scrollFrame=requestAnimationFrame(function(){scrollFrame=0;if(!lf.isConnected||S.m!==1)return;nmx();syncScrollPage();positionFriendComment();updateDictionaryDim();selShow()});
+  scrollFrame=requestAnimationFrame(function(){scrollFrame=0;if(!lf.isConnected||S.m!==1)return;nmx();syncScrollPage();positionReaderComment();updateDictionaryDim();selShow()});
  },{passive:true});
  selb.addEventListener("pointerdown",function(e){e.preventDefault()});
  selb.onclick=function(e){var b=e.target.closest("button");if(!b)return;var r=selRange();if(!r){selHide();return}
