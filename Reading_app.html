@@ -3593,6 +3593,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.rd .reader-own-comment-footer{display:flex;justify-content:flex-end;margin-top:4px}
 #app.rd .reader-own-comment-footer .reader-own-comment-delete{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:48px;min-height:48px;padding-inline:4px;font:inherit;font-size:14px}
 #app.rd .fol{bottom:76px;color:var(--reader-muted);font:500 14px/1.5 Pretendard,sans-serif}
+#app.rd:not(.reader-scroll):not(.reader-spread) #tx>.pgl{display:flex;flex-direction:column;padding-bottom:112px;overflow:hidden}
+#app.rd .reader-paged-body{flex:1 1 0;min-height:0;column-count:1;column-gap:0;column-fill:auto;overflow:hidden;overflow-wrap:anywhere}
 #app.rd.reader-scroll #lf{top:calc(var(--target-min) + 4px);padding-block:0 76px;overflow-y:auto;overflow-anchor:none;overscroll-behavior-y:contain;touch-action:pan-y}
 #app.rd.reader-scroll .reader-scroll-page{position:relative;display:flow-root;min-height:168px;padding:20px 0 18px;border-bottom:1px solid var(--reader-line)}
 #app.rd.reader-scroll .reader-scroll-page[data-last]{min-height:100%;border-bottom:0}
@@ -3932,7 +3934,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.hm .cx-community-author{min-width:0;word-break:keep-all;overflow-wrap:anywhere}
 #app.hm .cx-community-counts{display:flex;align-items:center;gap:12px;flex:none}
 #app.hm .cx-community-counts>span{display:inline-flex;align-items:center;gap:4px}
-#app.hm .cx-community-counts .ic{width:16px;height:16px;flex:none}
+#app.hm .cx-community-counts .ic{width:22px;height:22px;flex:none}
 #app.hm .cx-community-row:focus-visible{outline:3px solid #174D37;outline-offset:3px;border-radius:5px}
 @media(max-width:360px){#app.hm .cx-readbody{grid-template-columns:minmax(0,1fr) 94px;gap:12px}#app.hm .cx-read-cover.cx-stack{width:94px;height:135px}}
 /* 커뮤니티: 카드와 바탕을 구분하고 작성자 옆에 친구 추가를 배치해요. */
@@ -4489,6 +4491,7 @@ dialog.app-loading-screen::backdrop{background:var(--bg)}
 #app .cm-live-post .pn{flex:1;min-width:0}
 #app .cm-live-post .pn small{display:block;color:var(--sub);font-size:14px}
 #app .cm-live-post [data-cm-menu]{--icon-control:20px}
+#app .cm-live-post .pa{--icon-inline:24px}
 #app .cm-live-post .bkl{gap:10px}
 #app .cm-book-cover{position:relative;display:grid;place-items:center;flex:none;width:35px;height:50px;overflow:hidden;border-radius:3px;color:var(--sub)}
 #app .cm-book-cover>.ic{width:20px;height:20px}
@@ -4508,7 +4511,7 @@ dialog.app-loading-screen::backdrop{background:var(--bg)}
 #app .cm-new-comment[hidden]{display:none}
 #app .cm-new-comment:not([hidden]){position:relative;inset:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px;padding:10px 20px;border-top:1px solid var(--line);background:transparent;pointer-events:auto}
 #app .cm-new-comment textarea{width:100%;min-width:0;max-height:110px;field-sizing:content;resize:none;padding:12px 16px;border:1px solid var(--bd);border-radius:24px;font:inherit;line-height:1.5;background:var(--card);color:var(--ink)}
-#app .cm-new-comment #cm-comment-send{min-width:64px;padding:0 12px;display:grid;place-items:center;border:0;border-radius:24px;background:var(--pri);color:#FFF;font:700 14px/1.4 Pretendard,sans-serif}
+#app .cm-new-comment #cm-comment-send{min-width:64px;min-height:48px;padding:0 12px;display:grid;place-items:center;border:0;border-radius:24px;background:var(--pri);color:#FFF;font:700 14px/1.4 Pretendard,sans-serif}
 #app .cm-new-comment #cm-comment-send:disabled{background:var(--icon-bg);color:var(--sub)}
 #app .cm-new-comment .cm-status{grid-column:1/-1;margin:0;color:var(--state-error,#A02D40)}
 #app .cm-new-comment .cm-status:empty{display:none}
@@ -5423,6 +5426,7 @@ async function sbSyncFlush(refresh){
  if(!sync.capture||!sbSyncCurrent(sync)||Date.now()<sync.nextTry)return;
  if(sync.busy)return sync.busy;
  sync.busy=Promise.resolve().then(async function(){
+  var completed=[];
   try{
    if((refresh||!sync.ready)&&!await sbSyncConnect(sync)){sync.nextTry=Date.now()+30000;return}
    var cache=sync.cache;
@@ -5441,7 +5445,8 @@ async function sbSyncFlush(refresh){
      if(!sbSyncCurrent(sync))return;
      var wallet=await sbWalletRequest('/rest/v1/rpc/ddok_claim_point',{p_mission:claim.mission,p_day:claim.day,p_book:claim.book},true);
      if(!sbSyncCurrent(sync))return;
-     cache.rewards.shift();sbSyncPersist();if(wallet.granted&&!claim.quiet)ptToast('미션 달성 · +'+wallet.granted+'P','success');
+     cache.rewards.shift();sbSyncPersist();
+     if(wallet.granted&&!claim.quiet)completed.push(MS[MK.indexOf(claim.mission)][0]+' 미션 달성 · +'+wallet.granted+'P');
     }catch(error){
      if(!sbSyncCurrent(sync))return;
      if(error.code!=='22023')throw error;
@@ -5453,7 +5458,10 @@ async function sbSyncFlush(refresh){
   }catch(error){
    if(error.code==='40001')sync.ready=false;
    sync.nextTry=Date.now()+(error.code==='40001'?1500:30000);
-  }finally{sync.busy=null}
+  }finally{
+   sync.busy=null;
+   if(completed.length&&sbSyncCurrent(sync))ptToast(completed.join('\n'),'success');
+  }
  });return sync.busy;
 }
 function sbQueuePoint(mission,quiet){
@@ -6147,7 +6155,7 @@ function accountInfoEdit(kind,draft){
 var PT=1700,OWN={TH0:1},SC="ALL",CS={},OP={},STB=1,MY=[],SLOT=[],
 RDB=[["느리게 읽는 밤","이서윤",224,"2026.08.12"],["나의 작은 서재","박하은",180,"2026.07.03"],["여행의 이유","김도현",256,"2026.06.14"],["마음의 구조","최유진",312,"2026.05.20"],["한 줄의 추리","정민우",288,"2026.04.08"],["작은 습관의 지도","한서진",200,"2026.03.11"],["밤의 도서관","오지윤",340,"2026.02.02"],["달의 정원","윤서하",208,"2026.01.10"]],
 CAT=[["ALL","전체보기","grid"],["HL","형광펜","pen"],["PN","스티커","memo"],["MK","제작하기","plus"]],
-COL=["#FFF3A0","#FFBBD1","#BDE6F7","#D5D5D5","#FEF7BB"],SCOL=["#A8E3C3","#F7E36F","#F5A6C7","#A6D5F7","#C8B3F2","#F6AF88"],
+COL=["#F8DF72","#FFBBD1","#A6D5F7","#9DDFBF","#CEB8F6"],SCOL=["#A8E3C3","#F7E36F","#F5A6C7","#A6D5F7","#C8B3F2","#F6AF88"],
 ITM={PN:[["접힌 스티커",0,200],["타원 스티커",1,200],["테이프 스티커",2,250],["체크 스티커",3,250],["클립 스티커",4,250],["하트 스티커",5,300],["스프링 노트",6,300],["마스킹 스티커",7,300],["말풍선 스티커",8,350]],
 HL:[["펜",5,150],["마커",14,200],["연필",8,150],["테마펜",10,250],["붓펜",16,300],["점선펜",6,250]],
 BM:[["리본",0,150],["깃발",1,150],["탭",2,200],["화살표",3,200]],
@@ -6168,7 +6176,7 @@ function itemColorIndex(category,index,chosen){
 function itemColorButtons(category,selected,firstColor){
  var names=category==='PN'
   ?[firstColor?'기본색':'민트색','레몬색','분홍색','하늘색','라벤더색','살구색']
-  :['노란색','분홍색','하늘색','연회색','크림색'];
+  :['노란색','분홍색','하늘색','민트색','라벤더색'];
  return itemPalette(category).map(function(color,i){
   if(i===0&&firstColor)color=firstColor;
   return '<button type="button" data-item-color="'+i+'" aria-label="'+names[i]+'" aria-pressed="'+(i===selected)+'" style="--item-swatch:'+color+'"><span aria-hidden="true"></span></button>';
@@ -6334,11 +6342,11 @@ function cmOK(n){if(realSocialMode())return false;var L=BMT[BK];return (!NEW_ACC
 function bkStart(k,go){if(!hasReadableBook(k)){ptToast('이 책의 본문을 열 수 없어요.','info');return}go=go||function(){reader(k)};if(OPN.includes(k)&&(readingUser()||BMT[k])){go();return}mateSel(k,go)}
 function chooseBookMates(k,go,editing){
  var user=readingUser(),trigger=document.activeElement,chosen=new Set(),existing=[],locked=false;
- var close=pop('<h3 id="book-mate-pick-title">함께 읽을 메이트</h3><p class="mate-privacy-note">친구가 신청을 수락하면 진도와 코멘트를 나눌 수 있어요.</p><div id="mate-choice-results"></div><p class="mate-privacy-note" id="mate-choice-status" role="status"></p><div class="dbt"><button class="btn ghost" id="mate-choice-close" type="button">닫기</button><button class="btn" id="msg" type="button"></button></div>');
+ var close=pop('<h3 id="book-mate-pick-title">메이트 초대</h3><p class="mate-privacy-note">친구가 초대를 수락하면 이 책의 진도와 코멘트를 나눌 수 있어요.</p><div id="mate-choice-results"></div><p class="mate-privacy-note" id="mate-choice-status" role="status"></p><div class="dbt"><button class="btn ghost" id="mate-choice-close" type="button">닫기</button><button class="btn" id="msg" type="button"></button></div>');
  var dialog=app.querySelector('#dlg'),results=dialog.querySelector('#mate-choice-results'),status=dialog.querySelector('#mate-choice-status'),send=dialog.querySelector('#msg');
  dialog.setAttribute('aria-labelledby','book-mate-pick-title');
  function dismiss(){if(locked)return;close();if(trigger?.isConnected)trigger.focus({preventScroll:true})}
- function label(){send.disabled=locked||editing&&!chosen.size;send.textContent=chosen.size||editing?'신청 보내기':existing.some(function(m){return m.accepted})?'읽기 시작':'혼자 읽기 시작'}
+ function label(){send.disabled=locked||editing&&!chosen.size;send.textContent=chosen.size||editing?'초대 보내기':existing.some(function(m){return m.accepted})?'읽기 시작':'혼자 읽기 시작'}
  async function draw(){
   status.textContent='친구를 불러오고 있어요.';
   try{
@@ -6354,7 +6362,7 @@ function chooseBookMates(k,go,editing){
     var subtitle=match?(match.accepted?'같이 읽는 중':'수락을 기다리고 있어요.'):(T[peer.type]?.[0]||'친구');
     var copy='<span class="mav" aria-hidden="true">'+esc(name.charAt(0))+'</span><span class="mtt"><b>'+esc(name)+'</b><small>'+esc(subtitle)+'</small></span>';
     if(match&&editing){
-     var action=match.accepted?'leave':'cancel',label=match.accepted?'연결 해제':'신청 취소';
+     var action=match.accepted?'leave':'cancel',label=match.accepted?'연결 해제':'초대 취소';
      return '<div class="mate-choice-existing">'+copy+'<button type="button" class="btn ghost" data-mate-action="'+action+'" data-peer="'+esc(peer.id)+'" aria-label="'+esc(name)+'님 '+label+'">'+label+'</button></div>';
     }
     return '<button type="button" class="mtr2" data-mate-id="'+esc(peer.id)+'" aria-pressed="'+chosen.has(peer.id)+'"'+(match?' disabled':'')+'>'+copy+'<span class="mate-choice-mark" aria-hidden="true">'+ic('check')+'</span></button>';
@@ -6370,13 +6378,13 @@ function chooseBookMates(k,go,editing){
   if(button.dataset.mateAction){
    button.disabled=true;
    var action=button.dataset.mateAction;
-   try{await bookMatesRequest(action,k,button.dataset.peer);await draw();if(dialog.isConnected)status.textContent=action==='leave'?'교독 연결을 해제했어요.':'신청을 취소했어요.'}
+   try{await bookMatesRequest(action,k,button.dataset.peer);await draw();if(dialog.isConnected)status.textContent=action==='leave'?'교독 연결을 해제했어요.':'초대를 취소했어요.'}
    catch(error){if(button.isConnected){button.disabled=false;status.textContent=bookMateError(error)}}
    return;
   }
   var id=button.dataset.mateId;
   if(chosen.has(id))chosen.delete(id);
-  else if(chosen.size+existing.filter(function(m){return m.outgoing||m.accepted}).length>=BOOK_MATE_LIMIT){status.textContent='메이트는 최대 '+BOOK_MATE_LIMIT+'명까지 신청할 수 있어요.';return}
+  else if(chosen.size+existing.filter(function(m){return m.outgoing||m.accepted}).length>=BOOK_MATE_LIMIT){status.textContent='이 책에는 메이트를 '+BOOK_MATE_LIMIT+'명까지 초대할 수 있어요.';return}
   else chosen.add(id);
   status.textContent='';button.setAttribute('aria-pressed',String(chosen.has(id)));label();
  };
@@ -6389,7 +6397,7 @@ function chooseBookMates(k,go,editing){
    if(!dialog.isConnected||user!==readingUser())return;
   }
   locked=false;dismiss();go();
-  if(ids.length)ptToast('독서 메이트 신청을 보냈어요.','success');
+  if(ids.length)ptToast('함께 읽기 초대를 보냈어요.','success');
  };
  dialog.querySelector('#mate-choice-close').onclick=app.querySelector('#ov2').onclick=dismiss;
  dialog.onkeydown=function(e){if(e.key==='Escape')dismiss()};
@@ -7585,7 +7593,7 @@ function bookMatesRequest(action,book=null,peer=null){
  return sbRequest('/rest/v1/rpc/ddok_book_mates',{member:true,background:true,body:{p_action:action,p_book:book,p_peer:peer}});
 }
 function bookMateError(error){
- return ({book_mate_limit:'이 책에는 메이트를 '+BOOK_MATE_LIMIT+'명까지 연결할 수 있어요.',book_mate_accept_required:'이 친구가 보낸 신청을 먼저 확인해 주세요.',reading_friend_required:'친구 관계를 다시 확인해 주세요.'})[error.detail]||'신청을 처리하지 못했어요.\n잠시 후 다시 시도해 주세요.';
+ return ({book_mate_limit:'이 책에는 메이트를 '+BOOK_MATE_LIMIT+'명까지 연결할 수 있어요.',book_mate_accept_required:'이 친구가 보낸 초대를 먼저 확인해 주세요.',reading_friend_required:'친구 관계를 다시 확인해 주세요.'})[error.detail]||'초대를 처리하지 못했어요.\n잠시 후 다시 시도해 주세요.';
 }
 function bookMateAlerts(){return BOOK_MATE_ALERTS.user===readingUser()?BOOK_MATE_ALERTS.rows:[]}
 function refreshBookMateAlerts(notify){
@@ -7596,13 +7604,13 @@ function refreshBookMateAlerts(notify){
   if(state!==BOOK_MATE_ALERTS||user!==readingUser())return;
   var previous=state.rows;state.rows=rows;
   var fresh=rows.find(function(row){return !previous.some(function(old){return old.id===row.id})});
-  if(notify&&fresh&&ALM.pp&&!app.querySelector('dialog[open],#sheet.on,#dlg'))ptToast('새 독서 메이트 신청이 왔어요.','info');
+  if(notify&&fresh&&ALM.pp&&!app.querySelector('dialog[open],#sheet.on,#dlg'))ptToast('함께 읽기 초대가 왔어요.','info');
   updateInbox(previous,rows);
  }).catch(function(){}).finally(function(){state.pending=null});
  return state.pending;
 }
 function reviewBookMateInvite(invite,onChange){
- var close=pop('<h3 id="book-mate-invite-title">독서 메이트 신청</h3><p class="sm">'+esc(invite.nickname)+'님이 『'+esc(invite.book_title)+'』을 함께 읽자고 신청했어요.<br>수락하면 이 책의 진도와 코멘트를 서로 볼 수 있어요.</p><p class="sm" id="mate-invite-status" role="status"></p><div class="dbt"><button type="button" class="btn ghost" data-action="decline">거절</button><button type="button" class="btn" data-action="accept">수락</button></div>');
+ var close=pop('<h3 id="book-mate-invite-title">함께 읽기 초대</h3><p class="sm">'+esc(invite.nickname)+'님이 『'+esc(invite.book_title)+'』에 초대했어요.<br>수락하면 이 책의 진도와 코멘트를 서로 볼 수 있어요.</p><p class="sm" id="mate-invite-status" role="status"></p><div class="dbt"><button type="button" class="btn ghost" data-action="decline">거절</button><button type="button" class="btn" data-action="accept">수락</button></div>');
  var dialog=app.querySelector('#dlg'),buttons=Array.from(dialog.querySelectorAll('[data-action]'));
  dialog.setAttribute('aria-labelledby','book-mate-invite-title');
  buttons.forEach(function(button){button.onclick=async function(){
@@ -7610,7 +7618,7 @@ function reviewBookMateInvite(invite,onChange){
   try{
    await bookMatesRequest(button.dataset.action,invite.book_id,invite.peer_id);
    close();onChange?.();refreshBookMateAlerts(false);
-   ptToast(button.dataset.action==='accept'?'이제 이 친구와 함께 읽을 수 있어요.':'신청을 거절했어요.','success');
+   ptToast(button.dataset.action==='accept'?'이제 이 친구와 함께 읽을 수 있어요.':'초대를 거절했어요.','success');
   }catch(error){if(dialog.isConnected){dialog.querySelector('#mate-invite-status').textContent=bookMateError(error);buttons.forEach(function(b){b.disabled=false})}}
  }});
  buttons[0].focus();
@@ -7700,7 +7708,7 @@ function drawInbox(c,filterScroll){if(typeof c==="string")NFC=c;
  var notes=readingAlerts(),newNotes=notes.filter(function(n){return !n.seen_at}).length;
  var friendNotes=friendAlerts(),newFriendNotes=friendNotes.filter(function(n){return !n.seen_at}).length;
  var mateNotes=bookMateAlerts(),mateInvites=(NFC==="all"||NFC==="rm")?mateNotes.map(function(n){
-  return '<button class="ntr new" type="button" data-book-mate-alert="'+esc(n.id)+'"><span class="nti">'+ic('users')+'</span><span class="ntx"><b>'+esc(n.nickname)+'님이 함께 읽자고 신청했어요.</b><small>'+esc(n.book_title)+'</small></span>'+ic('next')+'</button>';
+  return '<button class="ntr new" type="button" data-book-mate-alert="'+esc(n.id)+'"><span class="nti">'+ic('users')+'</span><span class="ntx"><b>'+esc(n.nickname)+'님이 함께 읽기에 초대했어요.</b><small>'+esc(n.book_title)+'</small></span>'+ic('next')+'</button>';
  }).join(''):'';
  var VIS=NTF.map(function(n,i){return i}).filter(function(i){return NFC==="all"||NTF[i].k===NFC});
  var exchanges=(NFC==="all"||NFC==="rm")?notes.map(function(n){
@@ -7781,7 +7789,7 @@ function bmPop(done){
  document.getElementById("bcx").onclick=x;
  document.getElementById("bap").onclick=function(){BMV={c:c,p:p?BP[p]:""};AP.BM=null;x();if(done)done()}}
 var ALM={pp:1,cm:1,fr:1},
- AL=[["pp","핑퐁 알림","독서 메이트 신청과 코멘트를 알려 줘요."],["cm","커뮤니티 알림","내 글의 댓글과 좋아요를 알려줘요."],["fr","친구 신청","받은 친구 신청과 내 신청의 수락을 알려줘요."]];
+ AL=[["pp","핑퐁 알림","함께 읽기 초대와 코멘트를 알려 줘요."],["cm","커뮤니티 알림","내 글의 댓글과 좋아요를 알려줘요."],["fr","친구 신청","받은 친구 신청과 내 신청의 수락을 알려줘요."]];
 var devicePushPending=null,devicePushCalls=new Map(),devicePushEnabled=false,devicePushOffered=new Set();
 function devicePushBridge(){return typeof window.AndroidBridge?.requestPushToken==='function'?window.AndroidBridge:null}
 function devicePushKey(user){return 'ddok_notifications:'+user}
@@ -8471,8 +8479,8 @@ function reader(k,sharedNote){
   mateOverview=function(){
    if(!list.isConnected){mateOverview=null;return}
    var people=selectedMates().reverse(),canAdd=people.length<BOOK_MATE_LIMIT;
-   var addSlot='<button class="reader-mate-card reader-mate-invite" type="button" data-mate-edit><span class="reader-mate-avatar" aria-hidden="true">'+ic('plus')+'</span><b>메이트 추가</b></button>';
-   list.innerHTML='<p class="reader-mates-copy">'+(people.length?'『'+esc(BT)+'』의 진도와 코멘트를 메이트와 나눠요.':'친구가 신청을 수락하면 함께 읽을 수 있어요.')+'</p>'
+   var addSlot='<button class="reader-mate-card reader-mate-invite" type="button" data-mate-edit><span class="reader-mate-avatar" aria-hidden="true">'+ic('plus')+'</span><b>메이트 초대</b></button>';
+   list.innerHTML='<p class="reader-mates-copy">'+(people.length?'『'+esc(BT)+'』의 진도와 코멘트를 메이트와 나눠요.':'친구가 초대를 수락하면 함께 읽을 수 있어요.')+'</p>'
     +'<div class="reader-mates-cards">'+people.map(function(peer){
      var name=peer.nickname||'독자',page=matePages.get(peer.peer_id);
      return '<article class="reader-mate-card"><span class="reader-mate-avatar" aria-hidden="true">'+esc(name.charAt(0))+'</span><b>'+esc(name)+'</b><small>'+(page?page+'쪽 읽는 중':'읽기 시작 전')+'</small></article>';
@@ -8590,7 +8598,7 @@ function reader(k,sharedNote){
   }
   commentNameColors.set(key,text);return text;
  }
- function pH(pi){var page=PGN[pi],scrolling=S.m===1;return PAGES[pi].map(function(p,pj){return'<p class="pp'+(isHd(p)?' phd':'')+'">'+p.map(function(x,si){
+ function pH(pi){var page=PGN[pi],scrolling=S.m===1,body=PAGES[pi].map(function(p,pj){return'<p class="pp'+(isHd(p)?' phd':'')+'">'+p.map(function(x,si){
   var id=pi+"-"+pj+"-"+si,h=hlH(x.t,id);
    var mate=CM[x.c],vc=mate&&cmOK(mate.n),accent=vc?commentAccent(mate):"";
    var colorStyle=accent?' style="--comment-color:'+accent+';--comment-name-ink:'+commentNameInk(accent)+'"':'';
@@ -8599,7 +8607,10 @@ function reader(k,sharedNote){
    (receivedNotes.get(id)||[]).forEach(function(note){
     tg+='<button class="ct reader-shared-note" type="button" data-reading-share="'+esc(note.id)+'" aria-haspopup="dialog" aria-controls="reader-comment-popover" aria-expanded="false"><span class="reader-comment-name"><i class="ctv" aria-hidden="true"></i>'+esc((note.peer_name||'독자')+'님')+(S.s===0&&note.spoiler?' (스포주의)':'')+'</span></button>';
    });
-   return'<span class="s'+(vc?" cm":"")+(my[id]?" me":"")+'" data-id="'+id+'"'+(accent?' style="--cmc:'+accent+'"':'')+'>'+h+'</span>'+tg+' '}).join("")+'</p>'}).join("")+(scrolling?'':bookmarkButton(page))+(MMO[pi]||[]).map(function(m,j){return mmH(m,pi+"-"+j)}).join("")+'<div class="fol">'+page+'</div>'}
+   return'<span class="s'+(vc?" cm":"")+(my[id]?" me":"")+'" data-id="'+id+'"'+(accent?' style="--cmc:'+accent+'"':'')+'>'+h+'</span>'+tg+' '}).join("")+'</p>'}).join("");
+  if(!scrolling&&!spread)body='<div class="reader-paged-body" data-page="'+pi+'">'+body+'</div>';
+  return body+(scrolling?'':bookmarkButton(page))+(MMO[pi]||[]).map(function(m,j){return mmH(m,pi+"-"+j)}).join("")+'<div class="fol">'+page+'</div>';
+ }
  function hR(id,len){var v=und[id];return v===true?[[0,len]]:(v||[])}
  function hlH(t,id){var R=hR(id,t.length);if(!R.length)return nmr(esc(t));var o="",p=0;R.forEach(function(r){if(r[0]>p)o+=nmr(esc(t.slice(p,r[0])));o+=highlightMark(nmr(esc(t.slice(r[0],r[1]))),r[2],r[3],r);p=r[1]});if(p<t.length)o+=nmr(esc(t.slice(p)));return o}
  function hCoverage(ranges,start,end){
@@ -8673,6 +8684,22 @@ function reader(k,sharedNote){
   if(first!==scrollFirst)lf.scrollTop=anchor.offsetTop+offset;
   scrollFirst=first;scrollEnd=end;
  }
+ function pagedBody(){return lf.querySelector(':scope > .reader-paged-body')}
+ function pagePart(body){return Math.round(body.scrollLeft/body.clientWidth)||0}
+ function lastPagePart(body){return Math.max(0,Math.round(body.scrollWidth/body.clientWidth)-1)}
+ function setPagePart(body,part){
+  if(!body?.clientWidth)return;
+  var last=lastPagePart(body),index=Math.min(last,Math.max(0,part)),page=PGN[Number(body.dataset.page)];
+  body.scrollLeft=index*body.clientWidth;
+  lf.querySelector('.fol').textContent=last?page+' · '+(index+1)+'/'+(last+1):page;
+ }
+ function revealPagePart(target){
+  var body=target?.closest('.reader-paged-body');
+  if(!body?.clientWidth)return;
+  var first=target.getClientRects()[0];if(!first)return;
+  var rect=body.getBoundingClientRect(),scale=rect.width/body.clientWidth||1;
+  setPagePart(body,Math.floor(((first.left-rect.left)/scale+body.scrollLeft+1)/body.clientWidth));
+ }
  function rt(save=true){
   closeReaderComment();nmx();app.classList.toggle("reader-scroll",S.m===1);
   var open=spread;
@@ -8691,7 +8718,11 @@ function reader(k,sharedNote){
   }else{
    if(scrollEnd){scrollFirst=scrollEnd=0;lf.scrollTop=0}
    lf.removeAttribute("tabindex");
-   if(spread)renderSpread(open?null:"open");else lf.innerHTML=pH(cur);
+   if(spread)renderSpread(open?null:"open");
+   else{
+    var previous=pagedBody(),part=previous?.dataset.page===String(cur)?pagePart(previous):0;
+    lf.innerHTML=pH(cur);setPagePart(pagedBody(),part);
+   }
   }
   if(save)recordPage();
  }
@@ -8730,7 +8761,15 @@ function reader(k,sharedNote){
   }
  }
  function turnPage(direction){
-  if(!spread){fl(cur+direction);return}
+  if(!spread){
+   if(busy)return;
+   var body=pagedBody();
+   if(body?.clientWidth){
+    var nextPart=pagePart(body)+direction;
+    if(nextPart>=0&&nextPart<=lastPagePart(body)){closeReaderComment();nmx();selHide();setPagePart(body,nextPart);return}
+   }
+   fl(cur+direction,body&&direction<0?function(){setPagePart(pagedBody(),Infinity)}:undefined);return;
+  }
   var first=spreadStart(),next=first+2*direction;
   if(next<0||next>=PAGES.length)return;
   if(direction===1){cur=first+1;pg=PGN[cur];recordPage()}
@@ -8881,7 +8920,7 @@ function reader(k,sharedNote){
    var page=Number(id.split('-')[0]);
    function focusSentence(){requestAnimationFrame(function(){
     var sentence=lf.querySelector('[data-id="'+id+'"]');
-    if(sentence){sentence.tabIndex=-1;sentence.focus({preventScroll:true});sentence.scrollIntoView({block:S.m===1?'nearest':'center'})}
+    if(sentence){sentence.tabIndex=-1;sentence.focus({preventScroll:true});if(pagedBody())revealPagePart(sentence);else sentence.scrollIntoView({block:S.m===1?'nearest':'center'})}
    })}
    if(busy)return;
    sc();
@@ -9053,7 +9092,7 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
  };
  tx.addEventListener("contextmenu",function(e){e.preventDefault()});
  tx.addEventListener("keydown",function(e){var n=e.target.closest(".nm");if(n&&e.key==="Enter")nm(n);if(e.key==="Escape")nmx()});
-  lf.addEventListener("focusin",function(e){useSpreadPage(e.target)});
+  lf.addEventListener("focusin",function(e){useSpreadPage(e.target);revealPagePart(e.target)});
   lf.addEventListener("scroll",function(e){if(spread&&e.target.matches(".reader-spread-page")){positionReaderComment();updateDictionaryDim();selShow()}},true);
  app.onkeydown=function(e){
   if(e.target.closest("#tut"))return;
@@ -9297,7 +9336,8 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
    if(!lf.isConnected)return;
    var sentence=lf.querySelector('[data-id="'+sharedAnchor+'"]');
    var marker=lf.querySelector('[data-reading-share="'+esc(sharedNote.id)+'"]');
-   if(sentence)sentence.scrollIntoView({block:'nearest'});
+   if(pagedBody())revealPagePart(marker||sentence);
+   else if(sentence)sentence.scrollIntoView({block:'nearest'});
    if(marker)marker.focus({preventScroll:true});
   });
  }
@@ -9410,17 +9450,20 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
   updateDictionaryDim();
   clearTimeout(selectionTimer);selectionTimer=setTimeout(selShow,120)
  }
+ function resizePagedBody(){var body=pagedBody();if(body)setPagePart(body,pagePart(body))}
  window.SELH=function(){
   clearDictionaryDim();
   clearTimeout(selectionTimer);
   document.removeEventListener("selectionchange",scheduleSelectionMenu);
   selectionViewport.removeEventListener("resize",scheduleSelectionMenu);
+  window.removeEventListener("resize",resizePagedBody);
    foldSegments.removeEventListener("change",updateSpreadLayout);
    foldWidth.removeEventListener("change",updateSpreadLayout);
   selectionViewport.removeEventListener("scroll",scheduleSelectionMenu)
  };
  document.addEventListener("selectionchange",scheduleSelectionMenu);
  selectionViewport.addEventListener("resize",scheduleSelectionMenu);
+ window.addEventListener("resize",resizePagedBody);
  selectionViewport.addEventListener("scroll",scheduleSelectionMenu);
   foldSegments.addEventListener("change",updateSpreadLayout);
   foldWidth.addEventListener("change",updateSpreadLayout);
@@ -9861,10 +9904,11 @@ function genrePg(g,restoreCount,aiKind){
   if(favorite){toggleFavorite(+favorite.closest('.exhibit-item').dataset.k,favorite);return}
   if(!book)return;
   var scroll=app.querySelector('.sc')?.scrollTop||0;
-  bookDt(+book.dataset.k,function(){
+  var k=+book.dataset.k;
+  warn(function(){bookDt(k,function(){
    genrePg(g,shown,selected);
    requestAnimationFrame(function(){var sc=app.querySelector('.sc');if(app.classList.contains('exhibit')&&sc)sc.scrollTop=scroll});
-  });
+  })},true,k);
   };
  }
  var menu=app.querySelector('#ai-genres');
@@ -11407,28 +11451,30 @@ async function cmDetail(id,back){
   else input.removeAttribute('aria-describedby');
  }
  target.querySelector('button').onclick=function(){if(!sending){selectReply(null);input.focus()}};
- function updateSend(){send.disabled=sending||!input.value.trim()}
+ function updateSend(){send.disabled=sending||!input.value.trim();send.textContent=sending?'저장 중':'보내기'}
  input.oninput=updateSend;
  form.onsubmit=async function(e){
   e.preventDefault();
-  var draft=input.value,text=draft.trim();
+  var text=input.value.trim();
   if(sending||!text)return;
-  sending=true;updateSend();error.textContent='';
+  sending=true;input.readOnly=true;form.setAttribute('aria-busy','true');updateSend();error.textContent='';
   try{
    if(!await cmReady()||!form.isConnected)return;
    var saved=await cmCall('create_comment',{post_id:id,body:text,parent_id:reply?.id||null});
-   if(input.value===draft)input.value='';
+   if(!form.isConnected)return;
+   input.value='';input.blur();
    selectReply(null);
-   await draw();
+   await draw(true);
    document.getElementById('cm-comment-'+saved.id)?.scrollIntoView({block:'nearest'});
   }catch(err){
+   if(!form.isConnected)return;
    if(err.message==='reply_unavailable'||err.detail==='reply_unavailable'){
-    await draw();error.textContent='이 댓글에는 답글을 쓸 수 없어요.';
+    selectReply(null);await draw(true);error.textContent='이 댓글에는 답글을 쓸 수 없어요.';
    }else error.textContent=cmError(err);
   }
-  finally{sending=false;updateSend()}
+  finally{sending=false;input.readOnly=false;form.removeAttribute('aria-busy');updateSend()}
  };
- async function draw(){try{var data=await cmCall('detail',{id:id});if(!host.isConnected)return;var p=data.post;
+ async function draw(keepThread=false){try{var data=await cmCall('detail',{id:id});if(!host.isConnected)return;var p=data.post;
  var comments=data.comments,byId=new Map(comments.map(function(c){return [c.id,c]})),replies=new Map();
  comments.forEach(function(c){
   if(!byId.has(c.parent_id))return;
@@ -11444,9 +11490,14 @@ async function cmDetail(id,back){
  host.querySelectorAll('[data-comment-reply]').forEach(function(b){b.onclick=function(e){
   e.stopPropagation();if(sending)return;selectReply(byId.get(b.dataset.commentReply));error.textContent='';input.focus();
  }});
- cmBind(host,draw,[p],back);host.querySelectorAll('[data-comment-delete]').forEach(function(b){b.onclick=function(e){e.stopPropagation();cmDelete('comment',b.dataset.commentDelete,draw)}});host.querySelectorAll('[data-comment-report]').forEach(function(b){b.onclick=function(e){e.stopPropagation();cmReport('comment',b.dataset.commentReport)}});host.querySelectorAll('[data-comment-block]').forEach(function(b){b.onclick=function(e){e.stopPropagation();cmBlock(b.dataset.commentBlock,community)}});
+ cmBind(host,draw,[p],back);
+ host.querySelector('[data-cm-open]').onclick=function(e){e.stopPropagation();if(!sending)input.focus()};
+ host.querySelectorAll('[data-comment-delete]').forEach(function(b){b.onclick=function(e){e.stopPropagation();cmDelete('comment',b.dataset.commentDelete,draw)}});host.querySelectorAll('[data-comment-report]').forEach(function(b){b.onclick=function(e){e.stopPropagation();cmReport('comment',b.dataset.commentReport)}});host.querySelectorAll('[data-comment-block]').forEach(function(b){b.onclick=function(e){e.stopPropagation();cmBlock(b.dataset.commentBlock,community)}});
  form.hidden=false;
- }catch(e){if(host.isConnected){form.hidden=true;host.innerHTML='<p class="cm-status" role="alert">'+esc(cmError(e))+'</p>'}}}
+ }catch(e){if(host.isConnected){
+  if(keepThread)error.textContent='댓글 목록을 새로 불러오지 못했어요.';
+  else{form.hidden=true;host.innerHTML='<p class="cm-status" role="alert">'+esc(cmError(e))+'</p>'}
+ }}}
  await draw();
 }
 function cmPostMenu(p,back){if(!p)return;var after=back||community;
@@ -11463,21 +11514,26 @@ function cmUser(p,after){var close=pop('<h3>'+esc(p.nickname)+' 님</h3>'+(p.min
 async function cmBlocks(){if(!cmNeedAccount('차단 목록을 보려면',cmBlocks))return;cmShell('차단 목록','<div id="cm-block-list"></div>');app.querySelector('#cm-back').onclick=setPg;app.querySelector('[data-cmnav="3"]').removeAttribute('aria-current');app.querySelector('[data-cmnav="4"]').setAttribute('aria-current','page');var host=app.querySelector('#cm-block-list');try{var rows=await cmCall('blocks');if(!host.isConnected)return;host.innerHTML=rows.length?rows.map(function(r){return '<div class="cm-block-row"><b>'+esc(r.nickname)+'</b><button class="fadd" data-unblock="'+r.id+'">차단 해제</button></div>'}).join(''):'<div class="emp">차단한 사용자가 없어요.</div>';host.querySelectorAll('[data-unblock]').forEach(function(b){b.onclick=async function(){b.disabled=true;try{await cmCall('unblock',{user_id:b.dataset.unblock});cmBlocks()}catch(e){cmNote(e);b.disabled=false}}})}catch(e){host.textContent=cmError(e)}}
 function cmBookLabel(k){var b=k!==''&&LB[Number(k)];return b?'<span class="compose-book-cover" aria-hidden="true">'+coverSVG(Number(k),0,true,36,50)+'</span><span class="bt"><b>'+esc(b[0])+'</b><small>'+esc(b[1])+'</small></span><span class="compose-book-change">변경</span>':'<span class="compose-book-plus" aria-hidden="true">+</span><span class="bt"><b>책 연결하기</b></span>'}
 function cmPickBook(done){
- var close=pop('<h3>책 고르기</h3><label class="compose-picker-label" for="bq">책 제목이나 저자</label><input id="bq" type="search" autocomplete="off" placeholder="책 제목이나 저자로 찾기"><div id="cm-book-results" class="bls" aria-live="polite"></div>');
+ var close=pop('<h3 tabindex="-1">책 고르기</h3><label class="sr" for="bq">책 제목이나 저자</label><input id="bq" type="search" autocomplete="off" placeholder="책 제목이나 저자로 찾기"><div id="cm-book-results" class="bls" aria-live="polite"></div>');
  var dialog=document.getElementById('dlg'),input=document.getElementById('bq'),list=document.getElementById('cm-book-results');
- dialog.dataset.nox='1';
  dialog.classList.add('compose-book-picker');
- function draw(){
-  var query=input.value.trim().toLowerCase(),ids=[];
-  if(query)ids=findReadableBookIds(query);
-  else{
-   var readable=readableBookIds();
-   RDB.slice(0,3).forEach(function(book){var i=readable.find(function(k){return LB[k][0]===book[0]});if(i!==undefined)ids.push(i)});
+ var recent=RLs().slice(0,6);
+ if(recent.length<6&&RDB.length){
+  var readable=readableBookIds();
+  for(var book of RDB){
+   var key=readable.find(function(k){return LB[k][0]===book[0]&&LB[k][1]===book[1]});
+   if(key!==undefined&&!recent.includes(key))recent.push(key);
+   if(recent.length===6)break;
   }
-  list.innerHTML=ids.length?ids.slice(0,8).map(function(k){return '<button class="bsi" type="button" data-cm-pick="'+k+'">'+cmBookLabel(k)+'</button>'}).join(''):'<p class="cm-status">'+(query?'찾는 책이 없어요.':'책 제목이나 저자로 찾아보세요.')+'</p>';
+ }
+ function draw(){
+  var query=input.value.trim(),ids=query?findReadableBookIds(query):recent;
+  list.innerHTML=(query?'':'<h4 class="bsh">최근 읽은 책</h4>')+(ids.length?ids.slice(0,8).map(function(k){
+   return '<button class="bsi" type="button" data-cm-pick="'+k+'">'+cmBookLabel(k)+'</button>';
+  }).join(''):'<p class="cm-status">'+(query?'찾는 책이 없어요.':'아직 읽은 책이 없어요.')+'</p>');
  }
  list.onclick=function(e){var button=e.target.closest('[data-cm-pick]');if(button){close();done(Number(button.dataset.cmPick))}};
- input.oninput=draw;draw();input.focus({preventScroll:true});
+ input.oninput=draw;draw();dialog.querySelector('h3').focus({preventScroll:true});
 }
 function cmDraftKey(uid){return 'ddok_community_draft:'+uid}
 async function cmCompose(existing,image,back){
