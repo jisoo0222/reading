@@ -134,7 +134,6 @@ h1{font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02em}
 #dlg textarea{width:100%;font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px;resize:none}
 .mop{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px;color:var(--sub)}.mop input{flex:1;accent-color:var(--pri)}.mop span{width:38px;text-align:right}#np .who{margin-bottom:4px}#np p{margin:0;font-size:14px;line-height:1.55;color:var(--sub)}
 .ct{font:inherit;font-size:14px;background:var(--card);color:var(--pri);border:1.5px solid var(--pri);border-radius:8px;padding:0 6px;margin-left:4px;cursor:pointer;line-height:1.6;vertical-align:middle}
-.ct.me{color:var(--sec);border-color:var(--sec)}
 .sk{width:16px;height:16px;color:var(--sec);vertical-align:-3px}
 .fx{position:fixed;left:50%;transform:translateX(-50%);width:100%;max-width:430px;bottom:calc(92px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;align-items:flex-end;padding:0 16px;pointer-events:none;z-index:3}
 .fx>*{pointer-events:auto}
@@ -500,7 +499,6 @@ button.chip{font:inherit;font-size:14px;font-weight:600;background:none;cursor:p
 .pim{display:block;width:100%;max-height:160px;object-fit:contain;margin-top:10px;border-radius:12px;background:var(--bg);border:1.5px solid var(--line)}
 .s.ud{text-decoration-color:var(--ulc,var(--pri));text-decoration-thickness:var(--ulw,2px)}
 .app.ulbg .s.ud{text-decoration:none;background:var(--ulc)}
-.ct.me{background:var(--mmc,var(--card))}
 .alr .fadd{flex:none}
 .dro{position:absolute;inset:0;background:rgba(31,30,30,.45);z-index:15;opacity:0;pointer-events:none;transition:opacity .25s}
 .dro.on{opacity:1;pointer-events:auto}
@@ -3570,6 +3568,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.rd :is(.reader-comment-name,.reader-comment-popover){font-family:Pretendard,"Pretendard Variable","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
 #app.rd .pgl .reader-comment-name{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:64px;min-height:28px;padding:2px 11px;border:1px solid var(--comment-color,var(--reader-accent));border-radius:999px;background:var(--reader-surface);color:var(--comment-name-ink,var(--reader-accent));font-size:13px;line-height:1.4}
 #app.rd .pgl .reader-comment-name .ctv{flex:none;margin:0;background:var(--comment-color,var(--reader-accent))}
+#app.rd:not(.zen) .pgl .reader-own-comment{display:inline-flex;align-items:center;min-height:48px;padding:0;border:0;background:none;vertical-align:middle}
+#app.rd .pgl .reader-own-comment .reader-comment-name{gap:6px;padding:3px 10px;border-color:var(--reader-line);background:var(--reader-surface);color:var(--reader-accent);font-weight:700}
+#app.rd .reader-own-comment .ic{width:15px;height:15px}
 #app.rd:not(.zen) .pgl .reader-shared-note{display:inline-grid;place-items:center;padding:0 2px;background:transparent;border:0;vertical-align:baseline}
 #app.rd .pgl .reader-shared-note .reader-comment-name{min-width:0;padding:3px 8px;background:var(--reader-soft);border-color:transparent;color:var(--reader-accent);font-size:14px;font-weight:650}
 #app.rd .pgl .reader-shared-note[aria-expanded=true] .reader-comment-name{border-color:var(--reader-accent)}
@@ -3692,9 +3693,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.rd #sheet .reader-comment-editor textarea{display:block;width:100%;min-height:104px;margin:0 0 12px;padding:12px;line-height:1.6}
 .reader-comment-actions{display:grid;grid-template-columns:1fr 2fr;gap:10px}
 #app.rd #sheet .reader-comment-actions .cl{margin:0}
-#app.rd #sheet .reader-note-body{margin:0 0 12px;padding:12px;border-radius:10px;background:var(--reader-canvas);line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+#app.rd #sheet .reader-note-body{margin:0 0 16px;padding:14px;border:1px solid var(--reader-line);border-radius:12px;background:var(--reader-surface);color:var(--reader-ink);font-size:16px;line-height:1.65;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
 #app.rd #sheet .reader-note-meta{display:block;margin:0 0 10px;color:var(--reader-muted);font-size:13px}
 #app.rd #sheet .reader-note-delete{width:100%}
+#app.rd #sheet .reader-own-note-head{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+#app.rd #sheet .reader-own-note-head h3{margin:0 0 2px;font-size:20px;line-height:1.4}
+#app.rd #sheet .reader-own-note-head small{display:block;color:var(--reader-muted);line-height:1.5;font-size:14px}
+#app.rd #sheet .reader-own-note-icon{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:12px;background:var(--reader-soft);color:var(--reader-accent)}
+#app.rd #sheet .reader-own-note-icon .ic{width:22px;height:22px}
+#app.rd #sheet .reader-own-note-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px}
+#app.rd #sheet .reader-own-note-actions .btn{margin:0;min-height:56px;height:auto}
+#app.rd #sheet .reader-own-note-actions .reader-note-delete{display:flex;align-items:center;justify-content:center;gap:5px;color:var(--reader-muted);border-color:var(--reader-line);font-size:14px}
+#app.rd #sheet .reader-own-note-actions .cl{background:var(--reader-accent)!important;color:var(--reader-surface)!important}
+#app.rd #sheet .reader-own-note-actions .ic{width:16px;height:16px;flex:none}
 #app.rd #sheet #reader-note-share{width:100%;margin:0 0 8px}
 #app.rd #sheet .reader-note-panel>label{display:block;margin-bottom:6px;font-size:14px;font-weight:750}
 #app.rd #reader-note-friend{width:100%;min-height:48px;padding:0 12px;border:1px solid var(--reader-line);border-radius:10px;background:var(--reader-canvas);color:var(--reader-ink);font:inherit}
@@ -4234,6 +4245,7 @@ body{font-size:var(--font-body)}
 #ptt .notice-action:focus-visible{outline:2px solid currentColor;outline-offset:1px}
 :root{--toast-bg:#000000;--toast-text:#FFFFFF}
 #ptt{background:var(--toast-bg);color:var(--toast-text)}
+#app.rd #ptt[data-state="note-saved"]{min-height:48px;padding:10px 18px;border:1px solid var(--reader-line);background:var(--reader-surface);color:var(--reader-accent);font-size:15px;font-weight:700;box-shadow:0 4px 14px #17241C20}
 #app.app .obp{overflow-y:auto;overscroll-behavior-y:contain}
 #app.app :is(#dlg,#sheet){scroll-padding:20px;overscroll-behavior:contain}
 #app.app .pxb{top:8px;right:8px}
@@ -5566,7 +5578,7 @@ function serviceSentenceText(t){return String(t).replace(/요!+(?=\s|$)/g,"요."
 function ptToast(m,state,duration,undo){
  var t=document.getElementById("ptt");
  if(!t){t=document.createElement("div");t.id="ptt";t.setAttribute("role","status");t.setAttribute("aria-live","polite");t.setAttribute("aria-atomic","true");app.appendChild(t)}
- state=['success','error','warning','plain'].indexOf(state)>-1?state:'info';t.dataset.state=state;t.textContent='';
+ state=['success','error','warning','plain','note-saved'].indexOf(state)>-1?state:'info';t.dataset.state=state;t.textContent='';
  var copy=document.createElement('span');
  copy.className='notice-copy';copy.textContent=serviceSentenceText(m);t.appendChild(copy);
  t.onfocusin=t.onfocusout=null;
@@ -8591,7 +8603,7 @@ function reader(k,sharedNote){
    var mate=CM[x.c],vc=mate&&cmOK(mate.n),accent=vc?commentAccent(mate):"";
    var colorStyle=accent?' style="--comment-color:'+accent+';--comment-name-ink:'+commentNameInk(accent)+'"':'';
    var tg=vc?'<button class="ct" type="button" data-c="'+x.c+'" aria-haspopup="dialog" aria-controls="reader-comment-popover" aria-expanded="false"><span class="reader-comment-name"'+colorStyle+'><i class="ctv" aria-hidden="true"></i>'+esc(mate.n)+(S.s===0&&mate.sp?" (스포주의)":"")+'</span></button>':'';
-  if(my[id])tg+='<button class="ct me" type="button" aria-haspopup="dialog" data-m="'+id+'">내 코멘트'+(my[id].sp?" (스포 방지)":"")+'</button>';
+  if(my[id])tg+='<button class="ct reader-own-comment" type="button" aria-haspopup="dialog" aria-controls="sheet"'+(my[id].sp?' aria-label="내 코멘트, 스포 방지 켜짐"':'')+' data-m="'+id+'"><span class="reader-comment-name">'+ic('chat')+'내 코멘트</span></button>';
    (receivedNotes.get(id)||[]).forEach(function(note){
     tg+='<button class="ct reader-shared-note" type="button" data-reading-share="'+esc(note.id)+'" aria-haspopup="dialog" aria-controls="reader-comment-popover" aria-expanded="false"><span class="reader-comment-name"><i class="ctv" aria-hidden="true"></i>'+esc((note.peer_name||'독자')+'님')+(S.s===0&&note.spoiler?' (스포주의)':'')+'</span></button>';
    });
@@ -8824,9 +8836,14 @@ function reader(k,sharedNote){
  }
  function ownComment(id){
   var note=my[id];if(!note)return;
-  so('<section class="reader-note-panel"><h3>내 코멘트</h3><p class="reader-note-body">'+esc(note.t)+'</p>'
-   +(note.sp?'<span class="reader-note-meta">스포 방지 켜짐</span>':'')
-   +'<button class="btn ghost reader-note-delete" type="button">코멘트 삭제</button></section>');
+  var [page,paragraph,sentence]=id.split('-').map(Number);
+  var quote=PAGES[page]?.[paragraph]?.[sentence]?.t;
+  so('<section class="reader-own-note"><header class="reader-own-note-head"><span class="reader-own-note-icon" aria-hidden="true">'+ic('chat')+'</span>'
+   +'<div><h3>내 코멘트</h3><small>'+PGN[page]+'쪽'+(note.sp?' · 스포 방지 켜짐':'')+'</small></div></header>'
+   +(quote?'<blockquote class="reader-note-quote">'+esc(quote)+'</blockquote>':'')
+   +'<p class="reader-note-body">'+esc(note.t)+'</p>'
+   +'<div class="reader-own-note-actions"><button class="btn ghost reader-note-delete" type="button" aria-label="코멘트 삭제">'+ic('trash')+'삭제</button>'
+   +'<button class="btn cl" type="button" autofocus>닫기</button></div></section>',false);
   sheet.querySelector('.reader-note-delete').onclick=async function(){
    var button=this;
    if(signedReader&&(note.shared||outgoingNotes.has(id))){
@@ -9117,7 +9134,7 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
    if(archiveIndex!==-1)CMTS.splice(archiveIndex,1);
    my[id]={t:text,sp:spoiler,shared:shared||!!previous?.shared};
    CMTS.unshift({b:BT,t:text,d:todayStr(),tm:hm(),ts:Date.now(),bookId:k,sentenceId:id});
-   sbCheckpoint();if(field.isConnected){field.blur();sc()}rt();ptToast('코멘트를 남겼어요.','success');
+   sbCheckpoint();if(field.isConnected){field.blur();sc()}rt();ptToast('코멘트를 남겼어요.','note-saved');
   }
  });
  sheet.addEventListener("change",function(e){
