@@ -2150,6 +2150,7 @@ body:has(.app.hso) #pawf{display:none!important}
 .push-offer .btn.ghost{background:var(--card);border:1px solid var(--bd);color:var(--ink)}
 .push-offer .dbt .btn{flex:1 1 auto;min-width:0;padding-inline:12px;white-space:normal}
 .push-offer-open-settings{width:100%;margin-top:12px}
+.push-offer :is(#push-offer-status,.push-offer-open-settings)[hidden]{display:none!important}
 #app #home-guide{--guide-dim:#10221966;position:absolute;inset:0;z-index:51;overflow:hidden;pointer-events:none;color:#17241C}
 #home-guide:has(>.home-guide-spot[hidden]){background:var(--guide-dim)}
 .home-guide-spot{position:absolute;border-radius:12px;box-shadow:0 0 0 2px #94D7AD,0 0 0 9999px var(--guide-dim)}
@@ -4068,11 +4069,12 @@ body{font-size:var(--font-body)}
 #app.pf :is(#rbl,#rbl .rbk,#rbl .rbk>i,#rbl .rbk>i>svg){border-radius:0!important}
 #app.pf #rbl .rbk>i .cva rect:first-of-type{rx:0;ry:0}
 #app.pf #rbl .rbk>i,#app.read-records .rbl .rbk>i{width:clamp(58px,16cqw,66px)!important;height:auto!important;aspect-ratio:5/7}
-#app.read-records .rbl .rbk{display:grid;grid-template-columns:auto minmax(0,1fr) auto}
+#app.read-records .rbl .rbk{display:grid;grid-template-columns:auto minmax(0,1fr) 16px}
 #app.read-records .rbl button.rbk{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--card);text-align:start;color:var(--ink);font:inherit;cursor:pointer}
-#app.read-records .rbk>span:last-child{display:flex;align-items:center;justify-content:flex-end;gap:6px}
-#app.read-records .rbs{max-width:25cqw;text-align:center;white-space:normal;word-break:keep-all}
-#app.read-records .rbk>span:last-child svg{width:16px;height:16px;flex:none;color:var(--pri)}
+#app.read-records .rbt b{white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+#app.read-records .rbs{align-self:flex-start;max-width:100%;margin-top:6px;padding:2px 8px;border:1px solid var(--line);background:var(--card);color:var(--strong);white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+#app.read-records .rbs.dn{border-color:var(--soft);background:var(--soft)}
+#app.read-records .rbk>.ic{width:16px;height:16px;color:var(--pri)}
 #app .reading-record .dnd{width:100%;margin:16px 0}
 #app .reading-record h3{margin-bottom:4px;overflow-wrap:anywhere}
 #app .reading-record p{margin:0;color:var(--sub);font-size:14px}
@@ -5856,7 +5858,13 @@ var RPB=null;
 function readPg(srt,flt){flt=flt||0;
  var CHO="ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ",BS={"ㄲ":"ㄱ","ㄸ":"ㄷ","ㅃ":"ㅂ","ㅆ":"ㅅ","ㅉ":"ㅈ"};
  function ini(t){var c=t.charCodeAt(0);if(c>=0xAC00&&c<=0xD7A3){var h=CHO.charAt(Math.floor((c-0xAC00)/588));return BS[h]||h}return/[A-Za-z]/.test(t.charAt(0))?"A-Z":"기타"}
- var A=readList(),L=A.filter(function(b){return!flt||(flt===1?!b.done:b.done)}),row=function(b){return'<button type="button" class="rbk" data-reading-record="'+L.indexOf(b)+'" aria-haspopup="dialog"><i aria-hidden="true" data-bt="'+esc(b.t)+'" style="background:'+b.c+'"></i><span class="rbt"><b>'+esc(b.t)+'</b><small>'+esc(b.a)+'</small></span><span><em class="rbs'+(b.done?" dn":"")+'">'+esc(b.s)+'</em>'+ic('next')+'</span></button>'},h="";
+ var A=readList(),L=A.filter(function(b){return!flt||(flt===1?!b.done:b.done)}),h="";
+ function row(book){
+  return '<button type="button" class="rbk" data-reading-record="'+L.indexOf(book)+'" aria-haspopup="dialog">'
+   +'<i aria-hidden="true" data-bt="'+esc(book.t)+'" style="background:'+book.c+'"></i>'
+   +'<span class="rbt"><b>'+esc(book.t)+'</b><small>'+esc(book.a)+'</small><em class="rbs'+(book.done?' dn':'')+'">'+esc(book.s)+'</em></span>'
+   +ic('next')+'</button>';
+ }
  if(srt){var G={},O=[];L.slice().sort(function(x,y){return x.t.localeCompare(y.t,"ko")}).forEach(function(b){var k=ini(b.t);if(!G[k]){G[k]=[];O.push(k)}G[k].push(b)});
   h=O.map(function(k){return'<h4 class="rgh">'+k+'</h4><div class="rbl">'+G[k].map(row).join("")+'</div>'}).join("")}
  else h='<div class="rbl">'+L.map(row).join("")+'</div>';
@@ -8395,10 +8403,10 @@ function RLs(){
 function readingBooksInProgress(){return RLs().filter(function(k){return !isDone(k)&&bprog(k).c<100})}
 function bprog(k){if(!cmIsDemo()&&!OPN.includes(k))return{p:0,t:BD[k]?BD[k].length:0,c:0};if(k>=0&&!BD[k])return{p:0,t:0,c:0};var t=BD[k]?BD[k].length:TOT,p=(k===BK?pg:(ST[k]&&ST[k].pg))||1;return{p:p,t:t,c:Math.min(100,Math.round(p*100/t))}}
 function readList(){var U=[],D=[],T=new Set(RDB.map(function(b){return JSON.stringify([b[0],b[1]])}));
- RLs().forEach(function(k){var B=LB[k],q=bprog(k);if(T.has(JSON.stringify([B[0],B[1]])))return;(q.c>=100?D:U).push({t:B[0],a:B[1],c:B[2],done:q.c>=100,s:q.c>=100?"완독":"읽는 중 · "+q.c+"%",startedAt:SDT[k]})});
+ RLs().forEach(function(k){var B=LB[k],q=bprog(k);if(T.has(JSON.stringify([B[0],B[1]])))return;(q.c>=100?D:U).push({t:B[0],a:B[1],c:B[2],done:q.c>=100,s:q.c>=100?"완독":"읽는 중 "+q.c+"%",startedAt:SDT[k]})});
  return U.concat(D,RDB.map(function(b,i){
   var k=Object.keys(SDT).find(function(id){return LB[id]?.[0]===b[0]&&LB[id]?.[1]===b[1]});
-  return {t:b[0],a:b[1],c:BC[i%3],done:true,s:b[3]?'완독 '+b[3]:'완독',startedAt:SDT[k],finishedAt:b[3]};
+  return {t:b[0],a:b[1],c:BC[i%3],done:true,s:'완독',startedAt:SDT[k],finishedAt:b[3]};
  }))}
 function mpg(m){return Math.max(1,Math.round(m[1]*TOT/200))}
 function currentBookState(){
@@ -11034,9 +11042,17 @@ home=function(){
 </script>
 <script>(function(){
  var route={title:'',group:2},queued=false;
- var routes={library:['도서관',0],genrePg:['장르별 책',0],rankPg:['오늘의 인기 책',0],bookDt:['책 정보',0],lsearch:['책 검색',0],catPg:['분류별 책',0],themeList:['테마 독서',0],shop:['똑독 문구점',1],profile:['마이페이지',4],readPg:['읽은 책',4],shelfPg:['내 책장',4],likedPg:['찜한 책',4],quoteArchive:['문장 보관함',4],setPg:['설정',4],meEdit:['프로필 설정',null],accountInfoEdit:['계정 정보 수정',null],frList:['독서 메이트',4],inbox:['알림',4],community:['커뮤니티',3],loginPage:['로그인',null],signupAccount:['회원가입',null],kakaoEmailSignup:['이메일 확인',null],info:['회원가입',null],goal:['회원가입',null],ask:['회원가입',null],tiIntro:['DDTI',null],testPg:['DDTI 검사',null],typePg:['DDTI 분석',4],testRes:['DDTI 결과',null],result:['DDTI 결과',null]};
+ var routes={library:['도서관',0],genrePg:['장르별 책',0],rankPg:['오늘의 인기 책',0],bookDt:['책 정보',0],lsearch:['책 검색',0],catPg:['분류별 책',0],themeList:['테마 독서',0],shop:['똑독 문구점',1],profile:['마이페이지',4],readPg:['읽은 책',4],shelfPg:['내 책장',4],likedPg:['찜한 책',4],quoteArchive:['문장 보관함',4],setPg:['설정',4],meEdit:['프로필 설정',null],accountInfoEdit:['계정 정보 수정',null],frList:['독서 메이트',4],inbox:['알림',2],community:['커뮤니티',3],loginPage:['로그인',null],signupAccount:['회원가입',null],kakaoEmailSignup:['이메일 확인',null],info:['회원가입',null],goal:['회원가입',null],ask:['회원가입',null],tiIntro:['DDTI',null],testPg:['DDTI 검사',null],typePg:['DDTI 분석',4],testRes:['DDTI 결과',null],result:['DDTI 결과',null]};
  function schedule(){if(queued)return;queued=true;(document.hidden?setTimeout:requestAnimationFrame)(function(){queued=false;adapt()})}
- Object.keys(routes).forEach(function(name){var fn=window[name];if(typeof fn!=='function')return;window[name]=function(){var previous=uiRenderView;uiRenderView=name;try{route={title:routes[name][0],group:routes[name][1]};var out=fn.apply(this,arguments);adapt();return out}finally{uiRenderView=previous}}});
+ Object.keys(routes).forEach(function(name){
+  var fn=window[name];if(typeof fn!=='function')return;
+  window[name]=function(){
+   var previous=uiRenderView,group=routes[name][1];uiRenderView=name;
+   if(name==='inbox'&&!app.classList.contains('hm'))group=route.group??group;
+   try{route={title:routes[name][0],group:group};var out=fn.apply(this,arguments);adapt();return out}
+   finally{uiRenderView=previous}
+  };
+ });
  function adapt(){
   if(app.classList.contains('hm')||app.classList.contains('onb')||app.classList.contains('spl')||app.classList.contains('rd'))return;
   var sc=app.querySelector('.sc');if(!sc)return;
