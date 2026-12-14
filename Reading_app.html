@@ -6392,15 +6392,15 @@ function bkStart(k,go){if(!hasReadableBook(k)){ptToast('이 책의 본문을 열
 function mateFindFriendsButton(){
  return '<button type="button" class="mtr2 mate-add-row" id="msf">'+ic('search')+'<b>친구 찾기</b></button>';
 }
-function chooseBookMates(k,go,editing){
- var user=readingUser(),trigger=document.activeElement,chosen=new Set(),existing=[],locked=false;
+function chooseBookMates(k,go,editing,selected){
+ var user=readingUser(),trigger=document.activeElement,chosen=new Set(selected),existing=[],locked=false,loaded=false;
  var close=pop('<h3 id="book-mate-pick-title">메이트 초대</h3><p class="mate-privacy-note">친구가 초대를 수락하면 이 책의 진도와 코멘트를 나눌 수 있어요.</p><div id="mate-choice-results"></div><p class="mate-privacy-note" id="mate-choice-status" role="status"></p><div class="dbt"><button class="btn ghost" id="mate-choice-close" type="button">닫기</button><button class="btn" id="msg" type="button"></button></div>');
  var dialog=app.querySelector('#dlg'),results=dialog.querySelector('#mate-choice-results'),status=dialog.querySelector('#mate-choice-status'),send=dialog.querySelector('#msg');
  dialog.setAttribute('aria-labelledby','book-mate-pick-title');
  function dismiss(){if(locked)return;close();if(trigger?.isConnected)trigger.focus({preventScroll:true})}
- function label(){send.disabled=locked||editing&&!chosen.size;send.textContent=chosen.size||editing?'초대 보내기':existing.some(function(m){return m.accepted})?'읽기 시작':'혼자 읽기 시작'}
+ function label(){send.disabled=locked||(chosen.size?!loaded:editing);send.textContent=chosen.size||editing?'초대 보내기':existing.some(function(m){return m.accepted})?'읽기 시작':'혼자 읽기 시작'}
  async function draw(){
-  status.textContent='친구를 불러오고 있어요.';
+  loaded=false;label();status.textContent='친구를 불러오고 있어요.';
   try{
    var [ready,records]=await Promise.all([loadRealFriends(),bookMatesRequest('list',k)]);
    if(!dialog.isConnected||user!==readingUser())return;
@@ -6421,14 +6421,14 @@ function chooseBookMates(k,go,editing){
     }
     return '<button type="button" class="mtr2" data-mate-id="'+esc(peer.id)+'" aria-pressed="'+chosen.has(peer.id)+'"'+(match?' disabled':'')+'>'+copy+'<span class="mate-choice-mark" aria-hidden="true">'+ic('check')+'</span></button>';
    }).join('')+'</div>'+mateFindFriendsButton()+'</div>';
-   status.textContent='';
+   loaded=true;status.textContent='';
   }catch(error){if(dialog.isConnected){status.textContent='친구 목록을 불러오지 못했어요.';results.innerHTML='<button type="button" class="btn ghost" id="mate-choice-retry">다시 시도</button>'}}
   label();
  }
  results.onclick=async function(e){
   var button=e.target.closest('button');if(!button||button.disabled||locked)return;
   if(button.id==='mate-choice-retry'){draw();return}
-  if(button.id==='msf'){dismiss();friendSearch(function(){chooseBookMates(k,go,editing)});return}
+  if(button.id==='msf'){dismiss();friendSearch(function(){chooseBookMates(k,go,editing,chosen)});return}
   if(button.dataset.mateAction){
    button.disabled=true;
    var action=button.dataset.mateAction;
