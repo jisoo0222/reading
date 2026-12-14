@@ -736,12 +736,13 @@ mark.hl[data-pen="5"]{background:radial-gradient(circle closest-side,var(--hl-pa
 .shop-pen-sample{color:var(--ink);font-size:1.05rem;font-weight:600;white-space:nowrap}
 .shop-pen-icon{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:10px;background:var(--soft);color:var(--pri)}
 .shop-pen-icon svg{display:block;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#app.shp .hlr .hn{display:flex;align-items:center;gap:10px;min-width:0;font-size:16px;font-weight:700;color:var(--ink)}
+#app.shp .hlr .hn{display:flex;align-items:center;gap:10px;width:auto;min-width:0;font-size:16px;font-weight:700;color:var(--ink)}
+#app.shp .hlr .shop-pen-copy{display:grid;flex:1;gap:2px;min-width:0;font-size:inherit;color:inherit;word-break:keep-all;overflow-wrap:anywhere}
+#app.shp .hlr .shop-pen-copy b{font-size:inherit}
+#app.shp .hlr .hp{color:var(--strong);font-size:14px;font-weight:600;line-height:1.45}
 #app.shp .hlr .hv{display:grid;place-items:center;min-width:0;min-height:44px;padding:4px 8px;border-radius:10px;background:var(--bg)}
-#app.shp .hlr .shop-pen-sample{font-size:19px;font-weight:700;letter-spacing:.025em}
-#app.shp .cd2.hlr{display:grid;grid-template-columns:minmax(102px,1fr) minmax(72px,.9fr) 30px;align-items:center;gap:8px;padding:10px 12px;min-height:64px;text-align:start}
-#app.shp .cd2.hlr .hn{flex-wrap:nowrap;word-break:keep-all}
-#app.shp .cd2.hlr .hp{justify-self:center}
+#app.shp .hlr .shop-pen-sample{font-size:19px;font-weight:700;letter-spacing:.025em;white-space:normal;overflow-wrap:anywhere;text-align:center}
+#app.shp .cd2.hlr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.65fr);align-items:center;gap:8px;padding:10px 12px;min-height:64px;text-align:start}
 #app.shp #sheet[data-c="HL"] .gpv{display:flex;justify-content:center;align-items:center;gap:14px}
 #app.shp #sheet[data-c="HL"] .shop-pen-sample{font-size:24px;line-height:1.5}
 @media(max-width:360px){#app.shp .hlr .hn{gap:6px}#app.shp .hlr .shop-pen-icon{width:36px;height:36px}}
@@ -6260,7 +6261,12 @@ function shop(){
   else{
    var gc=SC==="HL"?"g1":SC==="BM"||SC==="TH"?"g2":"g3";
    g.innerHTML='<div class="cats" role="tablist">'+CAT.map(function(c){return'<button class="cat" role="tab" aria-selected="'+(SC===c[0])+'" data-c="'+c[0]+'"><small>'+c[1]+'</small></button>'}).join("")+'</div><div class="gd '+gc+'">'+lst(SC).map(function(r){var c=r[0],i=r[1],t=ITM[c][i],p=pc(c,i),own=OWN[c+i];
-    if(c==="HL")return'<button class="cd2 hlr" data-c="HL" data-i="'+i+'" aria-label="'+t[0]+' · '+PEN_STYLES[i][0]+' · '+(own?"보유 중":p+"P")+'"><span class="hn">'+shopPenIcon(i)+t[0]+'</span><span class="hv">'+pv(c,i,COL[itemColorIndex(c,i)])+'</span><span class="hp">'+(own?"보유":ic("plus"))+'</span></button>';
+    if(c==="HL"){
+     var priceLabel=own?'보유 중':p?p.toLocaleString('ko-KR')+'P':'무료';
+     return '<button class="cd2 hlr" data-c="HL" data-i="'+i+'" aria-label="'+esc(t[0]+' · '+PEN_STYLES[i][0]+' · '+priceLabel)+'">'
+      +'<span class="hn">'+shopPenIcon(i)+'<span class="shop-pen-copy"><b>'+esc(t[0])+'</b><small class="hp">'+priceLabel+'</small></span></span>'
+      +'<span class="hv">'+pv(c,i,COL[itemColorIndex(c,i)])+'</span></button>';
+    }
     var sample=shopStickerSample(i);
     return'<button class="cd2" data-c="'+c+'" data-i="'+i+'"><div class="pvw" aria-hidden="true">'+pv(c,i,SCOL[sample])+'</div>'+shopStickerSwatches()+'<b>'+t[0]+'</b><span>'+(own?"보유 중":p?p+"P":"무료")+'</span></button>'}).join("")+'</div>'}}
  var draw0=draw;draw=function(){draw0();if(STB!==1||SC!=="MK")return;var gd=g.querySelector(".gd");if(!gd)return;
