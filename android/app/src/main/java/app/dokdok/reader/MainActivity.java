@@ -61,6 +61,7 @@ import java.security.SecureRandom;
 import java.security.NoSuchAlgorithmException;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * GitHub Pages의 똑독 화면을 띄우고 연결이 끊기면 앱에 담긴 화면을 보여 줘요.
@@ -89,6 +90,7 @@ public class MainActivity extends Activity {
     private boolean bridgeAttached;
     private CancellationSignal googleSignIn;
     private String appPushRequest;
+    private final AtomicReference<String> friendAcceptanceUser = new AtomicReference<>();
     private boolean resumed;
     private boolean checkingUpdate;
     private static int offeredUpdate;
@@ -96,6 +98,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        friendAcceptanceUser.set(getIntent().getStringExtra(PushNotifications.FRIEND_ACCEPTANCE_USER));
         content = new FrameLayout(this);
         web = new WebView(this);
         int background = getColor(R.color.launch_surface);
@@ -270,6 +273,13 @@ public class MainActivity extends Activity {
         if (authReturn != null) {
             setBridgeAttached(true);
             web.loadUrl(authReturn);
+        } else {
+            String user = intent.getStringExtra(PushNotifications.FRIEND_ACCEPTANCE_USER);
+            if (user != null) {
+                friendAcceptanceUser.set(user);
+                if (isPublishedPage()) web.evaluateJavascript(
+                        "document.dispatchEvent(new Event('ddokFriendAcceptanceTap'))", null);
+            }
         }
     }
 
@@ -524,13 +534,31 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public boolean takeFriendAcceptance(String user) {
+            String pending = friendAcceptanceUser.get();
+            return pending != null && pending.equals(user) && friendAcceptanceUser.compareAndSet(pending, null);
+        }
+
+        @JavascriptInterface
         public void configurePush(String user, String installation, String apiKey, String kinds) {
-            if (user == null || kinds == null || kinds.length() > 160) return;
-            if (!user.isEmpty() && (!user.matches("[0-9a-f-]{36}") || installation == null
-                    || !installation.matches("[0-9a-f-]{36}") || apiKey == null
-                    || !apiKey.matches("sb_publishable_[a-zA-Z0-9_-]{16,100}"))) return;
+            applyPushConfiguration(null, user, installation, apiKey, kinds);
+        }
+
+        @JavascriptInterface
+        public void configurePushWithResult(String request, String user, String installation, String apiKey, String kinds) {
+            if (request == null || !request.matches("[0-9a-f-]{36}")) return;
+            applyPushConfiguration(request, user, installation, apiKey, kinds);
+        }
+
+        private void applyPushConfiguration(String request, String user, String installation, String apiKey, String kinds) {
+            boolean valid = user != null && kinds != null && kinds.length() <= 160
+                    && (user.isEmpty() || (user.matches("[0-9a-f-]{36}") && installation != null
+                    && installation.matches("[0-9a-f-]{36}") && apiKey != null
+                    && apiKey.matches("sb_publishable_[a-zA-Z0-9_-]{16,100}")));
             runOnUiThread(() -> {
-                if (isPublishedPage()) PushNotifications.configure(MainActivity.this, user, installation, apiKey, kinds);
+                if (!isPublishedPage()) return;
+                boolean configured = valid && PushNotifications.configure(MainActivity.this, user, installation, apiKey, kinds);
+                if (request != null) sendPushResult(request, configured ? "ready" : "error", "");
             });
         }
 

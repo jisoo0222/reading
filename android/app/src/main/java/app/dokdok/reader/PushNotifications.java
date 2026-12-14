@@ -17,6 +17,7 @@ import android.content.pm.PackageManager;
 import android.os.Build;
 import android.provider.Settings;
 import android.util.Base64;
+import android.util.Log;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -33,6 +34,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
 public final class PushNotifications extends JobService {
+    static final String FRIEND_ACCEPTANCE_USER = "app.dokdok.reader.FRIEND_ACCEPTANCE_USER";
     private static final String CHANNEL = "ddokdok_updates";
     private static final int JOB = 820;
     private static final long INTERVAL = 15L * 60 * 1000;
@@ -75,21 +77,32 @@ public final class PushNotifications extends JobService {
         return secret;
     }
 
-    static void configure(Context context, String user, String installation, String apiKey, String kinds) {
+    static boolean configure(Context context, String user, String installation, String apiKey, String kinds) {
+        boolean enabled = !user.isEmpty() && !kinds.isEmpty();
+        if (enabled && !allowed(context)) return false;
+        var scheduler = context.getSystemService(JobScheduler.class);
+        try {
+            if (!enabled) {
+                scheduler.cancel(JOB);
+            } else if (scheduler.getPendingJob(JOB) == null) {
+                var task = new JobInfo.Builder(JOB, new ComponentName(context, PushNotifications.class))
+                        .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
+                        .setPersisted(true)
+                        .setPeriodic(INTERVAL)
+                        .build();
+                if (scheduler.schedule(task) != JobScheduler.RESULT_SUCCESS) return false;
+            }
+        } catch (SecurityException | IllegalArgumentException | IllegalStateException error) {
+            Log.w("DdokdokPush", "Could not update the notification job", error);
+            if (enabled) return false;
+        }
         var settings = preferences(context);
         boolean changedUser = !user.equals(settings.getString("user", ""));
         settings.edit().putString("user", user).putString("installation", installation)
                 .putString("apikey", apiKey).putString("kinds", kinds).apply();
         if (changedUser || kinds.isEmpty()) context.getSystemService(NotificationManager.class).cancelAll();
-        var scheduler = context.getSystemService(JobScheduler.class);
-        if (user.isEmpty() || kinds.isEmpty()) {
-            scheduler.cancel(JOB);
-        } else if (scheduler.getPendingJob(JOB) == null) {
-            scheduler.schedule(new JobInfo.Builder(JOB, new ComponentName(context, PushNotifications.class))
-                    .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setPersisted(true)
-                    .setPeriodic(INTERVAL).build());
-        }
         refresh(context);
+        return true;
     }
 
     static void refresh(Context context) {
@@ -130,7 +143,7 @@ public final class PushNotifications extends JobService {
                 String kind = item.getString("kind"), itemId = item.getString("id");
                 if (!user.equals(item.optString("user_id"))) continue;
                 if (Arrays.asList(settings.getString("kinds", "").split(",")).contains(kind)) {
-                    post(context, kind, itemId);
+                    post(context, kind, itemId, user);
                     delivered.put(itemId);
                 }
             }
@@ -164,7 +177,7 @@ public final class PushNotifications extends JobService {
         }
     }
 
-    private static void post(Context context, String kind, String key) {
+    private static void post(Context context, String kind, String key, String user) {
         String body;
         switch (kind) {
             case "reading_comment": body = "독서 메이트가 책에 코멘트를 남겼어요."; break;
@@ -180,7 +193,9 @@ public final class PushNotifications extends JobService {
         var channel = new NotificationChannel(CHANNEL, "똑독 알림", NotificationManager.IMPORTANCE_DEFAULT);
         manager.createNotificationChannel(channel);
         var launch = new Intent(context, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        var tap = PendingIntent.getActivity(context, 0, launch,
+        boolean friendAccepted = "friend_accepted".equals(kind);
+        if (friendAccepted) launch.putExtra(FRIEND_ACCEPTANCE_USER, user);
+        var tap = PendingIntent.getActivity(context, friendAccepted ? 1 : 0, launch,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         var notification = new Notification.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notification)
