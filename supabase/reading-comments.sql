@@ -11,11 +11,16 @@ create table if not exists public.ddok_reading_comments (
  segment_no integer not null check (segment_no between 0 and 999),
  body text not null check (char_length(body) between 1 and 2000),
  spoiler boolean not null default false,
+ selection jsonb,
+ liked_at timestamptz,
  created_at timestamptz not null default now(),
  seen_at timestamptz,
  unique(author_id,recipient_id,book_id,page_no,paragraph_no,segment_no),
  check(author_id<>recipient_id)
 );
+
+alter table public.ddok_reading_comments add column if not exists selection jsonb;
+alter table public.ddok_reading_comments add column if not exists liked_at timestamptz;
 
 create index if not exists ddok_reading_comments_inbox on public.ddok_reading_comments(recipient_id,created_at desc);
 create index if not exists ddok_reading_comments_author_book on public.ddok_reading_comments(author_id,book_id);
@@ -168,6 +173,7 @@ grant execute on function public.ddok_reading_mate_progress(integer,uuid[]) to a
 create or replace function public.ddok_reading_exchange(p_action text,p_data jsonb default '{}')
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare u uuid:=auth.uid(); peer uuid; target_id uuid; b integer; p integer; para integer; seg integer; content text; result jsonb; sent integer;
+ selection jsonb; ending jsonb; end_page integer; end_para integer; end_seg integer; start_offset integer; end_offset integer;
 begin
  if u is null or exists(select 1 from public.ddok_account_closures where user_id=u) then
   raise exception 'login_required' using errcode='42501';
@@ -183,6 +189,17 @@ begin
   raise exception 'age_confirmation_required' using errcode='42501';
  end if;
 
+ if p_action='set_like' then
+  if jsonb_typeof(p_data->'liked') is distinct from 'boolean' then
+   raise exception 'invalid_reading_comment' using errcode='22023';
+  end if;
+  update public.ddok_reading_comments c
+  set liked_at=case when (p_data->>'liked')::boolean then coalesce(c.liked_at,now()) end
+  where c.id=(p_data->>'id')::uuid and c.recipient_id=u
+   and public.ddok_are_book_mates(c.book_id,u,c.author_id);
+  return jsonb_build_object('ok',found);
+ end if;
+
  if p_action in ('send','send_mates') then
   b=(p_data->>'book')::integer;
   p=(p_data->>'page')::integer;para=(p_data->>'paragraph')::integer;seg=(p_data->>'segment')::integer;
@@ -192,16 +209,38 @@ begin
    or not exists(select 1 from public.ddok_books where id=b and p between 1 and pages) then
    raise exception 'invalid_reading_comment' using errcode='22023';
   end if;
+  selection=nullif(p_data->'selection','null'::jsonb);
+  if selection is not null then
+   ending=selection->'end';
+   if jsonb_typeof(selection) is distinct from 'object'
+    or jsonb_typeof(selection->'start') is distinct from 'number'
+    or jsonb_typeof(ending) is distinct from 'array' then
+    raise exception 'invalid_reading_selection' using errcode='22023';
+   end if;
+   if jsonb_array_length(ending)<>4 or (selection->>'start')!~'^[0-9]{1,6}$'
+    or exists(select 1 from jsonb_array_elements(ending) as entries(value)
+     where jsonb_typeof(value)<>'number' or (value#>>'{}')!~'^[0-9]{1,6}$') then
+    raise exception 'invalid_reading_selection' using errcode='22023';
+   end if;
+   start_offset=(selection->>'start')::integer;end_offset=(ending->>3)::integer;
+   end_page=(ending->>0)::integer;end_para=(ending->>1)::integer;end_seg=(ending->>2)::integer;
+   if end_para>999 or end_seg>999 or end_offset=0
+    or (end_page,end_para,end_seg,end_offset)<=(p,para,seg,start_offset)
+    or not exists(select 1 from public.ddok_books where id=b and end_page between 1 and pages) then
+    raise exception 'invalid_reading_selection' using errcode='22023';
+   end if;
+   selection=jsonb_build_object('start',start_offset,'end',jsonb_build_array(end_page,end_para,end_seg,end_offset));
+  end if;
   if p_action='send_mates' then
    perform pg_catalog.pg_advisory_xact_lock(173051,b);
-   insert into public.ddok_reading_comments(author_id,recipient_id,book_id,page_no,paragraph_no,segment_no,body,spoiler)
-   select u,recipient.id,b,p,para,seg,content,coalesce((p_data->>'spoiler')::boolean,false)
+   insert into public.ddok_reading_comments(author_id,recipient_id,book_id,page_no,paragraph_no,segment_no,body,spoiler,selection)
+   select u,recipient.id,b,p,para,seg,content,coalesce((p_data->>'spoiler')::boolean,false),selection
    from public.ddok_book_mate_requests m
    cross join lateral (select case when m.requester=u then m.recipient else m.requester end as id) recipient
    where m.book_id=b and m.accepted and (m.requester=u or m.recipient=u)
     and public.ddok_can_share_reading_comment(u,recipient.id)
    on conflict(author_id,recipient_id,book_id,page_no,paragraph_no,segment_no)
-   do update set body=excluded.body,spoiler=excluded.spoiler;
+   do update set body=excluded.body,spoiler=excluded.spoiler,selection=excluded.selection;
    get diagnostics sent=row_count;
    return jsonb_build_object('sent',sent);
   end if;
@@ -212,10 +251,10 @@ begin
   if not public.ddok_are_book_mates(b,u,peer) then
    raise exception 'reading_mate_required' using errcode='42501';
   end if;
-  insert into public.ddok_reading_comments(author_id,recipient_id,book_id,page_no,paragraph_no,segment_no,body,spoiler)
-   values(u,peer,b,p,para,seg,content,coalesce((p_data->>'spoiler')::boolean,false))
+  insert into public.ddok_reading_comments(author_id,recipient_id,book_id,page_no,paragraph_no,segment_no,body,spoiler,selection)
+   values(u,peer,b,p,para,seg,content,coalesce((p_data->>'spoiler')::boolean,false),selection)
    on conflict(author_id,recipient_id,book_id,page_no,paragraph_no,segment_no)
-   do update set body=excluded.body,spoiler=excluded.spoiler
+   do update set body=excluded.body,spoiler=excluded.spoiler,selection=excluded.selection
    returning id into target_id;
   if target_id is null then raise exception 'invalid_reading_comment' using errcode='22023';end if;
   return jsonb_build_object('id',target_id);
@@ -237,7 +276,7 @@ begin
  if p_action='inbox' or p_action='book' then
   b=(p_data->>'book')::integer;
   with visible as (
-   select c.id,c.book_id,book.title as book_title,c.page_no,c.paragraph_no,c.segment_no,c.body,c.spoiler,c.created_at,c.seen_at,
+   select c.id,c.book_id,book.title as book_title,c.page_no,c.paragraph_no,c.segment_no,c.body,c.spoiler,c.created_at,c.seen_at,c.selection,c.liked_at,
     c.author_id=u as mine,peer.id as peer_id,peer.nickname as peer_name
    from public.ddok_reading_comments c
    join public.ddok_books book on book.id=c.book_id
