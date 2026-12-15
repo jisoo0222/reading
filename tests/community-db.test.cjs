@@ -214,6 +214,8 @@ async function main(){
  assert.ok(!(await deviceKinds(bDevice)).includes('book_mate_request'));checks++;
  assert.ok((await deviceKinds(aDevice)).includes('book_mate_accepted'));checks++;
  await as(a);
+ assert.deepEqual((await bookMates('list',65)).map(row=>[row.peer_id,row.accepted]),[[b,true]]);checks++;
+ assert.deepEqual(await bookMates('list',6),[]);checks++;
  assert.deepEqual(await mateProgress(65,[b,mod]),[{id:b,page:2}]);checks++;
  assert.deepEqual(await mateProgress(6,[b]),[]);checks++;
  assert.deepEqual(await mateProgress(65,[b,mod,minor,a,b]),[]);checks++;
