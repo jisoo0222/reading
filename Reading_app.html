@@ -5670,6 +5670,8 @@ function ddtiSharedAxes(key,peer){
  if(!T[key]||!T[peer])return [];
  return AX.flatMap(function(_,axis){return key[axis]===peer[axis]?[axis]:[]});
 }
+// 네 가지 성향 중 같은 성향의 비율이에요. 둘 중 한 명이라도 DDTI가 없으면 보여 주지 않아요.
+function ddtiMatchPercent(key,peer){return T[key]&&T[peer]?ddtiSharedAxes(key,peer).length*25:null}
 function currentDdtiType(){
  return T[RKEY]?RKEY:ans.length===Q.length&&ans.every(function(v){return Number.isInteger(v)&&v>=0&&v<4})?calcType().key:'';
 }
@@ -5947,9 +5949,9 @@ function friendSearch(back,initial,initialSection){
  function row(user){
   var rel=user.relation,real=realSocialMode(),nickname=user.nickname||'독자';
   var actions=rel==='friend'?(real?'<button class="ghost" data-action="remove">친구 끊기</button>':'<button disabled>친구</button>'):rel==='sent'?(real?'<button class="ghost" data-action="cancel">신청 취소</button>':'<button disabled>신청 중</button>'):rel==='received'?'<button data-action="accept">수락</button><button class="ghost" data-action="decline">거절</button>':'<button data-action="request">친구 신청</button>';
-  var common=ddtiSharedAxes(ownType,user.type);
+  var match=ddtiMatchPercent(ownType,user.type);
   var label=ddtiDisplayName(user.type),type=label?'<small class="friend-ddti">'+esc(label)+'</small>':'';
-  if(common.length)type+='<small class="friend-shared-ddti">비슷한 성향 '+common.map(function(axis){return ddtiTraitName(ownType,axis)}).join(' · ')+'</small>';
+  if(match!==null)type+='<small class="friend-shared-ddti">취향 일치도 '+match+'%</small>';
   return '<div class="friend-search-row" data-user="'+esc(user.id)+'" role="listitem"><span class="friend-search-avatar" aria-hidden="true">'+esc(Array.from(nickname)[0])+'</span><div class="friend-search-copy"><b class="friend-search-name">'+esc(nickname)+'</b>'+type+'</div><div class="friend-search-actions">'+actions+'</div></div>'
  }
  function suggestionsMarkup(users,type,failed){
@@ -6414,9 +6416,9 @@ function chooseBookMates(k,go,editing,selected){
    var peers=ddtiPeerOrder(candidates,currentDdtiType());
    results.innerHTML=(peers.length?'':'<p class="mate-privacy-note">지금 초대할 수 있는 친구가 없어요.</p>')+'<div class="mate-choice-box"><div class="mtl mate-choice-list">'+peers.map(function(peer){
     var name=peer.nickname||'독자',match=existing.find(function(item){return item.peer_id===peer.id});
-    var typeLabel=ddtiDisplayName(peer.type),statusLabel=match?(match.accepted?'같이 읽는 중':'수락을 기다리고 있어요.'):typeLabel?'':'친구';
+    var typeLabel=ddtiDisplayName(peer.type),statusLabel=match?(match.accepted?'같이 읽는 중':'수락을 기다리고 있어요.'):typeLabel?'':'친구',percent=ddtiMatchPercent(currentDdtiType(),peer.type);
     var copy='<span class="mav" aria-hidden="true">'+esc(name.charAt(0))+'</span><span class="mtt"><b>'+esc(name)+'</b>'
-     +(typeLabel?'<small class="friend-ddti">'+esc(typeLabel)+'</small>':'')+(statusLabel?'<small>'+esc(statusLabel)+'</small>':'')+'</span>';
+     +(typeLabel?'<small class="friend-ddti">'+esc(typeLabel)+'</small>':'')+(percent!==null?'<small>취향 일치도 '+percent+'%</small>':'')+(statusLabel?'<small>'+esc(statusLabel)+'</small>':'')+'</span>';
     if(match&&editing){
      var action=match.accepted?'leave':'cancel',label=match.accepted?'연결 해제':'초대 취소';
      return '<div class="mate-choice-existing">'+copy+'<button type="button" class="btn ghost" data-mate-action="'+action+'" data-peer="'+esc(peer.id)+'" aria-label="'+esc(name)+'님 '+label+'">'+label+'</button></div>';
