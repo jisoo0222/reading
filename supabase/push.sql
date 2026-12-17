@@ -32,6 +32,11 @@ create table if not exists public.ddok_friend_alerts (
  unique(recipient_id,kind,event_key)
 );
 create index if not exists ddok_friend_alerts_recipient on public.ddok_friend_alerts(recipient_id,created_at desc);
+-- 앱 알림 목록에 내 글의 댓글과 좋아요도 남겨요. target은 알림을 누르면 열 글이에요.
+alter table public.ddok_friend_alerts add column if not exists target text;
+alter table public.ddok_friend_alerts drop constraint if exists ddok_friend_alerts_kind_check;
+alter table public.ddok_friend_alerts add constraint ddok_friend_alerts_kind_check
+ check(kind in ('friend_request','friend_accepted','post_comment','post_like'));
 alter table public.ddok_push_devices enable row level security;
 alter table public.ddok_push_jobs enable row level security;
 alter table public.ddok_friend_alerts enable row level security;
@@ -68,7 +73,7 @@ end $$;
 
 create or replace function public.ddok_enqueue_push()
 returns trigger language plpgsql security definer set search_path='' as $$
-declare recipient uuid; actor uuid; kind text; event_key text;
+declare recipient uuid; actor uuid; kind text; event_key text; target_post text;
 begin
  if tg_table_name='ddok_reading_comments' then
   recipient:=new.recipient_id; actor:=new.author_id; kind:='reading_comment'; event_key:=new.id::text;
@@ -95,18 +100,18 @@ begin
   event_key:=actor::text||':'||new.created_at::text;
  elsif tg_table_name='ddok_post_likes' then
   select p.author_id into recipient from public.ddok_posts p where p.id=new.post_id and not p.hidden;
-  actor:=new.user_id; kind:='post_like'; event_key:=new.post_id::text||':'||new.user_id::text;
+  actor:=new.user_id; kind:='post_like'; event_key:=new.post_id::text||':'||new.user_id::text; target_post:=new.post_id::text;
  elsif tg_table_name='ddok_comments' then
   if new.hidden then return new;end if;
   select coalesce(parent.author_id,post.author_id) into recipient from public.ddok_posts post
   left join public.ddok_comments parent on parent.id=new.parent_id and not parent.hidden
   where post.id=new.post_id and not post.hidden;
-  actor:=new.author_id; kind:='post_comment'; event_key:=new.id::text;
+  actor:=new.author_id; kind:='post_comment'; event_key:=new.id::text; target_post:=new.post_id::text;
  end if;
  if recipient is null or recipient=actor or public.ddok_pair_blocked(actor,recipient) then return new;end if;
- if kind in ('friend_request','friend_accepted') then
-  insert into public.ddok_friend_alerts(recipient_id,actor_id,kind,event_key)
-  values(recipient,actor,kind,event_key) on conflict do nothing;
+ if kind in ('friend_request','friend_accepted','post_comment','post_like') then
+  insert into public.ddok_friend_alerts(recipient_id,actor_id,kind,event_key,target)
+  values(recipient,actor,kind,event_key,target_post) on conflict do nothing;
  end if;
  -- 휴대폰 알림을 만들지 못해도 댓글·코멘트·신청 저장은 그대로 진행해요.
  begin
@@ -148,13 +153,15 @@ begin
   where n.recipient_id=u and n.seen_at is null and (p_action='seen_all' or n.id=p_id)
    and not public.ddok_pair_blocked(u,n.actor_id);
   return jsonb_build_object('ok',p_action='seen_all' or found);
- elsif p_action='list' then
+ elsif p_action='list' or p_action='list_all' then
+  -- 'list'는 친구 알림만, 'list_all'은 커뮤니티 알림까지 보여 줘요.
   select coalesce(jsonb_agg(to_jsonb(alert) order by alert.created_at desc),'[]') into result
   from (
-   select n.id,n.kind,n.created_at,n.seen_at,coalesce(p.nickname,'독자') as actor_name
+   select n.id,n.kind,n.created_at,n.seen_at,coalesce(p.nickname,'독자') as actor_name,n.target
    from public.ddok_friend_alerts n
    left join public.profiles p on p.id=n.actor_id
    where n.recipient_id=u and not public.ddok_pair_blocked(u,n.actor_id)
+    and (p_action='list_all' or n.kind in ('friend_request','friend_accepted'))
     and not exists(select 1 from public.ddok_account_closures c where c.user_id=n.actor_id)
    order by n.created_at desc,n.id limit 50
   ) alert;
