@@ -898,7 +898,7 @@ mark.hl[data-highlight-start]{cursor:pointer}
 .mtc+.mtc{margin-right:0!important;margin-left:-8px!important}.mtc .mav{width:42px;height:42px;font-size:16px}.mtc b{font-size:14px}.mtc small{font-size:14px;letter-spacing:-.02em;white-space:nowrap}
 .mtad{border-style:dashed!important;background:var(--bg)!important;cursor:pointer;color:var(--pri)}.mtad .mav{background:none;border:1.5px dashed var(--pri);color:var(--pri)}.mtad .mav .ic{width:20px;height:20px}.mtad small{color:var(--sub)!important;font-weight:500!important}
 .ivf{font-size:14px;color:var(--sec);margin:10px 2px 0;word-break:keep-all}.ivb:disabled{opacity:.35;cursor:not-allowed}
-.dnb{text-align:center}.dnc{display:flex;align-items:flex-end;width:72px;aspect-ratio:3/4;margin:4px auto 14px;border-radius:4px 8px 8px 4px;padding:6px;box-sizing:border-box;box-shadow:inset 4px 0 0 rgba(0,0,0,.08)}.dnc b{font-size:14px;color:#F6F1EC;line-height:1.2;text-align:left;word-break:keep-all}.dnc:not([style*="6A4F6A"]) b{color:#1F1E1E}
+.dnb{text-align:center}.dnc{display:flex;align-items:flex-end;width:72px;aspect-ratio:3/4;margin:4px auto 14px;border-radius:4px 8px 8px 4px;padding:6px;box-sizing:border-box;box-shadow:inset 4px 0 0 rgba(0,0,0,.08);overflow:hidden}.dnc b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;font-size:14px;color:#F6F1EC;line-height:1.2;text-align:left;word-break:keep-all;overflow-wrap:anywhere}.dnc:not([style*="6A4F6A"]) b{color:#1F1E1E}
 .dnb h3{margin:0 0 14px;word-break:keep-all}.dnd{margin:0;background:var(--bg);border-radius:14px;padding:12px 16px;display:flex;flex-direction:column;gap:8px}.dnd div{display:flex;justify-content:space-between;font-size:14px}.dnd dt{color:var(--sub)}.dnd dd{margin:0;font-weight:700;color:var(--pri)}
 .dnm{margin:14px 0 4px;font-size:14px;color:var(--ink)}
 .mep{position:relative}
@@ -5577,7 +5577,7 @@ function invitePop(bt){
  document.getElementById("ivl").onclick=function(e){var b=e.target.closest(".ivb");if(!b)return;var n=b.dataset.n;if(iv[n])delete iv[n];else if(!full())iv[n]=b.dataset.c;r()};
  document.getElementById("ivx").onclick=function(){x();matePop(bt)}}
 function doneBk(k){var b=LB[k];if(!b)return;bonusDone(k);if(!RDB.some(function(r){return r[0]===b[0]&&r[1]===b[1]})){RDB.push([b[0],b[1],BD[k]?BD[k].length:0,ymd()]);sbCheckpoint()}
- var x=pop('<div class="dnb"><span class="dnc" style="background:'+b[2]+'"><b>'+esc(b[0])+'</b></span><h3>『'+esc(b[0])+'』'+((b[0].charCodeAt(b[0].length-1)-44032)%28?'을':'를')+' 다 읽었어요.</h3><dl class="dnd"><div><dt>처음 읽기 시작한 날</dt><dd>'+(SDT[k]||ymd())+'</dd></div><div><dt>완독한 날</dt><dd>'+ymd()+'</dd></div></dl><p class="dnm">읽은 느낌을 커뮤니티에 가볍게 남겨 볼까요?</p></div><div class="dbt"><button class="btn ghost" id="dnh">홈으로 가기</button><button class="btn" id="dnc">커뮤니티</button></div>');
+ var x=pop('<div class="dnb"><span class="dnc" style="background:'+b[2]+'" aria-hidden="true"><b>'+esc(b[0])+'</b></span><h3>『'+esc(b[0])+'』'+((b[0].charCodeAt(b[0].length-1)-44032)%28?'을':'를')+' <span style="white-space:nowrap">다 읽었어요.</span></h3><dl class="dnd"><div><dt>처음 읽기 시작한 날</dt><dd>'+(SDT[k]||ymd())+'</dd></div><div><dt>완독한 날</dt><dd>'+ymd()+'</dd></div></dl><p class="dnm">읽은 느낌을 커뮤니티에 가볍게 남겨 볼까요?</p></div><div class="dbt"><button class="btn ghost" id="dnh">홈으로 가기</button><button class="btn" id="dnc">커뮤니티</button></div>');
  document.getElementById("dnh").onclick=function(){x();home()};document.getElementById("dnc").onclick=function(){x();community()}}
 /* 포인트 보상은 supabase/sync.sql과 함께 갱신해요. */
 var PCFG={
