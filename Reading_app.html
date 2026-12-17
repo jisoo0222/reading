@@ -4241,6 +4241,8 @@ body{font-size:var(--font-body)}
 #app.app:not(.rd).has-concept-nav>.sc{padding-bottom:calc(var(--nav-height,88px) + 22px)!important}
 #app.app:is(.community,.community-detail,.home-feed) .wfab{bottom:calc(var(--nav-height,88px) + 28px)}
 #app.app.compose-page>.compose-footer{bottom:var(--nav-height,88px)}
+/* 하단 메뉴가 있는 화면에서는 팝업이 메뉴 위 공간 안에서만 열리고, 넘치는 내용은 팝업 안에서 스크롤해요. */
+#app:has(>nav.concept-nav) #dlg{top:calc((100% - var(--nav-height,88px))/2);max-height:calc(100% - var(--nav-height,88px) - 32px);overflow-y:auto;overscroll-behavior:contain}
 #app.app.archive-compose>.compose-footer{bottom:0}
 #app.app.compose-page:has(>.compose-footer):not(.hm):not(.rd):not(.onb):not(.spl)>.sc{padding-bottom:calc(var(--nav-height,88px) + var(--fixed-actions-height,84px) + 18px)!important;scroll-padding-bottom:calc(var(--nav-height,88px) + var(--fixed-actions-height,84px) + 18px)}
 #app.app .cx-day{min-width:0}
