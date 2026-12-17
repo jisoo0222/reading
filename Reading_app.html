@@ -3589,7 +3589,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #app.rd .reader-comment-popover .reader-friend-comment-head button{min-width:48px;min-height:48px;margin:-8px -8px -8px 0}
 #app.rd .reader-comment-popover .reader-friend-comment-head+p{text-align:start;text-wrap:wrap}
 #app.rd .reader-comment-range{text-decoration:underline dotted var(--reader-accent);text-underline-offset:.22em;text-decoration-thickness:1.5px}
-#app.rd .reader-comment-popover .reader-comment-quote{margin:0 0 8px;padding:4px 8px;border-inline-start:2px solid var(--reader-accent);color:var(--reader-muted);font-size:14px;white-space:pre-line}
 #app.rd .reader-comment-like{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:4px 8px;border:0;border-radius:8px;background:transparent;color:var(--reader-accent);font:600 14px/1.4 Pretendard,sans-serif}
 #app.rd .reader-comment-like .ic{width:16px;height:16px}
 #app.rd .reader-comment-like[aria-pressed=true]{background:var(--reader-soft)}
@@ -8709,21 +8708,6 @@ function reader(k,sharedNote){
   if(!startText||!endText||start<0||start>=startText.length||offset<=0||offset>endText.length||order>0||order===0&&offset<=start)return null;
   return {first:first,last:last,start:start,end:offset};
  }
- function commentExcerpt(id,selection){
-  var bounds=commentBounds(id,selection);if(!bounds)return '';
-  var lines=[];
-  for(var page=bounds.first[0];page<=bounds.last[0];page++){
-   PAGES[page].forEach(function(paragraph,pj){
-    var parts=[];
-    paragraph.forEach(function(piece,si){
-     var position=[page,pj,si],from=compareCommentPositions(position,bounds.first),to=compareCommentPositions(position,bounds.last);
-     if(from>=0&&to<=0)parts.push(piece.t.slice(from===0?bounds.start:0,to===0?bounds.end:undefined));
-    });
-    if(parts.length)lines.push(parts.join(' '));
-   });
-  }
-  return lines.join('\n');
- }
  function commentRangeMarkup(html,length,position,bounds){
   if(!bounds.length)return html;
   var spans=bounds.flatMap(function(range){
@@ -9103,10 +9087,16 @@ function reader(k,sharedNote){
   trigger.setAttribute("aria-expanded","false");commentPopover.hidden=true;
   if(restoreFocus&&trigger.isConnected)trigger.focus({preventScroll:true});
  }
+ // 고른 문장이 있는 코멘트는 그 문장 옆에, 없으면 이름표 옆에 띄워요.
+ function commentAnchor(trigger){
+  var segment=trigger;while((segment=segment.previousElementSibling)&&!segment.classList.contains('s'));
+  var range=segment?.querySelector('.reader-comment-range');
+  return range&&range.getClientRects().length?range:trigger.firstElementChild;
+ }
  function positionReaderComment(){
   if(!commentTrigger)return;
   if(!commentTrigger.isConnected||!commentTrigger.getClientRects().length){closeReaderComment();return}
-  var frame=app.getBoundingClientRect(),page=lf.getBoundingClientRect(),anchor=commentTrigger.firstElementChild.getBoundingClientRect(),view=window.visualViewport;
+  var frame=app.getBoundingClientRect(),page=lf.getBoundingClientRect(),anchor=commentAnchor(commentTrigger).getBoundingClientRect(),view=window.visualViewport;
   var sx=frame.width/app.offsetWidth||1,sy=frame.height/app.offsetHeight||1,gap=8*sy;
   var left=Math.max(frame.left,view?view.offsetLeft:0)+10*sx,right=Math.min(frame.right,view?view.offsetLeft+view.width:innerWidth)-10*sx;
   var top=Math.max(page.top,view?view.offsetTop:0)+gap,bottom=Math.min(page.bottom,view?view.offsetTop+view.height:innerHeight)-gap;
@@ -9133,7 +9123,6 @@ function reader(k,sharedNote){
   var name=comment.n||'메이트';
   commentPopover.setAttribute('aria-label',own?'내 코멘트':'메이트 코멘트');
   commentPopover.innerHTML='<div class="reader-comment-popover-content"><div class="reader-friend-comment-head"><span class="reader-mate-avatar" aria-hidden="true">'+(own?ic('chat'):esc(name.charAt(0)))+'</span><b'+(own?' class="reader-own-comment-title"':'')+'><span>'+esc(name)+'</span>'+(own&&comment.sp?'<small>스포 방지 켜짐</small>':'')+'</b><button type="button" class="reader-friend-comment-close" aria-label="코멘트 닫기">'+ic('close')+'</button></div>'
-   +(!hidden&&comment.quote?'<blockquote class="reader-comment-quote">'+esc(comment.quote)+'</blockquote>':'')
    +'<p id="reader-comment-text">'+(hidden?'스포 방지 중이라 숨겨져 있어요.<br>설정에서 끌 수 있어요.':esc(comment.t))+'</p>'
    +(own?'<div class="reader-own-comment-footer"><button type="button" class="reader-own-comment-delete" aria-label="코멘트 삭제">'+ic('trash')+'삭제</button></div>'
     :hidden?'':'<button type="button" class="reader-comment-like" aria-pressed="'+liked+'">'+ic('heart')+'좋아요</button>')+'</div>';
@@ -9307,13 +9296,13 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
   if(n&&!tool){nm(n);return}
   if(c&&c.dataset.m){
    var own=my[c.dataset.m];
-   if(own)showReaderComment(c,{n:'내 코멘트',t:own.t,sp:own.sp,quote:commentExcerpt(c.dataset.m,own.selection)});
+   if(own)showReaderComment(c,{n:'내 코멘트',t:own.t,sp:own.sp});
    return;
   }
   if(c&&c.dataset.readingShare){
    var note=visibleNotes.get(c.dataset.readingShare);
    if(note&&signedReader===readingUser()){
-    showReaderComment(c,{n:note.peer_name,t:note.body,sp:note.spoiler,c:'#337358',liked:!!note.liked_at,quote:commentExcerpt(readingAnchor(note),note.selection)});
+    showReaderComment(c,{n:note.peer_name,t:note.body,sp:note.spoiler,c:'#337358',liked:!!note.liked_at});
     if(!note.seen_at)readingExchange('seen',{id:note.id}).then(function(result){if(result.ok)note.seen_at=new Date().toISOString()}).catch(function(){});
    }
    return;
