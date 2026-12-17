@@ -898,7 +898,7 @@ mark.hl[data-highlight-start]{cursor:pointer}
 .mtc+.mtc{margin-right:0!important;margin-left:-8px!important}.mtc .mav{width:42px;height:42px;font-size:16px}.mtc b{font-size:14px}.mtc small{font-size:14px;letter-spacing:-.02em;white-space:nowrap}
 .mtad{border-style:dashed!important;background:var(--bg)!important;cursor:pointer;color:var(--pri)}.mtad .mav{background:none;border:1.5px dashed var(--pri);color:var(--pri)}.mtad .mav .ic{width:20px;height:20px}.mtad small{color:var(--sub)!important;font-weight:500!important}
 .ivf{font-size:14px;color:var(--sec);margin:10px 2px 0;word-break:keep-all}.ivb:disabled{opacity:.35;cursor:not-allowed}
-.dnb{text-align:center}.dnc{display:flex;align-items:flex-end;width:72px;aspect-ratio:3/4;margin:4px auto 14px;border-radius:4px 8px 8px 4px;padding:6px;box-sizing:border-box;box-shadow:inset 4px 0 0 rgba(0,0,0,.08);overflow:hidden}.dnc b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;font-size:14px;color:#F6F1EC;line-height:1.2;text-align:left;word-break:keep-all;overflow-wrap:anywhere}.dnc:not([style*="6A4F6A"]) b{color:#1F1E1E}
+.dnb{text-align:center}.dnc{position:relative;display:block;width:72px;aspect-ratio:72/103.7;margin:4px auto 14px;border-radius:5px;overflow:hidden}
 .dnb h3{margin:0 0 14px;word-break:keep-all}.dnd{margin:0;background:var(--bg);border-radius:14px;padding:12px 16px;display:flex;flex-direction:column;gap:8px}.dnd div{display:flex;justify-content:space-between;font-size:14px}.dnd dt{color:var(--sub)}.dnd dd{margin:0;font-weight:700;color:var(--pri)}
 .dnm{margin:14px 0 4px;font-size:14px;color:var(--ink)}
 .mep{position:relative}
@@ -5576,7 +5576,7 @@ function invitePop(bt){
  document.getElementById("ivl").onclick=function(e){var b=e.target.closest(".ivb");if(!b)return;var n=b.dataset.n;if(iv[n])delete iv[n];else if(!full())iv[n]=b.dataset.c;r()};
  document.getElementById("ivx").onclick=function(){x();matePop(bt)}}
 function doneBk(k){var b=LB[k];if(!b)return;bonusDone(k);if(!RDB.some(function(r){return r[0]===b[0]&&r[1]===b[1]})){RDB.push([b[0],b[1],BD[k]?BD[k].length:0,ymd()]);sbCheckpoint()}
- var x=pop('<div class="dnb"><span class="dnc" style="background:'+b[2]+'" aria-hidden="true"><b>'+esc(b[0])+'</b></span><h3>『'+esc(b[0])+'』'+((b[0].charCodeAt(b[0].length-1)-44032)%28?'을':'를')+' <span style="white-space:nowrap">다 읽었어요.</span></h3><dl class="dnd"><div><dt>처음 읽기 시작한 날</dt><dd>'+(SDT[k]||ymd())+'</dd></div><div><dt>완독한 날</dt><dd>'+ymd()+'</dd></div></dl><p class="dnm">읽은 느낌을 커뮤니티에 가볍게 남겨 볼까요?</p></div><div class="dbt"><button class="btn ghost" id="dnh">홈으로 가기</button><button class="btn" id="dnc">커뮤니티</button></div>');
+ var x=pop('<div class="dnb"><span class="dnc" aria-hidden="true">'+coverSVG(k,null,true,72,103.7)+'</span><h3>『'+esc(b[0])+'』'+((b[0].charCodeAt(b[0].length-1)-44032)%28?'을':'를')+' <span style="white-space:nowrap">다 읽었어요.</span></h3><dl class="dnd"><div><dt>처음 읽기 시작한 날</dt><dd>'+(SDT[k]||ymd())+'</dd></div><div><dt>완독한 날</dt><dd>'+ymd()+'</dd></div></dl><p class="dnm">읽은 느낌을 커뮤니티에 가볍게 남겨 볼까요?</p></div><div class="dbt"><button class="btn ghost" id="dnh">홈으로 가기</button><button class="btn" id="dnc">커뮤니티</button></div>');
  document.getElementById("dnh").onclick=function(){x();home()};document.getElementById("dnc").onclick=function(){x();community()}}
 /* 포인트 보상은 supabase/sync.sql과 함께 갱신해요. */
 var PCFG={
@@ -5949,8 +5949,7 @@ function friendSearch(back,initial,initialSection){
   var rel=user.relation,real=realSocialMode(),nickname=user.nickname||'독자';
   var actions=rel==='friend'?(real?'<button class="ghost" data-action="remove">친구 끊기</button>':'<button disabled>친구</button>'):rel==='sent'?(real?'<button class="ghost" data-action="cancel">신청 취소</button>':'<button disabled>신청 중</button>'):rel==='received'?'<button data-action="accept">수락</button><button class="ghost" data-action="decline">거절</button>':'<button data-action="request">친구 신청</button>';
   var match=ddtiMatchPercent(ownType,user.type);
-  var label=ddtiDisplayName(user.type),type=label?'<small class="friend-ddti">'+esc(label)+'</small>':'';
-  if(match!==null)type+='<small class="friend-shared-ddti">취향 일치도 '+match+'%</small>';
+  var label=ddtiDisplayName(user.type),type=(match!==null?'<small class="friend-shared-ddti">취향 일치도 '+match+'%</small>':'')+(label?'<small class="friend-ddti">'+esc(label)+'</small>':'');
   return '<div class="friend-search-row" data-user="'+esc(user.id)+'" role="listitem"><span class="friend-search-avatar" aria-hidden="true">'+esc(Array.from(nickname)[0])+'</span><div class="friend-search-copy"><b class="friend-search-name">'+esc(nickname)+'</b>'+type+'</div><div class="friend-search-actions">'+actions+'</div></div>'
  }
  function suggestionsMarkup(users,type,failed){
@@ -6329,14 +6328,14 @@ function shop(){
     b.disabled=true;b.setAttribute('aria-busy','true');
     try{
      if(await sbBuyItem(id)&&g.isConnected){
-      if(c==="HL"&&OWN[id]){applyItem(c,i);archiveSave()}
+      if((c==="HL"||c==="PN")&&OWN[id]){applyItem(c,i);archiveSave()}
       draw();
       if(sheet.classList.contains('on')&&sheet.dataset.c===c&&+sheet.dataset.i===i)detail(c,i);
      }
     }finally{if(b.isConnected){b.disabled=false;b.removeAttribute('aria-busy')}}
     return;
    }
-   var cost=pc(c,i);PT-=cost;OWN[id]=1;recordPoints(-cost,ITM[c][i][0]+" 구매");if(c==="HL"){applyItem(c,i);archiveSave()}draw();detail(c,i)
+   var cost=pc(c,i);PT-=cost;OWN[id]=1;recordPoints(-cost,ITM[c][i][0]+" 구매");if(c==="HL"||c==="PN"){applyItem(c,i);archiveSave()}draw();detail(c,i)
   }};
  document.getElementById("vlt").onclick=pointHistory;
  var tb=app.querySelectorAll(".tab button");tb[0].onclick=tabStamp;tb[2].onclick=home;tb[3].onclick=community;tb[4].onclick=profile;
@@ -6417,7 +6416,7 @@ function chooseBookMates(k,go,editing,selected){
     var name=peer.nickname||'독자',match=existing.find(function(item){return item.peer_id===peer.id});
     var typeLabel=ddtiDisplayName(peer.type),statusLabel=match?(match.accepted?'같이 읽는 중':'수락을 기다리고 있어요.'):typeLabel?'':'친구',percent=ddtiMatchPercent(currentDdtiType(),peer.type);
     var copy='<span class="mav" aria-hidden="true">'+esc(name.charAt(0))+'</span><span class="mtt"><b>'+esc(name)+'</b>'
-     +(typeLabel?'<small class="friend-ddti">'+esc(typeLabel)+'</small>':'')+(percent!==null?'<small>취향 일치도 '+percent+'%</small>':'')+(statusLabel?'<small>'+esc(statusLabel)+'</small>':'')+'</span>';
+     +(percent!==null?'<small>취향 일치도 '+percent+'%</small>':'')+(typeLabel?'<small class="friend-ddti">'+esc(typeLabel)+'</small>':'')+(statusLabel?'<small>'+esc(statusLabel)+'</small>':'')+'</span>';
     if(match&&editing){
      var action=match.accepted?'leave':'cancel',label=match.accepted?'연결 해제':'초대 취소';
      return '<div class="mate-choice-existing">'+copy+'<button type="button" class="btn ghost" data-mate-action="'+action+'" data-peer="'+esc(peer.id)+'" aria-label="'+esc(name)+'님 '+label+'">'+label+'</button></div>';
@@ -8395,13 +8394,13 @@ function vault(t,back){
    PO.forEach(function(p){if(p.mine)mine.push(esc(p.x)+'<small class="dt"> '+p.tm+'</small>');p.c.forEach(function(c){if(c[3])cm.push(esc(c[1])+'<small class="dt"> ← '+esc(p.x.slice(0,16))+'…</small>')});if(LKD[p.id])lk3.push(esc(p.x))});
    h=sec("내가 쓴 글",rows(mine))+sec("내가 쓴 댓글",rows(cm))+sec("내가 남긴 코멘트",CMTS.map(function(c){return'<div class="cr"><small class="dt">'+c.d+' · '+esc(c.b)+'</small><br>'+esc(c.t)+'</div>'}).join(""))+sec("좋아요 누른 글",rows(lk3))}
   if(t===2){var ids=Object.keys(OWN).filter(function(id){return OWN[id]&&/^(PN|HL)/.test(id)});
-   h=(ids.length?'<p class="sm" style="color:var(--sub);font-size:14px;word-break:keep-all">문구점에서 산 아이템이에요.'+(ids.some(function(id){return !/^HL/.test(id)})?'<br>적용하면 독서 화면과 앱 전체에 반영돼요.':'')+'</p>':archiveEmpty('items','아직 산 아이템이 없어요.','문구점에서 산 스티커와 형광펜이 여기에 모여요.'))+ids.map(function(id){var c=id.slice(0,2),i=+id.slice(2),it=ITM[c][i],on=c==="TH"?THI===i:AP[c]===id;return'<div class="vi"><div class="pvw vp">'+pv(c,i,itemPalette(c)[itemColorIndex(c,i)])+'</div><div class="vn"><b>'+it[0]+'</b><small>'+CN[c]+'</small></div>'+(c==="HL"?'':'<button class="fadd" data-a="'+id+'" aria-pressed="'+on+'">'+(on?"적용 중":"적용")+'</button>')+'</div>'}).join("")}
+   h=(ids.length?'<p class="sm" style="color:var(--sub);font-size:14px;word-break:keep-all">문구점에서 산 아이템이에요.<br>산 아이템은 바로 독서 화면에 반영돼요.</p>':archiveEmpty('items','아직 산 아이템이 없어요.','문구점에서 산 스티커와 형광펜이 여기에 모여요.'))+ids.map(function(id){var c=id.slice(0,2),i=+id.slice(2),it=ITM[c][i];return'<div class="vi"><div class="pvw vp">'+pv(c,i,itemPalette(c)[itemColorIndex(c,i)])+'</div><div class="vn"><b>'+it[0]+'</b><small>'+CN[c]+'</small></div></div>'}).join("")}
   document.getElementById("vc").innerHTML=h}
  body();
  document.getElementById("vt").onclick=function(e){var b=e.target.closest("button");if(b){t=+b.dataset.t;body()}};
  document.getElementById("vc").onclick=function(e){var b=e.target.closest("button");if(!b)return;
   if(b.dataset.archiveDestination){(b.dataset.archiveDestination==='shop'?shop:library)();return}
-  if(b.dataset.a){var id=b.dataset.a,c=id.slice(0,2),i=+id.slice(2);if(c!=="TH"&&AP[c]===id)unapply(c);else applyItem(c,i);if(c==="HL")archiveSave();thm();body();return}};
+};
  document.getElementById("vb0").onclick=function(){(back||profile)()};
 }
 var ih=Object.getOwnPropertyDescriptor(Element.prototype,"innerHTML");
