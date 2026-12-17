@@ -108,10 +108,15 @@ begin
   insert into public.ddok_friend_alerts(recipient_id,actor_id,kind,event_key)
   values(recipient,actor,kind,event_key) on conflict do nothing;
  end if;
- insert into public.ddok_push_jobs(installation,user_id,actor_id,kind,event_key)
- select d.installation,recipient,actor,kind,event_key from public.ddok_push_devices d
- where d.user_id=recipient and kind=any(d.kinds) and d.last_seen_at>=now()-interval '30 days'
- on conflict on constraint ddok_push_jobs_installation_kind_event_key_key do nothing;
+ -- 휴대폰 알림을 만들지 못해도 댓글·코멘트·신청 저장은 그대로 진행해요.
+ begin
+  insert into public.ddok_push_jobs(installation,user_id,actor_id,kind,event_key)
+  select d.installation,recipient,actor,kind,event_key from public.ddok_push_devices d
+  where d.user_id=recipient and kind=any(d.kinds) and d.last_seen_at>=now()-interval '30 days'
+  on conflict on constraint ddok_push_jobs_installation_kind_event_key_key do nothing;
+ exception when others then
+  raise warning 'ddok_enqueue_push skipped: %',sqlerrm;
+ end;
  return new;
 end $$;
 
