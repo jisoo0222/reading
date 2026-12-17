@@ -6302,7 +6302,7 @@ function shop(){
   var own=AUTH_SESSION.signedIn&&!!OWN[id],low=AUTH_SESSION.signedIn&&PT<p;
   var selected=itemColorIndex(c,i,color??(c==="PN"&&!own?shopStickerSample(i):undefined));
   var sw=c==="TH"?"":'<div class="sg shop-colors"><b>색상</b><div class="item-colors" role="group" aria-label="'+(own?'색상 고르기':'색상 미리 보기')+'">'+itemColorButtons(c,selected)+'</div></div>';
-  var applyButton=own&&c!=="PN"?'<button class="btn" id="go" style="width:100%;margin-top:8px">문구 보관함에서 적용하기</button>':'';
+  var applyButton=own&&c!=="PN"&&c!=="HL"?'<button class="btn" id="go" style="width:100%;margin-top:8px">문구 보관함에서 적용하기</button>':'';
   var grid=c==="PN"?'':'<svg class="gpb" aria-hidden="true"><defs><pattern id="gpt" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="currentColor" stroke-width="1" opacity=".3"/></pattern></defs><rect width="100%" height="100%" fill="url(#gpt)"/></svg>';
   sheet.dataset.c=c;sheet.dataset.i=i;
    sheet.innerHTML='<h3 class="dh">'+t[0]+'</h3><div class="gp">'+grid+'<div class="gpv">'+(c==="HL"?shopPenIcon(i):'')+pv(c,i,itemPalette(c)[selected])+'</div></div>'+sw
@@ -6328,13 +6328,14 @@ function shop(){
     b.disabled=true;b.setAttribute('aria-busy','true');
     try{
      if(await sbBuyItem(id)&&g.isConnected){
+      if(c==="HL"&&OWN[id]){applyItem(c,i);archiveSave()}
       draw();
       if(sheet.classList.contains('on')&&sheet.dataset.c===c&&+sheet.dataset.i===i)detail(c,i);
      }
     }finally{if(b.isConnected){b.disabled=false;b.removeAttribute('aria-busy')}}
     return;
    }
-   var cost=pc(c,i);PT-=cost;OWN[id]=1;recordPoints(-cost,ITM[c][i][0]+" 구매");draw();detail(c,i)
+   var cost=pc(c,i);PT-=cost;OWN[id]=1;recordPoints(-cost,ITM[c][i][0]+" 구매");if(c==="HL"){applyItem(c,i);archiveSave()}draw();detail(c,i)
   }};
  document.getElementById("vlt").onclick=pointHistory;
  var tb=app.querySelectorAll(".tab button");tb[0].onclick=tabStamp;tb[2].onclick=home;tb[3].onclick=community;tb[4].onclick=profile;
@@ -8393,7 +8394,7 @@ function vault(t,back){
    PO.forEach(function(p){if(p.mine)mine.push(esc(p.x)+'<small class="dt"> '+p.tm+'</small>');p.c.forEach(function(c){if(c[3])cm.push(esc(c[1])+'<small class="dt"> ← '+esc(p.x.slice(0,16))+'…</small>')});if(LKD[p.id])lk3.push(esc(p.x))});
    h=sec("내가 쓴 글",rows(mine))+sec("내가 쓴 댓글",rows(cm))+sec("내가 남긴 코멘트",CMTS.map(function(c){return'<div class="cr"><small class="dt">'+c.d+' · '+esc(c.b)+'</small><br>'+esc(c.t)+'</div>'}).join(""))+sec("좋아요 누른 글",rows(lk3))}
   if(t===2){var ids=Object.keys(OWN).filter(function(id){return OWN[id]&&/^(PN|HL)/.test(id)});
-   h=(ids.length?'<p class="sm" style="color:var(--sub);font-size:14px;word-break:keep-all">문구점에서 산 아이템이에요.<br>적용하면 독서 화면과 앱 전체에 반영돼요.</p>':archiveEmpty('items','아직 산 아이템이 없어요.','문구점에서 산 스티커와 형광펜이 여기에 모여요.'))+ids.map(function(id){var c=id.slice(0,2),i=+id.slice(2),it=ITM[c][i],on=c==="TH"?THI===i:AP[c]===id;return'<div class="vi"><div class="pvw vp">'+pv(c,i,itemPalette(c)[itemColorIndex(c,i)])+'</div><div class="vn"><b>'+it[0]+'</b><small>'+CN[c]+'</small></div><button class="fadd" data-a="'+id+'" aria-pressed="'+on+'">'+(on?"적용 중":"적용")+'</button></div>'}).join("")}
+   h=(ids.length?'<p class="sm" style="color:var(--sub);font-size:14px;word-break:keep-all">문구점에서 산 아이템이에요.'+(ids.some(function(id){return !/^HL/.test(id)})?'<br>적용하면 독서 화면과 앱 전체에 반영돼요.':'')+'</p>':archiveEmpty('items','아직 산 아이템이 없어요.','문구점에서 산 스티커와 형광펜이 여기에 모여요.'))+ids.map(function(id){var c=id.slice(0,2),i=+id.slice(2),it=ITM[c][i],on=c==="TH"?THI===i:AP[c]===id;return'<div class="vi"><div class="pvw vp">'+pv(c,i,itemPalette(c)[itemColorIndex(c,i)])+'</div><div class="vn"><b>'+it[0]+'</b><small>'+CN[c]+'</small></div>'+(c==="HL"?'':'<button class="fadd" data-a="'+id+'" aria-pressed="'+on+'">'+(on?"적용 중":"적용")+'</button>')+'</div>'}).join("")}
   document.getElementById("vc").innerHTML=h}
  body();
  document.getElementById("vt").onclick=function(e){var b=e.target.closest("button");if(b){t=+b.dataset.t;body()}};
