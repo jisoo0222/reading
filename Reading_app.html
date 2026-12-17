@@ -4196,9 +4196,10 @@ body{font-size:var(--font-body)}
 #app.rd #cp .reader-progress-percent{min-width:4ch;text-align:end;color:var(--reader-accent);font-variant-numeric:tabular-nums}
 .reader-mate-tick{position:absolute;top:-4px;width:3px;height:14px;transform:translateX(-50%);border-radius:2px;background:var(--reader-accent);box-shadow:0 0 0 1px var(--reader-surface);pointer-events:none}
 .reader-mate-progress{display:flex;flex-wrap:wrap;gap:6px 8px;list-style:none;margin:13px 0 0;padding:0}
-.reader-mate-progress li{display:flex;align-items:center;gap:6px;min-width:0;max-width:100%;padding:4px 8px 4px 4px;border:1px solid var(--reader-line);border-radius:20px;color:var(--reader-muted);font-size:14px}
+.reader-mate-progress li{min-width:0;max-width:100%}
+.reader-mate-progress button{display:flex;align-items:center;gap:6px;min-width:0;max-width:100%;min-height:35px;padding:4px 8px 4px 4px;border:1px solid var(--reader-line);border-radius:20px;background:none;color:var(--reader-muted);font:inherit;font-size:14px;cursor:pointer}
 .reader-mate-progress b{min-width:0;overflow-wrap:anywhere;color:var(--reader-ink)}
-.reader-mate-progress li>span:last-child{white-space:nowrap}
+.reader-mate-progress button>span:last-child{white-space:nowrap}
 .reader-mate-progress .reader-mate-avatar{width:25px;height:25px;font-size:14px;background:var(--reader-soft);color:var(--reader-accent)}
 #app #dlg.alp .alarm-device{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin:0 0 13px}
 .alarm-device-head{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:10px;align-items:start}
@@ -8947,7 +8948,7 @@ function reader(k,sharedNote){
    +'<div class="pr"><div class="tk"><i style="width:'+pc(pg)+'%"></i><b class="th" style="left:'+pc(pg)+'%" role="slider" tabindex="0" aria-label="독서 진도" aria-valuemin="1" aria-valuemax="'+TOT+'" aria-valuenow="'+pg+'"></b>'
    +BM.map(function(b){return'<button class="rb" data-p="'+b+'" style="left:'+pc(b)+'%" aria-label="'+b+'쪽 책갈피"></button>'}).join("")
    +Array.from(new Set(mates.map(function(peer){return matePages.get(peer.peer_id)}))).map(function(page){return'<span class="reader-mate-tick" style="left:'+pc(page)+'%" aria-hidden="true"></span>'}).join("")+'</div><b class="reader-progress-percent">'+Math.round(pc(pg))+'%</b></div>'
-   +(mates.length?'<ul class="reader-mate-progress" aria-label="같이 읽는 메이트 진도">'+mates.map(function(peer){var name=peer.nickname||'독자';return '<li><span class="reader-mate-avatar" aria-hidden="true">'+esc(name.charAt(0))+'</span><b>'+esc(name)+'</b><span>'+matePages.get(peer.peer_id)+'쪽</span></li>'}).join("")+'</ul>':'');
+   +(mates.length?'<ul class="reader-mate-progress" aria-label="같이 읽는 메이트 진도">'+mates.map(function(peer){var name=peer.nickname||'독자',page=matePages.get(peer.peer_id);return '<li><button type="button" data-mate-page="'+page+'" aria-label="'+esc(name)+'님이 읽는 '+page+'쪽으로 가기"><span class="reader-mate-avatar" aria-hidden="true">'+esc(name.charAt(0))+'</span><b>'+esc(name)+'</b><span>'+page+'쪽</span></button></li>'}).join("")+'</ul>':'');
  }
  function toggleBookmark(){
   if(busy)return;
@@ -9418,8 +9419,8 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
   if(dl)new MutationObserver(function(_,ob){if(!dl.isConnected){ob.disconnect();updateMateButton()}}).observe(app,{childList:true});
  };
  document.getElementById("pg").onclick=function(e){
-  var bookmark=e.target.closest(".rb");if(!bookmark)return;
-  var index=PGN.indexOf(Number(bookmark.dataset.p));if(index<0)return;
+  var bookmark=e.target.closest(".rb,[data-mate-page]");if(!bookmark)return;
+  var index=PGN.indexOf(Number(bookmark.dataset.p||bookmark.dataset.matePage));if(index<0)return;
   if(S.m===1){cpClose();if(index===cur){moveScrollToPage(index);return}}
   fl(index);
  };
