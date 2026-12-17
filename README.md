@@ -48,7 +48,8 @@
 
 코드를 올리는 것과 운영 서버에 설치하는 것은 별개예요. 아래 작업을 마쳐야 새 서버 기능이 작동해요. 기존 로그인은 새 RPC 미설치 때 기존 경로로 유지하지만 신고·새 커뮤니티 저장은 성공으로 가장하지 않아요.
 
-1. SQL Editor에서 [sync.sql](supabase/sync.sql), [community.sql](supabase/community.sql), [social.sql](supabase/social.sql)을 순서대로 실행해요. 본인 접근 정책·계정 삭제 트리거와 친구 신청·수락 기능을 적용해요. 재실행할 수 있어요. 먼저 기존 정책과 스키마를 확인해 주세요.
+1. SQL Editor에서 [sync.sql](supabase/sync.sql), [community.sql](supabase/community.sql), [social.sql](supabase/social.sql), [reading-comments.sql](supabase/reading-comments.sql), [push.sql](supabase/push.sql)을 순서대로 실행해요. 본인 접근 정책·계정 삭제 트리거, 친구 신청·수락, 함께 읽기·책 코멘트, 앱·휴대폰 알림을 적용해요. 재실행할 수 있어요. 먼저 기존 정책과 스키마를 확인해 주세요.
+   - SQL 파일을 고치면 운영 DB에도 다시 실행해야 해요. 앱은 GitHub Pages로 바로 바뀌지만 DB는 직접 실행하기 전까지 그대로예요. 2026-12-17에는 답글용 `ddok_comments.parent_id`가 운영 DB에 없어 커뮤니티 댓글이 하나도 저장되지 않았어요.
 2. [delete-account Edge Function](supabase/functions/delete-account/index.ts)을 배포해요. CLI가 연결돼 있다면 `supabase functions deploy delete-account --project-ref zgsodnnlblfnrbcwatvs --no-verify-jwt`로 배포해요. 새 publishable key를 지원하기 위해 Edge 게이트 대신 함수 안의 Auth `/user` 호출로 사용자 토큰을 검증해요. `SUPABASE_URL`·`SUPABASE_SERVICE_ROLE_KEY`는 서버 환경에만 두고 채팅·앱·Git에 넣지 않아요.
 3. 필요하면 서버의 `DDOK_ALLOWED_ORIGINS`에 허용할 Origin을 쉼표로 지정해요. 기본은 `https://jisoo0222.github.io,null`이에요. `null` Origin을 허용해도 인증 토큰 없이 삭제할 수 없어요. 출처 확인만으로 권한을 부여하지 않아요.
 4. 운영에 사용할 **실제 똑독 회원 UUID**를 확인하고 SQL Editor에서 `insert into public.ddok_moderators(user_id) values ('운영자-회원-UUID') on conflict do nothing;`으로 운영자를 지정해요. 예시 UUID를 그대로 실행하지 않아요. 앱의 닉네임·로컬 플래그·사용자 메타데이터만으로 운영자가 되지 않아요. 해제는 같은 테이블의 해당 행을 삭제해요.
@@ -63,6 +64,15 @@
 - `node tests/delete-account.test.cjs` — Node24에서 Edge 인증·다른 계정 지정 거절·파일 선삭제·실패 처리·CORS 검증.
 - `node tests/community-db.test.cjs <PGlite 설치 경로>` — 실제 PostgreSQL의 역할·RLS·RPC로 공개 범위·작성자 권한·차단·운영 권한·제재·삭제를 검증해요.
 - `node tests/serve-community-fixture.cjs <PGlite 설치 경로>` — `http://127.0.0.1:5199/`의 격리된 브라우저 검증 화면. 운영 Supabase와 사용자 계정에 연결하지 않아요. 종료는 해당 테스트 프로세스에서만 해요.
+
+## Android 빌드·출시
+
+- 프로젝트 경로에 한글이 있으면 Gradle이 빌드를 거부해요. `android/`와 `Reading_app.html`을 영문 경로에 복사해 빌드해요.
+- JDK 21로 빌드해요. Android Studio에 들어 있는 JDK 25는 이 프로젝트의 Gradle 8.11과 맞지 않아요.
+- `build.gradle`에는 서명 설정이 없어요. `bundleRelease`로 만든 AAB에 업로드 키로 서명해요. 서명 키와 비밀번호는 저장소에 넣지 않아요.
+- 버전 코드는 Play Console에 이미 올라간 코드보다 커야 해요. 같은 코드는 다시 올릴 수 없어요.
+- Play Console은 관리형 게시를 사용해요. 검토에 보낸 뒤 승인되면 게시 개요에서 따로 ‘게시’를 눌러야 테스터에게 배포돼요.
+- 앱 화면은 GitHub Pages에서 불러오므로 화면 수정만으로는 새 번들이 필요 없어요. 안드로이드 코드·알림·설치 아이콘이 바뀔 때 새 번들을 올려요.
 
 ## 독서 기록 동기화 연결하기
 
