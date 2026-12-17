@@ -89,6 +89,20 @@ begin
    order by m.updated_at desc,m.id limit 60
   ) rows),'[]'::jsonb);
  end if;
+ -- 알림 목록: 받은 초대와 최근 30일 안에 수락된 함께 읽기를 보여 줘요.
+ if p_action='inbox' then
+  return coalesce((select jsonb_agg(to_jsonb(rows) order by updated_at desc,id) from (
+   select m.id,m.book_id,b.title as book_title,m.accepted,m.requester=u as outgoing,
+    profile.id as peer_id,coalesce(profile.nickname,'독자') as nickname,m.updated_at
+   from public.ddok_book_mate_requests m
+   join public.ddok_books b on b.id=m.book_id
+   join public.profiles profile on profile.id=case when m.requester=u then m.recipient else m.requester end
+   where ((not m.accepted and m.recipient=u)
+     or (m.accepted and (m.requester=u or m.recipient=u) and m.updated_at>now()-interval '30 days'))
+    and public.ddok_can_share_reading_comment(u,profile.id)
+   order by m.updated_at desc,m.id limit 60
+  ) rows),'[]'::jsonb);
+ end if;
  if p_book is null or p_peer is null or not exists(select 1 from public.ddok_books where id=p_book) then
   raise exception 'invalid_book_mate' using errcode='22023';
  end if;

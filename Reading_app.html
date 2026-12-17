@@ -7651,15 +7651,18 @@ function bookMateError(error){
  return ({book_mate_limit:'이 책에는 메이트를 '+BOOK_MATE_LIMIT+'명까지 연결할 수 있어요.',book_mate_accept_required:'이 친구가 보낸 초대를 먼저 확인해 주세요.',reading_friend_required:'친구 관계를 다시 확인해 주세요.'})[error.detail]||'초대를 처리하지 못했어요.\n잠시 후 다시 시도해 주세요.';
 }
 function bookMateAlerts(){return BOOK_MATE_ALERTS.user===readingUser()?BOOK_MATE_ALERTS.rows:[]}
+function bookMateInvites(){return bookMateAlerts().filter(function(row){return !row.accepted&&!row.outgoing})}
 function refreshBookMateAlerts(notify){
  var user=readingUser();if(!user)return;
  if(BOOK_MATE_ALERTS.user!==user)BOOK_MATE_ALERTS={user:user,rows:[],pending:null};
  var state=BOOK_MATE_ALERTS;if(state.pending)return state.pending;
- state.pending=bookMatesRequest('list').then(function(rows){
+ // 'inbox'가 없는 서버에서는 받은 초대만 보여 줘요.
+ state.pending=bookMatesRequest('inbox').catch(function(){return bookMatesRequest('list')}).then(function(rows){
   if(state!==BOOK_MATE_ALERTS||user!==readingUser())return;
-  var previous=state.rows;state.rows=rows;
-  var fresh=rows.find(function(row){return !previous.some(function(old){return old.id===row.id})});
-  if(notify&&fresh&&ALM.pp&&!app.querySelector('dialog[open],#sheet.on,#dlg'))ptToast('함께 읽기 초대가 왔어요.','info');
+  var previous=state.rows,loaded=state.loaded;state.rows=rows;state.loaded=true;
+  function isNew(row){return !previous.some(function(old){return old.id===row.id&&old.accepted===row.accepted})}
+  var fresh=rows.find(function(row){return !row.accepted&&!row.outgoing&&isNew(row)}),accepted=loaded&&rows.find(function(row){return row.accepted&&row.outgoing&&isNew(row)});
+  if(notify&&(fresh||accepted)&&ALM.pp&&!app.querySelector('dialog[open],#sheet.on,#dlg'))ptToast(fresh?'함께 읽기 초대가 왔어요.':accepted.nickname+'님이 함께 읽기 초대를 수락했어요.','info');
   updateInbox(previous,rows);
  }).catch(function(){}).finally(function(){state.pending=null});
  return state.pending;
@@ -7672,6 +7675,7 @@ function reviewBookMateInvite(invite,onChange){
   buttons.forEach(function(b){b.disabled=true});
   try{
    await bookMatesRequest(button.dataset.action,invite.book_id,invite.peer_id);
+   if(button.dataset.action==='accept'){touchBk(invite.book_id);sbCheckpoint()}
    close();onChange?.();refreshBookMateAlerts(false);
    ptToast(button.dataset.action==='accept'?'이제 이 친구와 함께 읽을 수 있어요.':'초대를 거절했어요.','success');
   }catch(error){if(dialog.isConnected){dialog.querySelector('#mate-invite-status').textContent=bookMateError(error);buttons.forEach(function(b){b.disabled=false})}}
@@ -7736,7 +7740,7 @@ function refreshReadingAlerts(notify){
  }).catch(function(){}).finally(function(){state.pending=null});
  return state.pending;
 }
-function unread(){return NTF.filter(function(n){return!n.rd}).length+REQ.filter(function(r){return r.st===0}).length+readingAlerts().concat(friendAlerts()).filter(function(n){return !n.seen_at}).length+bookMateAlerts().length}
+function unread(){return NTF.filter(function(n){return!n.rd}).length+REQ.filter(function(r){return r.st===0}).length+readingAlerts().concat(friendAlerts()).filter(function(n){return !n.seen_at}).length+bookMateInvites().length}
 function inboxBellLabel(count){return count?'알림, 읽지 않은 알림 '+count+'개':'알림'}
 var NFC="all",NCAT=[["all","전체"],["fr","친구"],["rm","독서"],["pp","커뮤니티"],["pt","포인트"]];
 function bindCategoryFilters(filters,onPick){
@@ -7773,7 +7777,8 @@ function drawInbox(c,filterScroll){if(typeof c==="string")NFC=c;
  app.className="app notification-page";
  var notes=readingAlerts(),newNotes=notes.filter(function(n){return !n.seen_at}).length;
  var friendNotes=friendAlerts(),newFriendNotes=friendNotes.filter(function(n){return !n.seen_at}).length;
- var mateNotes=bookMateAlerts(),mateInvites=(NFC==="all"||NFC==="rm")?mateNotes.map(function(n){
+ var mateNotes=bookMateAlerts(),newMateNotes=bookMateInvites().length,mateInvites=(NFC==="all"||NFC==="rm")?mateNotes.map(function(n){
+  if(n.accepted)return '<button class="ntr" type="button" data-book-mate-book="'+Number(n.book_id)+'"><span class="nti">'+ic('users')+'</span><span class="ntx"><b>'+esc(n.nickname)+(n.outgoing?'님이 함께 읽기 초대를 수락했어요.':'님의 함께 읽기 초대를 수락했어요.')+'</b><small>'+esc(n.book_title)+'</small></span>'+ic('next')+'</button>';
   return '<button class="ntr new" type="button" data-book-mate-alert="'+esc(n.id)+'"><span class="nti">'+ic('users')+'</span><span class="ntx"><b>'+esc(n.nickname)+'님이 함께 읽기에 초대했어요.</b><small>'+esc(n.book_title)+'</small></span>'+ic('next')+'</button>';
  }).join(''):'';
  var VIS=NTF.map(function(n,i){return i}).filter(function(i){return NFC==="all"||NTF[i].k===NFC});
@@ -7785,7 +7790,7 @@ function drawInbox(c,filterScroll){if(typeof c==="string")NFC=c;
  }).join(''):'';
  app.innerHTML='<div class="sh2"><button class="ib" id="nb0" aria-label="뒤로">'+ic("back")+'</button><h2>알림</h2><button class="nall" id="nall"'+(NTF.some(function(n){return !n.rd})||newNotes||newFriendNotes?'':' disabled')+'>모두 읽기</button></div>'
  +(REQ.length?(function(){var nw=REQ.filter(function(r){return r.st===0}).length;return'<button class="ntm" id="ntm"><span class="nti">'+envSvg(0)+'</span><span class="ntx"><b>우체통</b><small>새 편지 '+nw+'통</small></span>'+(nw?'<i class="ntd" aria-label="새 편지"></i>':'')+ic("next")+'</button>'})():'')
- +'<div class="category-filters" role="group" aria-label="알림 분류" id="ntc">'+NCAT.map(function(t){var u=NTF.filter(function(n){return !n.rd&&(t[0]==="all"||n.k===t[0])}).length+(t[0]==="all"||t[0]==="rm"?newNotes+mateNotes.length:0)+(t[0]==="all"||t[0]==="fr"?newFriendNotes:0);return'<button type="button" data-kind="'+t[0]+'" aria-pressed="'+(NFC===t[0])+'">'+t[1]+(u?'<i class="ntu" aria-label="읽지 않음 '+u+'개">'+u+'</i>':'')+'</button>'}).join("")+'</div>'
+ +'<div class="category-filters" role="group" aria-label="알림 분류" id="ntc">'+NCAT.map(function(t){var u=NTF.filter(function(n){return !n.rd&&(t[0]==="all"||n.k===t[0])}).length+(t[0]==="all"||t[0]==="rm"?newNotes+newMateNotes:0)+(t[0]==="all"||t[0]==="fr"?newFriendNotes:0);return'<button type="button" data-kind="'+t[0]+'" aria-pressed="'+(NFC===t[0])+'">'+t[1]+(u?'<i class="ntu" aria-label="읽지 않음 '+u+'개">'+u+'</i>':'')+'</button>'}).join("")+'</div>'
  +(VIS.length||exchanges||social||mateInvites?'<div class="ntl">'+mateInvites+social+exchanges+VIS.map(function(i){var n=NTF[i];return'<button class="ntr'+(n.rd?"":" new")+'" data-i="'+i+'"><span class="nti">'+ic(NIC[n.k])+'</span><span class="ntx"><b>'+esc(ntfT(n))+'</b><small>'+n.tm+'</small></span>'+(n.rd?'':'<i class="ntd" aria-label="읽지 않음"></i>')+'</button>'}).join("")+'</div>':'<div class="emp">새 알림이 없어요.</div>');
  document.getElementById("nb0").onclick=home;var ntm=document.getElementById("ntm");if(ntm)ntm.onclick=function(){var c=NFC;mailPg(function(){inbox(c)})};
  document.getElementById("nall").onclick=async function(){
@@ -7805,6 +7810,9 @@ function drawInbox(c,filterScroll){if(typeof c==="string")NFC=c;
  app.querySelectorAll('[data-book-mate-alert]').forEach(function(button){button.onclick=function(){
   var invite=mateNotes.find(function(n){return n.id===button.dataset.bookMateAlert});
   if(invite)reviewBookMateInvite(invite,function(){inbox(NFC,filters.scrollLeft)});
+ }});
+ app.querySelectorAll('[data-book-mate-book]').forEach(function(button){button.onclick=function(){
+  bkStart(+button.dataset.bookMateBook);
  }});
  app.querySelectorAll('[data-friend-alert]').forEach(function(button){button.onclick=async function(){
   var note=friendNotes.find(function(n){return n.id===button.dataset.friendAlert});if(!note)return;
