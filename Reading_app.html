@@ -882,6 +882,8 @@ mark.hl[data-highlight-start]{cursor:pointer}
 .mtl,.ivs{display:flex;flex-direction:column}
 .mtr2,.ivr{display:flex;align-items:center;gap:12px;width:100%;padding:10px 2px;border:0;border-top:1.5px solid var(--line);background:none;font:inherit;color:var(--ink);text-align:left;cursor:pointer}.mtl .mtr2:first-child,.ivs .ivr:first-child{border-top:0}
 .mav{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#F6F1EC;font-weight:700;font-size:15px}
+/* 색을 정하지 않은 실제 친구의 첫 글자는 연초록 바탕에 진초록 글자로 보여요. */
+.mav:not([style*="background"]){background:var(--soft);color:var(--pri)}
 .mtt{flex:1;min-width:0;display:flex;flex-direction:column}.mtt b{font-size:14px;display:flex;align-items:center;gap:6px}.mtt b em{font-style:normal;font-size:14px;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--bg);color:var(--sec);border:1px solid var(--line)}.mtt small{font-size:14px;color:var(--sub)}
 .mtr2 .ic{width:16px;height:16px;color:var(--sub)}#mti .ic{width:16px;height:16px;vertical-align:-3px}
 #ivq{width:100%;box-sizing:border-box;font:inherit;font-size:14px;padding:11px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}#ivq:focus{outline:none;border-color:var(--pri)}
@@ -898,7 +900,7 @@ mark.hl[data-highlight-start]{cursor:pointer}
 .mtc+.mtc{margin-right:0!important;margin-left:-8px!important}.mtc .mav{width:42px;height:42px;font-size:16px}.mtc b{font-size:14px}.mtc small{font-size:14px;letter-spacing:-.02em;white-space:nowrap}
 .mtad{border-style:dashed!important;background:var(--bg)!important;cursor:pointer;color:var(--pri)}.mtad .mav{background:none;border:1.5px dashed var(--pri);color:var(--pri)}.mtad .mav .ic{width:20px;height:20px}.mtad small{color:var(--sub)!important;font-weight:500!important}
 .ivf{font-size:14px;color:var(--sec);margin:10px 2px 0;word-break:keep-all}.ivb:disabled{opacity:.35;cursor:not-allowed}
-.dnb{text-align:center}.dnc{position:relative;display:block;width:72px;aspect-ratio:72/103.7;margin:4px auto 14px;border-radius:5px;overflow:hidden}
+.dnb{text-align:center}.dnc{position:relative;display:block;width:72px;aspect-ratio:72/103.7;margin:4px auto 14px;border-radius:var(--r-cover);overflow:hidden}
 .dnb h3{margin:0 0 14px;word-break:keep-all}.dnd{margin:0;background:var(--bg);border-radius:14px;padding:12px 16px;display:flex;flex-direction:column;gap:8px}.dnd div{display:flex;justify-content:space-between;font-size:14px}.dnd dt{color:var(--sub)}.dnd dd{margin:0;font-weight:700;color:var(--pri)}
 .dnm{margin:14px 0 4px;font-size:14px;color:var(--ink)}
 .mep{position:relative}
@@ -6398,7 +6400,7 @@ function mateFindFriendsButton(){
 }
 function chooseBookMates(k,go,editing,selected){
  var user=readingUser(),trigger=document.activeElement,chosen=new Set(selected),existing=[],locked=false,loaded=false;
- var close=pop('<h3 id="book-mate-pick-title">메이트 초대</h3><p class="mate-privacy-note">친구가 초대를 수락하면 이 책의 진도와 코멘트를 나눌 수 있어요.</p><div id="mate-choice-results"></div><p class="mate-privacy-note" id="mate-choice-status" role="status"></p><div class="dbt"><button class="btn ghost" id="mate-choice-close" type="button">닫기</button><button class="btn" id="msg" type="button"></button></div>');
+ var close=pop('<h3 id="book-mate-pick-title">메이트 초대</h3><p class="mate-privacy-note">친구가 수락하면 이 책의 진도와 코멘트를 나눠요.</p><div id="mate-choice-results"></div><p class="mate-privacy-note" id="mate-choice-status" role="status"></p><div class="dbt"><button class="btn ghost" id="mate-choice-close" type="button">닫기</button><button class="btn" id="msg" type="button"></button></div>');
  var dialog=app.querySelector('#dlg'),results=dialog.querySelector('#mate-choice-results'),status=dialog.querySelector('#mate-choice-status'),send=dialog.querySelector('#msg');
  dialog.setAttribute('aria-labelledby','book-mate-pick-title');
  function dismiss(){if(locked)return;close();if(trigger?.isConnected)trigger.focus({preventScroll:true})}
