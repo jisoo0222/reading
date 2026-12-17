@@ -7694,12 +7694,23 @@ function friendAlertText(alert){
 function friendAlertRequest(action,id){
  return sbRequest('/rest/v1/rpc/ddok_friend_notifications',{member:true,background:true,body:{p_action:action,p_id:id||null}});
 }
-function openAcceptedFriendAlert(){
- var user=readingUser();
- if(!user||app.querySelector('.push-offer[open]')||!window.AndroidBridge?.takeFriendAcceptance?.(user))return false;
- inbox('fr');friendSearch(function(){inbox('fr')},'','friends');return true;
+// 휴대폰 알림을 누르고 들어오면 알림 종류에 맞는 화면을 열어요.
+function openPushTap(){
+ var user=readingUser(),bridge=window.AndroidBridge;
+ if(!user||app.querySelector('.push-offer[open]'))return false;
+ var [kind,target]=(bridge?.takePushTap?bridge.takePushTap(user):bridge?.takeFriendAcceptance?.(user)?'friend_accepted':'').split('\n');
+ if(!kind)return false;
+ // 알림 목록을 다시 불러온 뒤 그 알림을 눌러 줘요.
+ function openAlert(refresh,selector){inbox('rm');if(target)Promise.resolve(refresh(false)).then(function(){app.querySelector('['+selector+'="'+CSS.escape(target)+'"]')?.click()})}
+ if(kind==='friend_request'||kind==='friend_accepted'){inbox('fr');friendSearch(function(){inbox('fr')},'',kind==='friend_request'?'incoming':'friends')}
+ else if(kind==='post_comment'||kind==='post_like'){if(target)cmDetail(target,community);else community()}
+ else if(kind==='reading_comment')openAlert(refreshReadingAlerts,'data-reading-alert');
+ else if(kind==='book_mate_request')openAlert(refreshBookMateAlerts,'data-book-mate-alert');
+ else inbox('rm');
+ return true;
 }
-document.addEventListener('ddokFriendAcceptanceTap',openAcceptedFriendAlert);
+document.addEventListener('ddokPushTap',openPushTap);
+document.addEventListener('ddokFriendAcceptanceTap',openPushTap);
 function updateInbox(previous,rows){
  var bell=app.querySelector('#cx-notice');
  if(bell){
@@ -11992,7 +12003,7 @@ function privacyNotice(){var close=pop('<h3>개인정보 처리 안내</h3><p><b
   if(app.classList.contains('hm')&&app.querySelector('.push-offer[open]'))return;
   var args=arguments,out=previousHome.apply(this,args);
   var next=typeof args[0]==='function'?args[0]:null;
-  function proceed(){if(openAcceptedFriendAlert())return;if(next)next();else showAppTour()}
+  function proceed(){if(openPushTap())return;if(next)next();else showAppTour()}
   function showHomeGuides(){
    if(!app.classList.contains('hm')||app.querySelector('.push-offer[open]'))return;
    if(!offerDevicePush(function(){proceed();if(!next)refresh()}))proceed();

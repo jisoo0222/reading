@@ -181,7 +181,11 @@ begin
   and (j.created_at<now()-interval '1 day' or j.id::text=any(p_ack));
  if p_ack is not null then return jsonb_build_object('notifications','[]'::jsonb);end if;
  select coalesce(jsonb_agg(to_jsonb(p) order by p.sort_id),'[]') into result from (
-  select j.id::text as id,j.id as sort_id,j.user_id,j.kind
+  select j.id::text as id,j.id as sort_id,j.user_id,j.kind,
+   -- 알림을 누르면 열 대상이에요. 글 알림은 글, 코멘트와 함께 읽기 알림은 그 기록이에요.
+   case j.kind when 'post_comment' then (select x.post_id::text from public.ddok_comments x where x.id::text=j.event_key)
+    when 'post_like' then split_part(j.event_key,':',1)
+    when 'reading_comment' then j.event_key when 'book_mate_request' then j.event_key end as target
   from public.ddok_push_jobs j
   where j.installation=device.installation and j.user_id=device.user_id and j.kind=any(device.kinds)
    and not public.ddok_pair_blocked(j.actor_id,j.user_id)

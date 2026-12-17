@@ -90,7 +90,8 @@ public class MainActivity extends Activity {
     private boolean bridgeAttached;
     private CancellationSignal googleSignIn;
     private String appPushRequest;
-    private final AtomicReference<String> friendAcceptanceUser = new AtomicReference<>();
+    // 누른 알림의 "사용자\n종류\n대상"이에요. 화면이 한 번 열면 비워요.
+    private final AtomicReference<String> pushTap = new AtomicReference<>();
     private boolean resumed;
     private boolean checkingUpdate;
     private static int offeredUpdate;
@@ -98,7 +99,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        friendAcceptanceUser.set(getIntent().getStringExtra(PushNotifications.FRIEND_ACCEPTANCE_USER));
+        pushTap.set(pushTapOf(getIntent()));
         content = new FrameLayout(this);
         web = new WebView(this);
         int background = getColor(R.color.launch_surface);
@@ -274,13 +275,25 @@ public class MainActivity extends Activity {
             setBridgeAttached(true);
             web.loadUrl(authReturn);
         } else {
-            String user = intent.getStringExtra(PushNotifications.FRIEND_ACCEPTANCE_USER);
-            if (user != null) {
-                friendAcceptanceUser.set(user);
+            String tap = pushTapOf(intent);
+            if (tap != null) {
+                pushTap.set(tap);
                 if (isPublishedPage()) web.evaluateJavascript(
-                        "document.dispatchEvent(new Event('ddokFriendAcceptanceTap'))", null);
+                        "document.dispatchEvent(new Event('ddokPushTap'))", null);
             }
         }
+    }
+
+    private static String pushTapOf(Intent intent) {
+        String user = intent.getStringExtra(PushNotifications.PUSH_USER);
+        String kind = intent.getStringExtra(PushNotifications.PUSH_KIND);
+        String target = intent.getStringExtra(PushNotifications.PUSH_TARGET);
+        if (user == null || kind == null) {
+            // 이전 버전이 만든 친구 수락 알림이에요.
+            user = intent.getStringExtra(PushNotifications.FRIEND_ACCEPTANCE_USER);
+            kind = "friend_accepted";
+        }
+        return user == null ? null : user + "\n" + kind + "\n" + (target == null ? "" : target);
     }
 
     private void sendPushResult(String request, String status, String token) {
@@ -534,9 +547,15 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public String takePushTap(String user) {
+            String pending = pushTap.get();
+            if (pending == null || !pending.startsWith(user + "\n") || !pushTap.compareAndSet(pending, null)) return "";
+            return pending.substring(user.length() + 1);
+        }
+
+        @JavascriptInterface
         public boolean takeFriendAcceptance(String user) {
-            String pending = friendAcceptanceUser.get();
-            return pending != null && pending.equals(user) && friendAcceptanceUser.compareAndSet(pending, null);
+            return takePushTap(user).startsWith("friend_accepted\n");
         }
 
         @JavascriptInterface

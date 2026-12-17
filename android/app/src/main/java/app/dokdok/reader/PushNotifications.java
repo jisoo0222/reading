@@ -35,6 +35,9 @@ import java.util.concurrent.Future;
 
 public final class PushNotifications extends JobService {
     static final String FRIEND_ACCEPTANCE_USER = "app.dokdok.reader.FRIEND_ACCEPTANCE_USER";
+    static final String PUSH_USER = "app.dokdok.reader.PUSH_USER";
+    static final String PUSH_KIND = "app.dokdok.reader.PUSH_KIND";
+    static final String PUSH_TARGET = "app.dokdok.reader.PUSH_TARGET";
     private static final String CHANNEL = "ddokdok_updates";
     private static final int JOB = 820;
     private static final long INTERVAL = 15L * 60 * 1000;
@@ -143,7 +146,7 @@ public final class PushNotifications extends JobService {
                 String kind = item.getString("kind"), itemId = item.getString("id");
                 if (!user.equals(item.optString("user_id"))) continue;
                 if (Arrays.asList(settings.getString("kinds", "").split(",")).contains(kind)) {
-                    post(context, kind, itemId, user);
+                    post(context, kind, itemId, user, item.optString("target"));
                     delivered.put(itemId);
                 }
             }
@@ -177,7 +180,7 @@ public final class PushNotifications extends JobService {
         }
     }
 
-    private static void post(Context context, String kind, String key, String user) {
+    private static void post(Context context, String kind, String key, String user, String target) {
         String body;
         switch (kind) {
             case "reading_comment": body = "독서 메이트가 책에 코멘트를 남겼어요."; break;
@@ -192,10 +195,10 @@ public final class PushNotifications extends JobService {
         var manager = context.getSystemService(NotificationManager.class);
         var channel = new NotificationChannel(CHANNEL, "똑독 알림", NotificationManager.IMPORTANCE_DEFAULT);
         manager.createNotificationChannel(channel);
-        var launch = new Intent(context, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        boolean friendAccepted = "friend_accepted".equals(kind);
-        if (friendAccepted) launch.putExtra(FRIEND_ACCEPTANCE_USER, user);
-        var tap = PendingIntent.getActivity(context, friendAccepted ? 1 : 0, launch,
+        // 알림을 누르면 앱이 종류에 맞는 화면을 열어요. 종류마다 요청 코드를 달리해 정보가 섞이지 않게 해요.
+        var launch = new Intent(context, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                .putExtra(PUSH_USER, user).putExtra(PUSH_KIND, kind).putExtra(PUSH_TARGET, target);
+        var tap = PendingIntent.getActivity(context, key.hashCode(), launch,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         var notification = new Notification.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notification)
