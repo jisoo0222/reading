@@ -5580,8 +5580,9 @@ function invitePop(bt){
  document.getElementById("ivl").onclick=function(e){var b=e.target.closest(".ivb");if(!b)return;var n=b.dataset.n;if(iv[n])delete iv[n];else if(!full())iv[n]=b.dataset.c;r()};
  document.getElementById("ivx").onclick=function(){x();matePop(bt)}}
 function doneBk(k){var b=LB[k];if(!b)return;bonusDone(k);if(!RDB.some(function(r){return r[0]===b[0]&&r[1]===b[1]})){RDB.push([b[0],b[1],BD[k]?BD[k].length:0,ymd()]);sbCheckpoint()}
- var x=pop('<div class="dnb"><span class="dnc" aria-hidden="true">'+coverSVG(k,null,true,72,103.7)+'</span><h3>『'+esc(b[0])+'』'+((b[0].charCodeAt(b[0].length-1)-44032)%28?'을':'를')+' <span style="white-space:nowrap">다 읽었어요.</span></h3><dl class="dnd"><div><dt>처음 읽기 시작한 날</dt><dd>'+(SDT[k]||ymd())+'</dd></div><div><dt>완독한 날</dt><dd>'+ymd()+'</dd></div></dl><p class="dnm">읽은 느낌을 커뮤니티에 가볍게 남겨 볼까요?</p></div><div class="dbt"><button class="btn ghost" id="dnh">홈으로 가기</button><button class="btn" id="dnc">커뮤니티</button></div>');
- document.getElementById("dnh").onclick=function(){x();home()};document.getElementById("dnc").onclick=function(){x();community()}}
+ var x=pop('<div class="dnb"><span class="dnc" aria-hidden="true">'+coverSVG(k,null,true,72,103.7)+'</span><h3>『'+esc(b[0])+'』'+((b[0].charCodeAt(b[0].length-1)-44032)%28?'을':'를')+' <span style="white-space:nowrap">다 읽었어요.</span></h3><dl class="dnd"><div><dt>처음 읽기 시작한 날</dt><dd>'+(SDT[k]||ymd())+'</dd></div><div><dt>완독한 날</dt><dd>'+ymd()+'</dd></div></dl><p class="dnm">읽은 느낌을 커뮤니티에 가볍게 남겨 볼까요?</p></div><div class="dbt"><button class="btn ghost" id="dnh">홈으로 가기</button><button class="btn" id="dnc">감상 남기기</button></div>');
+ // 다 읽은 책을 연결한 글쓰기 화면을 바로 열어요.
+ document.getElementById("dnh").onclick=function(){x();home()};document.getElementById("dnc").onclick=function(){x();cmCompose({book_id:k},null,community)}}
 /* 포인트 보상은 supabase/sync.sql과 함께 갱신해요. */
 var PCFG={
  DAILY_CAP:300,
@@ -5594,7 +5595,8 @@ function dparse(t){var a=t.split(".");return new Date(+a[0],+a[1]-1,+a[2])}
 function dshift(t,n){var d=dparse(t);d.setDate(d.getDate()+n);return dstr(d)}
 function psDay(){var t=todayStr();if(!PS||PS.d!==t)PS={d:t,act:0,got:{}};return PS}
 function serviceSentenceText(t){return String(t).replace(/요!+(?=\s|$)/g,"요.").replace(/요(?=\s*$)/,"요.").replace(/([가-힣][.!?]) +(?=[가-힣‘“『])/g,"$1\n")}
-function ptToast(m,state,duration,undo){
+// undo를 넘기면 버튼을 붙여요. 이름을 정하지 않으면 '실행 취소'예요.
+function ptToast(m,state,duration,undo,actionLabel){
  var t=document.getElementById("ptt");
  if(!t){t=document.createElement("div");t.id="ptt";t.setAttribute("role","status");t.setAttribute("aria-live","polite");t.setAttribute("aria-atomic","true");app.appendChild(t)}
  state=['success','error','warning','plain'].indexOf(state)>-1?state:'info';t.dataset.state=state;t.textContent='';
@@ -5602,7 +5604,7 @@ function ptToast(m,state,duration,undo){
  copy.className='notice-copy';copy.textContent=serviceSentenceText(m);t.appendChild(copy);
  t.onfocusin=t.onfocusout=null;
  if(undo){
-  var action=document.createElement('button');action.className='notice-action';action.type='button';action.textContent='실행 취소';
+  var action=document.createElement('button');action.className='notice-action';action.type='button';action.textContent=actionLabel||'실행 취소';
   action.onclick=function(e){dismissToast(t);undo(e.detail===0)};t.appendChild(action);
   t.onfocusin=function(){clearTimeout(t._h)};
   t.onfocusout=function(e){if(!t.contains(e.relatedTarget)&&t.classList.contains('on'))showToast(t)};
@@ -7667,7 +7669,7 @@ function refreshBookMateAlerts(notify){
   var previous=state.rows,loaded=state.loaded;state.rows=rows;state.loaded=true;
   function isNew(row){return !previous.some(function(old){return old.id===row.id&&old.accepted===row.accepted})}
   var fresh=rows.find(function(row){return !row.accepted&&!row.outgoing&&isNew(row)}),accepted=loaded&&rows.find(function(row){return row.accepted&&row.outgoing&&isNew(row)});
-  if(notify&&(fresh||accepted)&&ALM.pp&&!app.querySelector('dialog[open],#sheet.on,#dlg'))ptToast(fresh?'함께 읽기 초대가 왔어요.':accepted.nickname+'님이 함께 읽기 초대를 수락했어요.','info');
+  if(notify&&(fresh||accepted)&&ALM.pp&&!app.querySelector('dialog[open],#sheet.on,#dlg'))ptToast(fresh?'함께 읽기 초대가 왔어요.':accepted.nickname+'님이 함께 읽기 초대를 수락했어요.','info',0,function(){inbox('rm')},'보기');
   updateInbox(previous,rows);
  }).catch(function(){}).finally(function(){state.pending=null});
  return state.pending;
@@ -7738,7 +7740,7 @@ function refreshFriendAlerts(notify){
   var previous=state.rows,known=new Set(previous.map(function(alert){return alert.id}));
   state.rows=rows;
   var fresh=rows.find(function(alert){return !alert.seen_at&&!known.has(alert.id)});
-  if(notify&&fresh&&(isCommunityAlert(fresh)?ALM.cm:ALM.fr)&&!app.querySelector('dialog[open],#sheet.on,#dlg'))ptToast(friendAlertText(fresh),'info',3500);
+  if(notify&&fresh&&(isCommunityAlert(fresh)?ALM.cm:ALM.fr)&&!app.querySelector('dialog[open],#sheet.on,#dlg'))ptToast(friendAlertText(fresh),'info',0,function(){inbox(isCommunityAlert(fresh)?'pp':'fr')},'보기');
   updateInbox(previous,rows);
  }).catch(function(){}).finally(function(){state.pending=null});
  return state.pending;
@@ -7753,7 +7755,7 @@ function refreshReadingAlerts(notify){
   var previous=state.rows,known=new Set(previous.map(function(note){return note.id}));
   state.rows=rows;
   var fresh=rows.find(function(note){return !note.seen_at&&!known.has(note.id)});
-  if(notify&&fresh&&ALM.pp&&!app.querySelector('dialog[open],#sheet.on,#dlg'))ptToast(readingAlertText(fresh),'info',3500);
+  if(notify&&fresh&&ALM.pp&&!app.querySelector('dialog[open],#sheet.on,#dlg'))ptToast(readingAlertText(fresh),'info',0,function(){inbox('rm')},'보기');
   updateInbox(previous,rows);
  }).catch(function(){}).finally(function(){state.pending=null});
  return state.pending;
@@ -8687,7 +8689,7 @@ function reader(k,sharedNote){
  function ap(){app.classList.toggle("night",S.n===1);app.classList.toggle("sans",S.ff===1);app.style.setProperty("--fs",[14,16,19][S.f]+"px");app.classList.toggle("ulbg",!!UL.bg);
   ["--ulc","--ulw","--bmc","--mmc","--ulh","--ulo"].forEach(function(k,j){var v=[UL.c,UL.w+"px",BMV.c,MMC,UL.c&&UL.h,UL.c&&UL.o][j];if(j===1&&!UL.c)v="";v?app.style.setProperty(k,v):app.style.removeProperty(k)});thm()}
  function showToolHint(){hn.textContent=TH[tool];hn.classList.toggle("on",!!tool)}
- function toast(t){ptToast(t,'info',1600)}
+ function toast(t){ptToast(t,'info')}
  function readerUndo(message,undo){ptToast(message,'info',10000,function(keyboard){if(lf.isConnected)undo(keyboard)})}
  function isHd(p){return HDB[BK]&&p.length===1&&p[0].t.length<60&&!/[.?!。”"」’']$/.test(p[0].t)}
  function bookmarkRibbon(pageMark){
@@ -8946,7 +8948,7 @@ function reader(k,sharedNote){
   var goal=dailyReadingGoal(t);
   if(!goal||Object.keys(RDY.p).length<goal)return;
   award("jeong");
-  if(GOAL&&!RDY.ok){RDY.ok=1;ptToast("오늘의 목표 "+goal+"쪽을 달성했어요.","success",3200)}
+  if(GOAL&&!RDY.ok){RDY.ok=1;ptToast("오늘의 목표 "+goal+"쪽을 달성했어요.","success")}
  }
  function pr(){
   bookmarks.forEach(function(button,i){
@@ -11759,6 +11761,7 @@ async function cmCompose(existing,image,back){
  var bodyField=form.querySelector('#cm-body'),bookField=form.querySelector('#cm-book'),bookButton=form.querySelector('#cm-book-open');
  var optionFields=[form.querySelector('#cm-option-a'),form.querySelector('#cm-option-b')],error=form.querySelector('#cm-compose-error');
  function setBook(k){bookField.value=k;bookButton.innerHTML=cmBookLabel(k)}
+ if(!p&&Number.isInteger(existing?.book_id)&&hasReadableBook(existing.book_id))draft=Object.assign({},draft,{book:existing.book_id});
  if(draft){
   bodyField.value=draft.body||'';
   type.value=['자유','같이','코멘트','밸런스'].includes(draft.kind)?draft.kind:'자유';
