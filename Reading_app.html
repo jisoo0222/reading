@@ -1017,7 +1017,7 @@ html.and body{background:var(--bg)}html.and .app{height:100dvh;max-width:none}
 .bdq,.bdq p{text-align:center!important}
 
 .rbw{cursor:default;align-items:flex-start}.rbw i{margin-top:2px}.rbw p{font-size:14px;line-height:1.55;color:var(--ink);margin:6px 0 0;word-break:keep-all}
-.rbw em{margin-top:6px;word-break:keep-all}.rbw p{margin-top:4px}.ax p,.sec .ax p{word-break:keep-all}
+.rbw em{margin-top:6px;word-break:keep-all;color:var(--tx3)}.rbw p{margin-top:4px}.ax p,.sec .ax p{word-break:keep-all}
 
 .tlx .pps{grid-template-columns:repeat(3,minmax(0,1fr))!important}.tlx .bk{min-width:0}.tlx .bk .a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tlx .bk .t{white-space:normal;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35}.tlx .bk .rdr{white-space:nowrap}
 .rbw b{display:flex!important;align-items:center;justify-content:space-between;gap:8px}.rbp{flex:none;font-size:14px;font-weight:800;color:var(--pri);background:var(--lav,#E3E3E3);border-radius:999px;padding:3px 9px}
@@ -4353,6 +4353,7 @@ dialog.app-loading-screen::backdrop{background:var(--bg)}
 #app.hm .cx-rec-book strong,#app.hm .cx-rec-book small{display:block;width:100%;font-size:14px;font-weight:650;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
 #app.hm .cx-rec-book strong{margin-top:12px}
 #app.hm .cx-rec-book small{font-weight:400;color:#34483B;margin-top:2px}
+#app.hm .cx-rec-book .cx-rec-pages{margin-top:0;color:var(--tx3)}
 #app.hm .cx-state-reading .cx-state-art{justify-content:flex-start;gap:18px;min-height:142px;margin-top:16px}
 #app.hm .cx-state-reading .cx-state-art:has(.cx-stack-layer:nth-child(2)){column-gap:36px}
 #app.hm .cx-state-book-info{flex:1;align-self:flex-start;min-width:0;container-type:inline-size}
@@ -5720,13 +5721,15 @@ function ddtiMatchBooks(key){
  return picks;
 }
 function recList(key){return ddtiMatchBooks(key)}
+// 책을 고를 때 부담을 가늠할 수 있게 쪽수를 보여 줘요. 본문이 없으면 비워 둬요.
+function bookPagesText(k){var n=BD[k]?.length;return n?n+'쪽':''}
 function ddtiPeerTraits(key){return ddtiTraitName(key,0)+' · '+ddtiTraitName(key,3)}
 function ddtiNameUnits(name){return Array.from(name).reduce(function(length,char){return length+(char===' '?0.35:1)},0)}
 function ddtiMateNameSize(name,width){return Math.min(13,width/ddtiNameUnits(name))}
 function recBox(key){
  return'<section class="ddti-book-list"><h3>DDTI 추천 책</h3><div class="rbx">'+ddtiMatchBooks(key).map(function(r){
   var b=LB[r.k],action=AUTH_SESSION.signedIn&&!NEW_ACCOUNT?' data-ddti-book="'+r.k+'" role="button" tabindex="0" aria-label="'+esc(b[0])+' 책 정보 보기"':'';
-  return '<div class="rbk rbw" data-k="'+r.k+'"'+action+'><i data-art="1" aria-hidden="true">'+coverSVG(r.k)+'</i><span><b>'+esc(b[0])+'<strong class="rbp">'+r.p+'%</strong></b><small>'+esc(b[1])+'</small>'+(r.m.length?'<em>'+r.m.join(" · ")+' 일치</em>':'')+'<p>'+esc(r.reason)+'</p></span></div>';
+  return '<div class="rbk rbw" data-k="'+r.k+'"'+action+'><i data-art="1" aria-hidden="true">'+coverSVG(r.k)+'</i><span><b>'+esc(b[0])+'<strong class="rbp">'+r.p+'%</strong></b><small>'+esc(b[1])+(bookPagesText(r.k)?' · '+bookPagesText(r.k):'')+'</small>'+(r.m.length?'<em>'+r.m.join(" · ")+' 일치</em>':'')+'<p>'+esc(r.reason)+'</p></span></div>';
  }).join('')+'</div></section>'}
 function ddtiRecommendations(key){
  var match=ddtiMatchBooks(key)[0],book=LB[match.k];
@@ -11115,7 +11118,7 @@ function cxHomeCard(state,books,k,q,pages,goal,recs){
  if(state==='guest'){title='취향에 맞는 책을 만나요.';copy='로그인하면 나에게 맞는 책을 추천해 드려요.';art=cxGuestArt();footer='<button class="cx-continue" id="cx-login">로그인하기'+ic('next')+'</button>'}
  else if(state==='recommend'){
   title='나에게 맞는 세 권';copy='마음이 가는 책을 골라 보세요.';
-  art='<div class="cx-state-art"><div class="cx-rec-grid">'+recs.map(function(r,i){var b=LB[r.k];return '<button class="cx-rec-book" data-rec-book="'+r.k+'" aria-pressed="'+(i===0)+'" aria-label="'+esc(b[0])+' 고르기"><span class="cx-rec-cover" data-stack-book="'+r.k+'">'+coverSVG(r.k,null,true,107,154.12)+'<span class="cx-rec-check" aria-hidden="true">'+ic('check')+'</span></span><strong>'+esc(b[0])+'</strong><small>'+esc(b[1])+'</small></button>'}).join('')+'</div></div>';
+  art='<div class="cx-state-art"><div class="cx-rec-grid">'+recs.map(function(r,i){var b=LB[r.k];return '<button class="cx-rec-book" data-rec-book="'+r.k+'" aria-pressed="'+(i===0)+'" aria-label="'+esc(b[0])+(bookPagesText(r.k)?', '+bookPagesText(r.k):'')+' 고르기"><span class="cx-rec-cover" data-stack-book="'+r.k+'">'+coverSVG(r.k,null,true,107,154.12)+'<span class="cx-rec-check" aria-hidden="true">'+ic('check')+'</span></span><strong>'+esc(b[0])+'</strong><small>'+esc(b[1])+'</small>'+(bookPagesText(r.k)?'<small class="cx-rec-pages" aria-hidden="true">'+bookPagesText(r.k)+'</small>':'')+'</button>'}).join('')+'</div></div>';
   footer='<p class="sr" id="cx-rec-status" role="status" aria-live="polite"></p><button class="cx-continue" id="cx-read">읽기 시작'+ic('next')+'</button>';
  }else if(state==='assessment'){
   title='나에게 맞는 세 권';copy='DDTI를 알아보면 책을 추천해 드려요.';
@@ -11903,12 +11906,13 @@ function privacyNotice(){var close=pop('<h3>개인정보 처리 안내</h3><p><b
   var key=appTourKey(),demo=cmIsDemo(),finished=demo?demoTourFinished:appTourFinished;
   if(!key||finished.has(key)||!app.classList.contains('hm')||app.querySelector('dialog[open],#dlg,#cx-book-picker'))return;
   if(!demo)try{if(localStorage.getItem(key)==='1')return}catch(e){}
-  var reading=app.querySelector('.cx-state'),readingCopy='마음에 드는 책을 골라요.\n여기에서 바로 펼쳐요.';
+  // 카드의 버튼 이름을 그대로 써서 안내 버튼(도서관 둘러보기)과 헷갈리지 않게 해요.
+  var reading=app.querySelector('.cx-state'),readingCopy='마음에 드는 책을 골라요.\n‘읽기 시작’으로 바로 펼쳐요.';
   if(!reading)return;
-  if(reading.classList.contains('cx-state-assessment'))readingCopy='DDTI로 책을 추천받아요.\n도서관에서 먼저 골라도 좋아요.';
-  if(reading.classList.contains('cx-state-reading'))readingCopy='읽던 책을 여기에서 이어 읽어요.\n새 책은 도서관에서 골라요.';
+  if(reading.classList.contains('cx-state-assessment'))readingCopy='‘DDTI 알아보기’로 책을 추천받아요.\n도서관을 먼저 둘러봐도 좋아요.';
+  if(reading.classList.contains('cx-state-reading'))readingCopy='‘이어서 읽기’로 읽던 책을 펼쳐요.\n새 책은 도서관에서 골라요.';
   var steps=[
-   {screen:'.hm',target:'.cx-state',title:'책을 골라 읽어 봐요.',copy:readingCopy,nextTab:0,action:'도서관 열기'},
+   {screen:'.hm',target:'.cx-state',title:'책을 골라 읽어 봐요.',copy:readingCopy,nextTab:0,action:'도서관 둘러보기'},
    {screen:'.lib',target:'.lsrow',title:'도서관에서 책을 찾아요.',copy:'책 제목이나 작가로 찾아봐요.\n인기 책이나 장르도 둘러봐요.',nextTab:1,action:'문구점 열기'},
    {screen:'.shp',target:'.gd>.cd2[data-c="PN"]',lastTarget:'.gd>.cd2[data-c="PN"]:nth-child(3)',enter:function(){STB=1;SC='PN'},
     title:'문구점에서 책을 꾸며요.',copy:'포인트로 스티커를 골라요.\n고른 스티커로 책을 꾸며요.',nextTab:3,action:'커뮤니티 열기'},
