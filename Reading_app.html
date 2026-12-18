@@ -4362,9 +4362,8 @@ dialog.app-loading-screen::backdrop{background:var(--bg)}
 #app.hm .cx-rec-book strong,#app.hm .cx-rec-book small{display:block;width:100%;font-size:14px;font-weight:650;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
 #app.hm .cx-rec-book strong{margin-top:12px}
 #app.hm .cx-rec-book small{font-weight:400;color:#34483B;margin-top:2px}
-#app.hm .cx-rec-book .book-pages-badge{align-self:flex-start}
-.rbw .book-pages-badge{margin:0 0 0 8px;vertical-align:middle}
-.book-pages-badge{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--pri);font-size:14px;font-weight:600;line-height:1.5;white-space:nowrap}
+.rbw b .book-pages-badge{flex:none;margin-right:auto}
+.book-pages-badge{display:inline-block;margin:0 0 0 6px;vertical-align:1px;padding:0 8px;border-radius:999px;background:var(--soft);color:var(--pri);font-size:14px;font-weight:600;line-height:1.5;white-space:nowrap}
 #app.hm .cx-state-reading .cx-state-art{justify-content:flex-start;gap:18px;min-height:142px;margin-top:16px}
 #app.hm .cx-state-reading .cx-state-art:has(.cx-stack-layer:nth-child(2)){column-gap:36px}
 #app.hm .cx-state-book-info{flex:1;align-self:flex-start;min-width:0;container-type:inline-size}
@@ -5740,7 +5739,7 @@ function ddtiMateNameSize(name,width){return Math.min(13,width/ddtiNameUnits(nam
 function recBox(key){
  return'<section class="ddti-book-list"><h3>DDTI 추천 책</h3><div class="rbx">'+ddtiMatchBooks(key).map(function(r){
   var b=LB[r.k],action=AUTH_SESSION.signedIn&&!NEW_ACCOUNT?' data-ddti-book="'+r.k+'" role="button" tabindex="0" aria-label="'+esc(b[0])+' 책 정보 보기"':'';
-  return '<div class="rbk rbw" data-k="'+r.k+'"'+action+'><i data-art="1" aria-hidden="true">'+coverSVG(r.k)+'</i><span><b>'+esc(b[0])+'<strong class="rbp">'+r.p+'%</strong></b><small>'+esc(b[1])+'</small>'+bookPagesBadge(r.k)+''+(r.m.length?'<em>'+r.m.join(" · ")+' 일치</em>':'')+'<p>'+esc(r.reason)+'</p></span></div>';
+  return '<div class="rbk rbw" data-k="'+r.k+'"'+action+'><i data-art="1" aria-hidden="true">'+coverSVG(r.k)+'</i><span><b>'+esc(b[0])+bookPagesBadge(r.k)+'<strong class="rbp">'+r.p+'%</strong></b><small>'+esc(b[1])+'</small>'+(r.m.length?'<em>'+r.m.join(" · ")+' 일치</em>':'')+'<p>'+esc(r.reason)+'</p></span></div>';
  }).join('')+'</div></section>'}
 function ddtiRecommendations(key){
  var match=ddtiMatchBooks(key)[0],book=LB[match.k];
@@ -11128,7 +11127,7 @@ function cxHomeCard(state,books,k,q,pages,goal,recs){
  if(state==='guest'){title='취향에 맞는 책을 만나요.';copy='로그인하면 나에게 맞는 책을 추천해 드려요.';art=cxGuestArt();footer='<button class="cx-continue" id="cx-login">로그인하기'+ic('next')+'</button>'}
  else if(state==='recommend'){
   title='나에게 맞는 세 권';copy='마음이 가는 책을 골라 보세요.';
-  art='<div class="cx-state-art"><div class="cx-rec-grid">'+recs.map(function(r,i){var b=LB[r.k];return '<button class="cx-rec-book" data-rec-book="'+r.k+'" aria-pressed="'+(i===0)+'" aria-label="'+esc(b[0])+(bookPagesText(r.k)?', '+bookPagesText(r.k):'')+' 고르기"><span class="cx-rec-cover" data-stack-book="'+r.k+'">'+coverSVG(r.k,null,true,107,154.12)+'<span class="cx-rec-check" aria-hidden="true">'+ic('check')+'</span></span><strong>'+esc(b[0])+'</strong><small>'+esc(b[1])+'</small>'+bookPagesBadge(r.k,true)+'</button>'}).join('')+'</div></div>';
+  art='<div class="cx-state-art"><div class="cx-rec-grid">'+recs.map(function(r,i){var b=LB[r.k];return '<button class="cx-rec-book" data-rec-book="'+r.k+'" aria-pressed="'+(i===0)+'" aria-label="'+esc(b[0])+(bookPagesText(r.k)?', '+bookPagesText(r.k):'')+' 고르기"><span class="cx-rec-cover" data-stack-book="'+r.k+'">'+coverSVG(r.k,null,true,107,154.12)+'<span class="cx-rec-check" aria-hidden="true">'+ic('check')+'</span></span><strong>'+esc(b[0])+bookPagesBadge(r.k,true)+'</strong><small>'+esc(b[1])+'</small></button>'}).join('')+'</div></div>';
   footer='<p class="sr" id="cx-rec-status" role="status" aria-live="polite"></p><button class="cx-continue" id="cx-read">읽기 시작'+ic('next')+'</button>';
  }else if(state==='assessment'){
   title='나에게 맞는 세 권';copy='DDTI를 알아보면 책을 추천해 드려요.';
