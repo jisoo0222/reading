@@ -4557,9 +4557,10 @@ dialog.app-loading-screen::backdrop{background:var(--bg)}
 #app .cm-live-comments .cmn small{font-size:14px;color:var(--sub)}
 #app .cm-live-comments .cmr p{margin-top:6px;white-space:pre-line;overflow-wrap:anywhere}
 #app .cm-comment-replies{display:grid;gap:8px;margin-inline-start:12px;padding-inline-start:10px;border-inline-start:2px solid var(--line)}
-#app .cm-comment-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
-#app .cm-comment-actions button{min-width:48px;min-height:48px;border:0;background:transparent;color:var(--sub);font:600 14px/1.5 Pretendard,sans-serif}
+#app .cm-comment-actions{display:flex;flex-wrap:wrap;gap:0;margin-top:2px}
+#app .cm-comment-actions button{min-width:48px;min-height:48px;padding:0 12px;border:0;background:transparent;color:var(--sub);font:600 14px/1.5 Pretendard,sans-serif}
 #app .cm-comment-actions [data-comment-reply]{color:var(--pri)}
+#app .cm-comment-actions button:first-child{margin-inline-start:-12px}
 #app #dlg.cm-post-menu>h3{margin:0 0 8px;padding:0;border:0}
 #app .cm-post-options{margin-bottom:12px}
 #app .cm-post-options>button{display:flex;align-items:center;gap:12px;width:100%;padding:0 4px;border:0;background:none;color:var(--ink);font:600 16px/1.5 Pretendard,sans-serif;text-align:start}
