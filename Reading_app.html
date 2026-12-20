@@ -4614,6 +4614,29 @@ dialog.app-loading-screen::backdrop{background:var(--bg)}
 #app.rd.night{--search-stroke:#A8E5B7}
 #app :is(.csr,.lsi,#ivq,#bq,#friend-search-input,#wi),#sheet #wi{border:1.5px solid var(--search-stroke)!important;border-radius:10px!important}
 #app :is(.csr,.lsi):focus-within,#app :is(#ivq,#bq,#friend-search-input,#wi):focus,#sheet #wi:focus{border-color:var(--pri)!important}
+/* 커뮤니티 글 카드: 머리글(사진·이름·종류와 시간·공개 범위·메뉴) → 본문 → 연결한 책·선택지 → 좋아요·댓글 순서예요. 댓글·상단 분류·글쓰기 버튼은 이 규칙에서 바꾸지 않아요. */
+#app#app .cm-live-post{padding:20px;border-radius:15px}
+#app#app .cm-live-post .ph2{display:flex;align-items:center;gap:12px}
+#app#app .cm-live-post .pav2{flex:none;width:40px!important;height:40px!important;border-radius:50%;background:var(--soft)!important;color:var(--pri)!important;font-size:16px;font-weight:700}
+#app#app .cm-live-post .pn b{display:block;font-size:16px;font-weight:700;line-height:1.4;color:var(--ink)}
+#app#app .cm-live-post .pn small{display:block;margin-top:2px;font-size:14px;line-height:1.4;color:var(--tx3)}
+#app#app .cm-live-post .pn time{white-space:nowrap}
+#app#app .cm-live-post .cm-audience.compact{display:inline-flex;align-items:center;gap:3px;padding:0;border:0;background:none;color:var(--tx3);font-size:14px;line-height:1.4;white-space:nowrap;vertical-align:top}
+#app#app .cm-live-post .cm-audience.compact b{font-weight:400;color:var(--tx3)}
+#app#app .cm-live-post .cm-audience.compact>.ic{margin:0;width:16px;height:16px;color:var(--tx3)}
+#app#app .cm-live-post [data-cm-menu]{flex:none;margin-right:-12px}
+#app#app .cm-live-post .pt2{margin-top:14px!important;font-size:16px;line-height:1.6;color:var(--ink)}
+#app#app .cm-live-post .bkl{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);text-align:left}
+#app#app .cm-live-post .bkl .bt{flex:1;min-width:0}
+#app#app .cm-live-post .bkl .bt b{display:block;font-size:15px;font-weight:700;color:var(--ink)}
+#app#app .cm-live-post .bkl .bt small{display:block;font-size:14px;color:var(--tx3)}
+#app#app .cm-live-post .cm-book-go{flex:none;display:flex;color:var(--tx3)}
+#app#app .cm-live-post .cm-book-go .ic{width:16px;height:16px}
+#app#app .cm-live-post .cm-poll{margin-top:14px}
+#app#app .cm-live-post .pa{display:flex;flex-wrap:nowrap;gap:4px;margin:16px 0 -12px;padding-top:4px;border-top:1px solid var(--line)}
+#app#app .cm-live-post .pa button:first-child{margin-left:-12px}
+#app#app .cm-live-post .pa button{min-width:48px;min-height:48px;padding:0 12px;justify-content:flex-start;gap:6px;font-size:14px;color:var(--tx2)}
+#app#app .cm-live-post .pa button[aria-pressed="true"]{color:var(--pri)}
 </style>
 </head>
 <body>
@@ -11541,13 +11564,19 @@ function communityRules(accept){
 }
 function cmNeedAccount(reason,next,onDismiss){if(SB_SESSION&&AUTH_SESSION.signedIn&&AUTH_SESSION.provider==='supabase')return true;if(AUTH_SESSION.signedIn){var close=pop('<h3>로그인해 주세요.</h3><p>기록을 서버에 저장하려면 계정을 연결해 주세요.</p><div class="dbt"><button class="btn ghost" id="cm-login-cancel">닫기</button><button class="btn" id="cm-login-go">로그인하기</button></div>',onDismiss);document.getElementById('cm-login-cancel').onclick=document.getElementById('ov2').onclick;document.getElementById('cm-login-go').onclick=function(){close();loginPage()}}else requireLogin(reason,next);return false}
 async function cmReady(){if(!cmIsDemo()&&!cmNeedAccount('커뮤니티를 이용하려면',community))return false;var session=CM_LIVE;try{var s=await cmCall('status');if(session!==CM_LIVE)return false;session.status=s;if(!s.age){cmNote({detail:'age_confirmation_required'});return false}if(s.restricted){cmNote({detail:'community_restricted'});return false}return (s.terms||await communityRules(true))&&session===CM_LIVE}catch(e){if(session===CM_LIVE)cmNote(e);return false}}
+// 글 목록은 '방금 전·N분 전·N시간 전·N일 전'으로, 일주일이 지나면 날짜로 보여 줘요.
+function cmAgo(value){
+ var d=new Date(value),now=new Date(),s=(now-d)/1000;if(!Number.isFinite(s))return '';
+ if(s<60)return '방금 전';if(s<3600)return Math.floor(s/60)+'분 전';if(s<86400)return Math.floor(s/3600)+'시간 전';if(s<604800)return Math.floor(s/86400)+'일 전';
+ return (d.getFullYear()===now.getFullYear()?'':d.getFullYear()+'년 ')+(d.getMonth()+1)+'월 '+d.getDate()+'일';
+}
 function cmDate(value){var d=new Date(value);if(!Number.isFinite(d.getTime()))return '';return new Intl.DateTimeFormat('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(d)}
 function cmNav(){return '<nav class="tab nvb concept-nav" data-concept-nav="1" aria-label="주요 메뉴">'+['도서관','문구점','홈','커뮤니티','마이페이지'].map(function(n,i){return '<button data-cmnav="'+i+'"'+(i===3?' aria-current="page"':'')+'>'+navItemHTML(i)+'</button>'}).join('')+'</nav>'}
 function cmShell(title,body,extra,goBack){
  app.className='app community'+(extra?' '+extra:'');
  var spacer='<span class="sp3" aria-hidden="true"></span>';
  var leading=goBack===false?spacer:'<button class="ib" id="cm-back" type="button" aria-label="뒤로">'+ic('back')+'</button>';
- app.innerHTML='<header class="sh2">'+leading+'<h2>'+esc(title)+'</h2>'+spacer+'</header>'+body+(goBack?'':cmNav());
+ app.innerHTML='<header class="sh2">'+leading+'<h2>'+esc(title)+'</h2>'+spacer+'</header>'+body+cmNav();
  var back=app.querySelector('#cm-back');
  if(back)back.onclick=goBack||community;
  app.querySelectorAll('[data-cmnav]').forEach(function(b){b.onclick=function(){CU='';CMN=0;[library,shop,home,community,profile][+b.dataset.cmnav]()}});
@@ -11565,10 +11594,10 @@ function cmAudienceMarkup(visibility,showNote){
 function cmCommentCount(p){return Number.isInteger(p.serverComments)?p.serverComments:Array.isArray(p.c)?p.c.length:0}
 function cmLegacy(p,i){var obj={id:100000+i,t:p.kind,u:p.nickname,mine:p.mine,tm:cmDate(p.created_at),v:p.visibility,x:p.body,l:p.likes||0,c:[],serverComments:p.comment_count||0,sid:p.id};if(p.book_id!==null&&LB[p.book_id]){obj.b=p.book_id;obj.bt=LB[p.book_id].slice(0,3).concat([p.book_id])}else if(p.book_title)obj.bt=[p.book_title,p.book_author||'', '#DAEAE1'];if(p.image)obj.img=p.image;if(p.options){obj.o=p.options;obj.n=p.votes||[0,0]}return obj}
 function cmApplyFeed(posts){CM_LIVE.posts=posts;CM_LIVE.ids={};PO=posts.map(function(p,i){var q=cmLegacy(p,i);CM_LIVE.ids[q.id]=p.id;return q})}
-function cmPost(p,full){var content='<article class="po cm-live-post" data-post="'+esc(p.id)+'"><div class="ph2"><button class="pav2" data-cm-user="'+esc(p.author_id)+'" aria-label="'+esc(p.nickname)+' 프로필 보기">'+esc((p.nickname||'독자').charAt(0))+'</button><div class="pn"><b>'+esc(p.nickname||'독자')+'</b><small>'+cmDate(p.created_at)+(p.example?' · AI 예시 글':'')+'</small></div><button class="ib" data-cm-menu="'+esc(p.id)+'" aria-label="글 메뉴">'+ic('more')+'</button></div><span class="tg2">'+esc(TN[p.kind]||p.kind)+'</span>'+(p.mine?cmAudienceMarkup(p.visibility,full):'')+'<p class="pt2'+(full?' open':'')+'">'+esc(p.body)+'</p>';
+function cmPost(p,full){var content='<article class="po cm-live-post" data-post="'+esc(p.id)+'"><div class="ph2"><button class="pav2" data-cm-user="'+esc(p.author_id)+'" aria-label="'+esc(p.nickname)+' 프로필 보기">'+esc((p.nickname||'독자').charAt(0))+'</button><div class="pn"><b>'+esc(p.nickname||'독자')+'</b><small>'+esc(TN[p.kind]||p.kind)+' · <time datetime="'+esc(p.created_at)+'" title="'+esc(cmDate(p.created_at))+'">'+cmAgo(p.created_at)+'</time>'+(p.example?' · AI 예시 글':'')+(p.mine?' · '+cmAudienceMarkup(p.visibility,false):'')+'</small></div><button class="ib" data-cm-menu="'+esc(p.id)+'" aria-label="글 메뉴">'+ic('more')+'</button></div><p class="pt2'+(full?' open':'')+'">'+esc(p.body)+'</p>';
  if(p.book_title){
   var cover=p.book_id!=null&&LB[p.book_id]?coverSVG(p.book_id,0,true,35,50):ic('book');
-  content+='<button class="bkl" data-cm-book="'+esc(p.id)+'"><span class="cm-book-cover" aria-hidden="true">'+cover+'</span><span class="bt"><b>'+esc(p.book_title)+'</b><small>'+esc(p.book_author||'')+'</small></span></button>';
+  content+='<button class="bkl" data-cm-book="'+esc(p.id)+'"><span class="cm-book-cover" aria-hidden="true">'+cover+'</span><span class="bt"><b>'+esc(p.book_title)+'</b><small>'+esc(p.book_author||'')+'</small></span><span class="cm-book-go" aria-hidden="true">'+ic('next')+'</span></button>';
  }
  if(p.image&&/^data:image\/(png|jpeg|webp);base64,/.test(p.image))content+='<img class="pim" src="'+esc(p.image)+'" alt="공유한 그림">';
  if(p.options){
