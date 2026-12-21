@@ -4211,6 +4211,8 @@ body{font-size:var(--font-body)}
 .reader-mate-progress b{min-width:0;overflow-wrap:anywhere;color:var(--reader-ink)}
 .reader-mate-progress button>span:last-child{white-space:nowrap}
 .reader-mate-progress .reader-mate-avatar{width:25px;height:25px;font-size:14px;background:var(--reader-soft);color:var(--reader-accent)}
+.reader-mate-progress .reader-my-progress{border-color:var(--reader-accent)}
+.reader-mate-progress .reader-my-progress .reader-mate-avatar{background:var(--reader-accent);color:var(--reader-canvas)}
 #app #dlg.alp .alarm-device{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin:0 0 13px}
 .alarm-device-head{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:10px;align-items:start}
 .alarm-device-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:var(--soft);color:var(--pri)}
@@ -8495,7 +8497,7 @@ function RLs(){
  return OPN.filter(hasReadableBook);
 }
 function readingBooksInProgress(){return RLs().filter(function(k){return !isDone(k)&&bprog(k).c<100})}
-function bprog(k){if(!cmIsDemo()&&!OPN.includes(k))return{p:0,t:BD[k]?BD[k].length:0,c:0};if(k>=0&&!BD[k])return{p:0,t:0,c:0};var t=BD[k]?BD[k].length:TOT,p=(k===BK?pg:(ST[k]&&ST[k].pg))||1;return{p:p,t:t,c:Math.min(100,Math.round(p*100/t))}}
+function bprog(k){if(!cmIsDemo()&&!OPN.includes(k))return{p:0,t:BD[k]?BD[k].length:0,c:0};if(k>=0&&!BD[k])return{p:0,t:0,c:0};var t=BD[k]?BD[k].length:TOT,p=(k===BK?(hi>=0?PGN[hi]:pg):(ST[k]&&ST[k].pg))||1;return{p:p,t:t,c:Math.min(100,Math.round(p*100/t))}}
 function readList(){var U=[],D=[],T=new Set(RDB.map(function(b){return JSON.stringify([b[0],b[1]])}));
  RLs().forEach(function(k){var B=LB[k],q=bprog(k);if(T.has(JSON.stringify([B[0],B[1]])))return;(q.c>=100?D:U).push({t:B[0],a:B[1],c:B[2],done:q.c>=100,s:q.c>=100?"완독":"읽는 중 "+q.c+"%",startedAt:SDT[k]})});
  return U.concat(D,RDB.map(function(b,i){
@@ -8504,7 +8506,8 @@ function readList(){var U=[],D=[],T=new Set(RDB.map(function(b){return JSON.stri
  }))}
 function mpg(m){return Math.max(1,Math.round(m[1]*TOT/200))}
 function currentBookState(){
- return {und:und,my:my,BM:BM,cur:cur,pg:pg,mm:MMO,...(PUBLIC_DOMAIN_BOOKS[BK]?{layout:PUBLIC_DOMAIN_LAYOUT_VERSION}:{})};
+ var saved=hi>=0?hi:cur;
+ return {und:und,my:my,BM:BM,cur:saved,pg:PGN[saved]||pg,mm:MMO,...(PUBLIC_DOMAIN_BOOKS[BK]?{layout:PUBLIC_DOMAIN_LAYOUT_VERSION}:{})};
 }
 function useBk(k){
  if(k===BK)return;
@@ -8513,7 +8516,7 @@ function useBk(k){
  else if(!BD[k]){PAGES=[[]];PGN=[1];TOT=1;BT=LB[k][0]}
  else{PAGES=BD[k].map(function(p){return p.map(function(r){return r.map(function(t){return{t:t}})})});PGN=PAGES.map(function(_,i){return i+1});TOT=PAGES.length;BT=LB[k][0];(BCM[k]||[]).forEach(function(c){var x=PAGES[c[0]]&&PAGES[c[0]][c[1]]&&PAGES[c[0]][c[1]][c[2]];if(x){if(c[6]===undefined){c[6]=CM.length;CM.push({n:c[3],c:MTC[c[3]],t:c[4],sp:!!c[5]})}x.c=c[6]}})}
  if(s&&s.layout!==PUBLIC_DOMAIN_LAYOUT_VERSION&&PUBLIC_DOMAIN_BOOKS[k])s=ST[k]=applyPublicDomainLayout(s,BD[k].layout);
- und=s&&s.und||{};my=s&&s.my||{};BM=s&&s.BM||[];MMO=s&&s.mm||{};cur=s&&s.cur||0;pg=s&&s.pg||PGN[0];MP=mpFor(k)}
+ und=s&&s.und||{};my=s&&s.my||{};BM=s&&s.BM||[];MMO=s&&s.mm||{};cur=s&&s.cur||0;pg=s&&s.pg||PGN[0];hi=s?Math.min(cur,PAGES.length-1):-1;detour=false;MP=mpFor(k)}
 var CH=[],AVC=["#666161","#898585","#444141","#1F1E1E","#666161","#898585"],TXC=["var(--pri)","var(--sec)","#C9B3C9","#C08F6A"];function esc(t){return t.replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]})}
 var CM=[{n:"지민",c:"#6A4F6A",t:"저도 이 장면에서 괜히 울컥했어요.",sp:false},{n:"은우",c:"#B2A5D6",t:"이 말이 뒤에서 다시 나오는 게 소름이에요.",sp:true},{n:"지민",c:"#6A4F6A",t:"저도 이런 목록을 써 보고 싶어졌어요.",sp:false},{n:"은우",c:"#B2A5D6",t:"마지막 문장이 이 책 제목으로 이어지는 거예요.",sp:true}];
 var MP=[];
@@ -8571,7 +8574,8 @@ async function lookupWord(query){
 function dictionaryLink(url,label){
  return '<a class="dict-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>'
 }
-var MMO={},eid=null,drg=null,MDF="#F3EDE7",csp,S,und,my,tool,cid,pg,cur,busy,BM,TH=["","형광펜을 칠할 문장을 눌러 주세요.","","코멘트를 남길 문장을 눌러 주세요."];
+// hi: 스스로 넘겨 읽은 가장 먼 쪽(진도), detour: 코멘트·메이트 진도로 그보다 앞쪽에 다녀오는 중
+var MMO={},eid=null,drg=null,MDF="#F3EDE7",csp,S,und,my,tool,cid,pg,cur,hi=-1,detour=false,busy,BM,TH=["","형광펜을 칠할 문장을 눌러 주세요.","","코멘트를 남길 문장을 눌러 주세요."];
 var demoReaderGuideSeen=false;
 function reader(k,sharedNote){
  k=typeof k==="number"?k:DEF;
@@ -8579,10 +8583,11 @@ function reader(k,sharedNote){
  useBk(k);
  if(!S)S={f:1,n:0,m:0,s:0,ff:0};
  tool=0;eid=null;drg=null;busy=false;
+ detour=false;if(hi>=0)cur=hi;
  cur=Math.min(Math.max(Number.isInteger(cur)?cur:0,0),PAGES.length-1);pg=PGN[cur];
  var layout=PUBLIC_DOMAIN_BOOKS[k]?BD[k].layout:null;
  var sharedAnchor=sharedNote&&readingAnchor(sharedNote);
- if(sharedAnchor){cur=Number(sharedAnchor.split('-')[0]);pg=PGN[cur]}
+ if(sharedAnchor){cur=Number(sharedAnchor.split('-')[0]);pg=PGN[cur];detour=cur>hi&&hi>=0}
  app.className="app rd rfc";
  var tl=[["형광펜","ul"],["책갈피","bm"],["코멘트","chat"],["스티커","memo"]].map(function(t,i){return'<button class="tb" data-t="'+(i+1)+'"><span>'+t[0]+'</span><span class="fb">'+ic(t[1])+'</span></button>'}).join("");
  app.innerHTML='<header class="rh"><button class="ib" id="bk2" aria-label="뒤로">'+ic("back")+'</button><h2>'+esc(BT)+'</h2><button class="stk" id="mt" aria-label="같이 읽는 메이트">'+mtIn()+'</button></header><div id="hn" role="status"></div>'
@@ -8865,7 +8870,8 @@ function reader(k,sharedNote){
   }
   lf.scrollTop=scrollPage(index).offsetTop;
  }
- function recordPage(){gck();sbCheckpoint()}
+ // 처음 넘긴 쪽만 진도와 오늘 읽은 쪽에 더해요. 다녀오는 중에는 진도를 그대로 둬요.
+ function recordPage(){if(detour&&cur<=hi)detour=false;if(!detour&&cur>hi){hi=cur;gck()}sbCheckpoint()}
  function syncScrollPage(){
   if(!lf.isConnected||S.m!==1||!scrollEnd||!lf.clientHeight)return;
   var pivot=lf.scrollTop+Math.min(110,lf.clientHeight*.2),index=scrollFirst;
@@ -9000,7 +9006,7 @@ function reader(k,sharedNote){
    +'<div class="pr"><div class="tk"><i style="width:'+pc(pg)+'%"></i><b class="th" style="left:'+pc(pg)+'%" role="slider" tabindex="0" aria-label="독서 진도" aria-valuemin="1" aria-valuemax="'+TOT+'" aria-valuenow="'+pg+'"></b>'
    +BM.map(function(b){return'<button class="rb" data-p="'+b+'" style="left:'+pc(b)+'%" aria-label="'+b+'쪽 책갈피"></button>'}).join("")
    +Array.from(new Set(mates.map(function(peer){return matePages.get(peer.peer_id)}))).map(function(page){return'<span class="reader-mate-tick" style="left:'+pc(page)+'%" aria-hidden="true"></span>'}).join("")+'</div><b class="reader-progress-percent">'+Math.round(pc(pg))+'%</b></div>'
-   +(mates.length?'<ul class="reader-mate-progress" aria-label="같이 읽는 메이트 진도">'+mates.map(function(peer){var name=peer.nickname||'독자',page=matePages.get(peer.peer_id);return '<li><button type="button" data-mate-page="'+page+'" aria-label="'+esc(name)+'님이 읽는 '+page+'쪽으로 가기"><span class="reader-mate-avatar" aria-hidden="true">'+esc(name.charAt(0))+'</span><b>'+esc(name)+'</b><span>'+page+'쪽</span></button></li>'}).join("")+'</ul>':'');
+   +(mates.length?'<ul class="reader-mate-progress" aria-label="같이 읽는 메이트 진도">'+(hi>=0?'<li><button type="button" class="reader-my-progress" data-mate-page="'+PGN[hi]+'" aria-label="내가 읽은 '+PGN[hi]+'쪽으로 돌아가기"><span class="reader-mate-avatar" aria-hidden="true">나</span><b>내 진도</b><span>'+PGN[hi]+'쪽</span></button></li>':'')+mates.map(function(peer){var name=peer.nickname||'독자',page=matePages.get(peer.peer_id);return '<li><button type="button" data-mate-page="'+page+'" aria-label="'+esc(name)+'님이 읽는 '+page+'쪽으로 가기"><span class="reader-mate-avatar" aria-hidden="true">'+esc(name.charAt(0))+'</span><b>'+esc(name)+'</b><span>'+page+'쪽</span></button></li>'}).join("")+'</ul>':'');
  }
  function toggleBookmark(){
   if(busy)return;
@@ -9133,6 +9139,7 @@ function reader(k,sharedNote){
    })}
    if(busy)return;
    sc();
+   if(page>hi)detour=true;
    if(page===cur)focusSentence();else fl(page,focusSentence);
   }
  function nm(el){if(app.classList.contains("zen"))return;var k=+el.dataset.k;np.innerHTML='<div class="who"><i style="background:'+AVC[k%4]+'">'+esc(CH[k][0]).charAt(0)+'</i>'+esc(CH[k][0])+'</div><p>'+esc(CH[k][1])+'</p>';np.classList.add("on");
@@ -9478,6 +9485,7 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
  document.getElementById("pg").onclick=function(e){
   var bookmark=e.target.closest(".rb,[data-mate-page]");if(!bookmark)return;
   var index=PGN.indexOf(Number(bookmark.dataset.p||bookmark.dataset.matePage));if(index<0)return;
+  if(bookmark.dataset.matePage)detour=index>hi;
   if(S.m===1){cpClose();if(index===cur){moveScrollToPage(index);return}}
   fl(index);
  };
@@ -9932,7 +9940,7 @@ function beginSignup(showInfo){
  PT=0;PS={d:todayStr(),act:0,got:{}};DONEPAID={};STRK={paidEnd:""};RDAYS={};WK=[0,0,0,0,0,0,0];RDY={d:todayStr(),p:{}};RLOG={};
  RDB=[];SHB=[];window.SHR=[[],[],[]];OPN=[];ST={};SDT={};DNB={};BGO={};HB={};
  DEF=6;BK=-999;PAGES=SPG;PGN=SPN;TOT=200;BT='';
- und={};my={};BM=[];MMO={};cur=0;pg=0;CMTS=[];CH=[];S=null;
+ und={};my={};BM=[];MMO={};cur=0;pg=0;hi=-1;detour=false;CMTS=[];CH=[];S=null;
  OWN={};CS={};OP={};MY=[];SLOT=[];AP={};THI=0;MYT=[];MYX=[];LKD={};VT={};
  PO=PO.filter(function(p){return !p.mine}).map(function(p){p.c=p.c.filter(function(c){return !c[3]});return p});
  window.hpRef=null;archiveSave();msSync();if(showInfo!==false)info();
