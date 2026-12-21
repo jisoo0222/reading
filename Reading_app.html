@@ -9145,7 +9145,7 @@ function reader(k,sharedNote){
   if(restoreFocus&&trigger.isConnected)trigger.focus({preventScroll:true});
  }
  // 고른 문장이 있는 코멘트는 그 문장 옆에, 없으면 이름표 옆에 띄워요.
- function commentAnchor(trigger){
+ function commentBubbleAnchor(trigger){
   var segment=trigger;while((segment=segment.previousElementSibling)&&!segment.classList.contains('s'));
   var range=segment?.querySelector('.reader-comment-range');
   return range&&range.getClientRects().length?range:trigger.firstElementChild;
@@ -9153,7 +9153,7 @@ function reader(k,sharedNote){
  function positionReaderComment(){
   if(!commentTrigger)return;
   if(!commentTrigger.isConnected||!commentTrigger.getClientRects().length){closeReaderComment();return}
-  var frame=app.getBoundingClientRect(),page=lf.getBoundingClientRect(),anchor=commentAnchor(commentTrigger).getBoundingClientRect(),view=window.visualViewport;
+  var frame=app.getBoundingClientRect(),page=lf.getBoundingClientRect(),anchor=commentBubbleAnchor(commentTrigger).getBoundingClientRect(),view=window.visualViewport;
   var sx=frame.width/app.offsetWidth||1,sy=frame.height/app.offsetHeight||1,gap=8*sy;
   var left=Math.max(frame.left,view?view.offsetLeft:0)+10*sx,right=Math.min(frame.right,view?view.offsetLeft+view.width:innerWidth)-10*sx;
   var top=Math.max(page.top,view?view.offsetTop:0)+gap,bottom=Math.min(page.bottom,view?view.offsetTop+view.height:innerHeight)-gap;
