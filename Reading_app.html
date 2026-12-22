@@ -3589,7 +3589,7 @@ html[data-input="pointer"] #app#app :focus-visible:not(input,textarea,select,[co
 #app.rd .reader-comment-popover{position:absolute;z-index:12;width:max-content;max-width:min(264px,var(--comment-viewport-width,calc(100% - 20px)));border:1px solid var(--comment-color,var(--reader-line));border-radius:14px;background:var(--reader-surface);color:var(--reader-ink);box-shadow:0 6px 22px #17241C38}
 #app.rd .reader-comment-popover::before{content:"";position:absolute;top:-5px;left:var(--comment-arrow);width:9px;height:9px;border:solid var(--comment-color,var(--reader-line));border-width:1px 0 0 1px;background:var(--reader-surface);transform:translateX(-50%) rotate(45deg)}
 #app.rd .reader-comment-popover[data-side=above]::before{top:auto;bottom:-5px;transform:translateX(-50%) rotate(225deg)}
-#app.rd .reader-comment-popover-content{position:relative;max-height:var(--comment-max-height);overflow-y:auto;overscroll-behavior:contain;border-radius:inherit;padding:8px 20px}
+#app.rd .reader-comment-popover-content{position:relative;max-height:var(--comment-max-height);overflow-y:auto;overscroll-behavior:contain;border-radius:inherit;padding:16px 20px 13px}
 #app.rd .reader-comment-popover button{display:inline-grid;place-items:center;padding:0;border:0;background:transparent;color:var(--comment-color,var(--reader-accent));cursor:pointer}
 #app.rd .reader-comment-popover:focus-visible{outline-color:var(--reader-accent)}
 #app.rd .reader-comment-popover button:focus-visible{outline-color:var(--reader-accent);outline-offset:-3px}
@@ -3608,7 +3608,7 @@ html[data-input="pointer"] #app#app :focus-visible:not(input,textarea,select,[co
 #app.rd .reader-comment-popover .reader-comment-like[aria-pressed=true] .ic{fill:currentColor}
 #app.rd .reader-own-comment-title{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 7px}
 #app.rd .reader-own-comment-title small{color:var(--reader-muted);font-size:13px;font-weight:500;white-space:nowrap}
-#app.rd .reader-own-comment-footer{display:flex;justify-content:flex-end;margin:4px -4px 0 0}
+#app.rd .reader-own-comment-footer{display:flex;justify-content:flex-end;margin:4px -4px -9px 0}
 #app.rd .reader-own-comment-footer .reader-own-comment-delete{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:48px;min-height:48px;padding-inline:4px;font:inherit;font-size:14px}
 #app.rd .fol{bottom:76px;color:var(--reader-muted);font:500 14px/1.5 Pretendard,sans-serif}
 #app.rd:not(.reader-scroll):not(.reader-spread) #tx>.pgl{display:flex;flex-direction:column;padding-bottom:112px;overflow:hidden}
