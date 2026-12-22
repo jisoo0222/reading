@@ -3601,10 +3601,10 @@ html[data-input="pointer"] #app#app :focus-visible:not(input,textarea,select,[co
 #app.rd .reader-comment-popover .reader-friend-comment-head button{min-width:48px;min-height:48px;margin:-8px -8px -8px 0}
 #app.rd .reader-comment-popover .reader-friend-comment-head+p{text-align:start;text-wrap:wrap}
 #app.rd .reader-comment-range{text-decoration:underline dotted var(--reader-accent);text-underline-offset:.22em;text-decoration-thickness:1.5px}
-#app.rd .reader-comment-like{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:4px 8px;border:0;border-radius:8px;background:transparent;color:var(--reader-accent);font:600 14px/1.4 Pretendard,sans-serif}
-#app.rd .reader-comment-like .ic{width:16px;height:16px}
-#app.rd .reader-comment-like[aria-pressed=true]{background:var(--reader-soft)}
-#app.rd .reader-comment-like[aria-pressed=true] .ic{fill:currentColor}
+#app.rd .reader-comment-popover .reader-comment-like{min-width:48px;min-height:48px;margin:-8px -8px -8px 0;border-radius:50%;color:var(--reader-muted)}
+#app.rd .reader-comment-popover .reader-comment-like .ic{width:20px;height:20px}
+#app.rd .reader-comment-popover .reader-comment-like[aria-pressed=true]{color:var(--reader-accent)}
+#app.rd .reader-comment-popover .reader-comment-like[aria-pressed=true] .ic{fill:currentColor}
 #app.rd .reader-own-comment-title{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 7px}
 #app.rd .reader-own-comment-title small{color:var(--reader-muted);font-size:13px;font-weight:500;white-space:nowrap}
 #app.rd .reader-own-comment-footer{display:flex;justify-content:flex-end;margin-top:4px}
@@ -9160,17 +9160,21 @@ function reader(k,sharedNote){
  function positionReaderComment(){
   if(!commentTrigger)return;
   if(!commentTrigger.isConnected||!commentTrigger.getClientRects().length){closeReaderComment();return}
-  var frame=app.getBoundingClientRect(),page=lf.getBoundingClientRect(),anchor=commentBubbleAnchor(commentTrigger).getBoundingClientRect(),view=window.visualViewport;
+  var frame=app.getBoundingClientRect(),page=lf.getBoundingClientRect(),view=window.visualViewport;
+  // 고른 문장의 첫 줄 위에 띄워 다음 내용과 누른 이름표를 가리지 않아요. 위에 자리가 없으면 이름표 아래에 띄워요.
+  var range=commentBubbleAnchor(commentTrigger),lines=range.getClientRects(),first=lines[0]||range.getBoundingClientRect(),chip=commentTrigger.getBoundingClientRect();
   var sx=frame.width/app.offsetWidth||1,sy=frame.height/app.offsetHeight||1,gap=8*sy;
   var left=Math.max(frame.left,view?view.offsetLeft:0)+10*sx,right=Math.min(frame.right,view?view.offsetLeft+view.width:innerWidth)-10*sx;
   var top=Math.max(page.top,view?view.offsetTop:0)+gap,bottom=Math.min(page.bottom,view?view.offsetTop+view.height:innerHeight)-gap;
-  if(right<=left||bottom<=top||anchor.bottom<top||anchor.top>bottom){closeReaderComment();return}
-  var above=anchor.top-top-gap,below=bottom-anchor.bottom-gap;
+  var lowest=Math.max(chip.bottom,first.bottom);
+  if(right<=left||bottom<=top||lowest<top||Math.min(first.top,chip.top)>bottom){closeReaderComment();return}
+  var above=first.top-top-gap,below=bottom-lowest-gap;
   commentPopover.style.setProperty("--comment-viewport-width",(right-left)/sx+"px");
   commentPopover.style.setProperty("--comment-max-height",Math.max(48,Math.max(above,below)/sy-2)+"px");
-  var box=commentPopover.getBoundingClientRect(),center=anchor.left+anchor.width/2;
-  var x=Math.max(left,Math.min(right-box.width,center-box.width/2)),placeAbove=box.height>below&&above>below;
-  var y=placeAbove?anchor.top-gap-box.height:anchor.bottom+gap;
+  var box=commentPopover.getBoundingClientRect(),placeAbove=box.height<=above||above>below;
+  var target=placeAbove?first:chip,center=target.left+target.width/2;
+  var x=Math.max(left,Math.min(right-box.width,center-box.width/2));
+  var y=placeAbove?first.top-gap-box.height:lowest+gap;
   y=Math.max(top,Math.min(bottom-box.height,y));
   commentPopover.dataset.side=placeAbove?"above":"below";
   commentPopover.style.left=(x-frame.left)/sx-app.clientLeft+app.scrollLeft+"px";
@@ -9186,10 +9190,10 @@ function reader(k,sharedNote){
   commentPopover.style.setProperty("--comment-color",commentAccent(comment));
   var name=comment.n||'메이트';
   commentPopover.setAttribute('aria-label',own?'내 코멘트':'메이트 코멘트');
-  commentPopover.innerHTML='<div class="reader-comment-popover-content"><div class="reader-friend-comment-head"><span class="reader-mate-avatar" aria-hidden="true">'+(own?ic('chat'):esc(name.charAt(0)))+'</span><b'+(own?' class="reader-own-comment-title"':'')+'><span>'+esc(name)+'</span>'+(own&&comment.sp?'<small>스포 방지 켜짐</small>':'')+'</b><button type="button" class="reader-friend-comment-close" aria-label="코멘트 닫기">'+ic('close')+'</button></div>'
+  commentPopover.innerHTML='<div class="reader-comment-popover-content"><div class="reader-friend-comment-head"><span class="reader-mate-avatar" aria-hidden="true">'+(own?ic('chat'):esc(name.charAt(0)))+'</span><b'+(own?' class="reader-own-comment-title"':'')+'><span>'+esc(name)+'</span>'+(own&&comment.sp?'<small>스포 방지 켜짐</small>':'')+'</b>'+(own||hidden?'':'<button type="button" class="reader-comment-like" aria-label="좋아요" aria-pressed="'+liked+'">'+ic('heart')+'</button>')+'<button type="button" class="reader-friend-comment-close" aria-label="코멘트 닫기">'+ic('close')+'</button></div>'
    +'<p id="reader-comment-text">'+(hidden?'스포 방지 중이라 숨겨져 있어요.<br>설정에서 끌 수 있어요.':esc(comment.t))+'</p>'
    +(own?'<div class="reader-own-comment-footer"><button type="button" class="reader-own-comment-delete" aria-label="코멘트 삭제">'+ic('trash')+'삭제</button></div>'
-    :hidden?'':'<button type="button" class="reader-comment-like" aria-pressed="'+liked+'">'+ic('heart')+'좋아요</button>')+'</div>';
+    :'')+'</div>';
   commentTrigger=trigger;trigger.setAttribute("aria-expanded","true");commentPopover.hidden=false;
   positionReaderComment();
   if(!commentPopover.hidden)commentPopover.focus({preventScroll:true});
