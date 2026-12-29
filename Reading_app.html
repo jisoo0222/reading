@@ -4253,6 +4253,8 @@ body{font-size:var(--font-body)}
 #app.app .concept-heading h2{min-width:0;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
 #app.app.rd .rh{height:auto;min-height:60px}
 #app.app:not(.rd).has-concept-nav>.sc{padding-bottom:calc(var(--nav-height,88px) + 22px)!important}
+/* 하단 고정 버튼 줄은 내용 아래 여백(22px)을 건너 하단 메뉴 바로 위에 붙여요. */
+#app.app:not(.rd).has-concept-nav>.sc .bdf{bottom:-22px;margin-bottom:-22px}
 #app.app:is(.community,.community-detail,.home-feed) .wfab{bottom:calc(var(--nav-height,88px) + 28px)}
 #app.app.compose-page>.compose-footer{bottom:var(--nav-height,88px)}
 /* 하단 메뉴가 있는 화면에서는 팝업이 메뉴 위 공간 안에서만 열리고, 넘치는 내용은 팝업 안에서 스크롤해요. */
