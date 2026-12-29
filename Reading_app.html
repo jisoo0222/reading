@@ -3600,6 +3600,7 @@ html[data-input="pointer"] #app#app :focus-visible:not(input,textarea,select,[co
 #app.rd .reader-friend-comment-head b{flex:1;overflow-wrap:anywhere;font-size:14px}
 #app.rd .reader-comment-popover .reader-friend-comment-head button{min-width:48px;min-height:48px;margin:-8px -16px -8px 0}
 #app.rd .reader-comment-popover .reader-friend-comment-head+p{text-align:start;text-wrap:wrap}
+#app.rd .reader-comment-popover-content>p:last-child{margin-bottom:7px}
 #app.rd .reader-comment-range{text-decoration:underline dotted var(--reader-accent);text-underline-offset:.22em;text-decoration-thickness:1.5px}
 #app.rd .reader-comment-like-row{display:flex;justify-content:flex-end;margin:2px 0 -8px}
 #app.rd .reader-comment-popover .reader-comment-like{min-width:48px;min-height:40px;margin-right:-15px;border-radius:50%;color:var(--reader-muted)}
@@ -8900,6 +8901,8 @@ function reader(k,sharedNote){
   lf.scrollTop=scrollPage(index).offsetTop;
  }
  // 처음 넘긴 쪽만 진도와 오늘 읽은 쪽에 더해요. 다녀오는 중에는 진도를 그대로 둬요.
+ // 코멘트·메이트 진도로 마지막 쪽에 다녀오는 중이면 완독으로 치지 않아요.
+ function finishBook(){if(detour){ptToast('‘내 진도’로 돌아가 이어서 읽어 볼까요?','info');return}doneBk(BK)}
  function recordPage(){if(detour&&cur<=hi)detour=false;if(!detour&&cur>hi){hi=cur;gck()}sbCheckpoint()}
  function syncScrollPage(){
   if(!lf.isConnected||S.m!==1||!scrollEnd||!lf.clientHeight)return;
@@ -9055,7 +9058,7 @@ function reader(k,sharedNote){
    toast('책갈피를 되돌렸어요.');
   });
  }
-   function fl(n,after){if(!busy&&n===PGN.length&&cur===PGN.length-1&&BK>=0&&BD[BK]){closeReaderComment();doneBk(BK);return}if(busy||n<0||n>=PGN.length||n===cur)return;var wasEditing=eid!==null;eid=null;closeReaderComment();
+   function fl(n,after){if(!busy&&n===PGN.length&&cur===PGN.length-1&&BK>=0&&BD[BK]){closeReaderComment();finishBook();return}if(busy||n<0||n>=PGN.length||n===cur)return;var wasEditing=eid!==null;eid=null;closeReaderComment();
    if(S.m===1){nmx();cur=n;pg=PGN[n];moveScrollToPage(n);recordPage();pr();if(after)after();return}
    if(spread){
     nmx();var first=spreadStart();cur=n;pg=PGN[n];
@@ -9394,7 +9397,7 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
   if(selRange())return;
    useSpreadPage(e.target);
   var mm=e.target.closest(".mm");
-   if(e.target.closest("[data-finish-reading]")){if(!spread)fl(PAGES.length-1);doneBk(BK);return}
+   if(e.target.closest("[data-finish-reading]")){if(detour){finishBook();return}if(!spread)fl(PAGES.length-1);doneBk(BK);return}
   if(eid){var ei=eid;if(e.target.closest(".mdl2")){var q=ei.split("-");MMO[+q[0]].splice(+q[1],1);eid=null;rt();toast("스티커를 뗐어요.");return}
    if(e.target.closest(".med2")){eid=null;rt();memo(ei);return}
    if(!mm||e.target.closest(".mdn")){eid=null;rt()}return}
