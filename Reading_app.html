@@ -7713,7 +7713,7 @@ function bookMatesRequest(action,book=null,peer=null){
  return sbRequest('/rest/v1/rpc/ddok_book_mates',{member:true,background:true,body:{p_action:action,p_book:book,p_peer:peer}});
 }
 function bookMateError(error){
- return ({book_mate_limit:'이 책에는 메이트를 '+BOOK_MATE_LIMIT+'명까지 연결할 수 있어요.',book_mate_accept_required:'이 친구가 보낸 초대를 먼저 확인해 주세요.',reading_friend_required:'친구 관계를 다시 확인해 주세요.'})[error.detail]||'초대를 처리하지 못했어요.\n잠시 후 다시 시도해 주세요.';
+ return ({book_mate_limit:'이 책에는 메이트를 '+BOOK_MATE_LIMIT+'명까지 연결할 수 있어요.',book_mate_accept_required:'이 친구가 보낸 초대를 먼저 확인해 주세요.',reading_friend_required:'친구 관계를 다시 확인해 주세요.',peer_has_book_mates:'이 친구는 이 책을 다른 메이트와 같이 읽고 있어요.',already_has_book_mates:'이 책은 이미 다른 메이트와 같이 읽고 있어요.\n이 초대는 수락할 수 없어요.'})[error.detail]||'초대를 처리하지 못했어요.\n잠시 후 다시 시도해 주세요.';
 }
 function bookMateAlerts(){return BOOK_MATE_ALERTS.user===readingUser()?BOOK_MATE_ALERTS.rows:[]}
 function bookMateInvites(){return bookMateAlerts().filter(function(row){return !row.accepted&&!row.outgoing})}

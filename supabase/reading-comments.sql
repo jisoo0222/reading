@@ -124,6 +124,11 @@ begin
     and public.ddok_can_share_reading_comment(u,case when m.requester=u then m.recipient else m.requester end))>=4 then
    raise exception 'book_mate_limit' using errcode='22023';
   end if;
+  -- 이미 다른 메이트와 이 책을 같이 읽는 친구는 새로 초대할 수 없어요. 혼자 읽는 중이면 괜찮아요.
+  if exists(select 1 from public.ddok_book_mate_requests m where m.book_id=p_book and m.accepted
+    and (m.requester=p_peer or m.recipient=p_peer) and u not in (m.requester,m.recipient)) then
+   raise exception 'peer_has_book_mates' using errcode='22023';
+  end if;
   insert into public.ddok_book_mate_requests(book_id,requester,recipient) values(p_book,u,p_peer);
  elsif p_action='accept' then
   if entry.id is null or entry.recipient<>u then raise exception 'book_mate_request_required' using errcode='42501';end if;
@@ -132,6 +137,11 @@ begin
     and (m.requester=u or (m.recipient=u and m.accepted))
     and public.ddok_can_share_reading_comment(u,case when m.requester=u then m.recipient else m.requester end))>=4 then
    raise exception 'book_mate_limit' using errcode='22023';
+  end if;
+  -- 이미 다른 메이트와 이 책을 같이 읽고 있으면 다른 사람의 초대는 수락할 수 없어요.
+  if exists(select 1 from public.ddok_book_mate_requests m where m.book_id=p_book and m.accepted
+    and (m.requester=u or m.recipient=u) and entry.requester not in (m.requester,m.recipient)) then
+   raise exception 'already_has_book_mates' using errcode='22023';
   end if;
   update public.ddok_book_mate_requests set accepted=true,updated_at=now() where id=entry.id;
  elsif p_action='cancel' and not entry.accepted and entry.requester=u
