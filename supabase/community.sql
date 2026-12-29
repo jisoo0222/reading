@@ -143,6 +143,16 @@ begin
   from visible_comments x left join visible_comments parent on parent.id=x.parent_id left join public.profiles a on a.id=x.author_id;
   return jsonb_build_object('post',public.ddok_post_json(p,u),'comments',result,'replies_supported',true);
  end if;
+-- 글 작성자의 프로필 사진: 내가 볼 수 있는 글을 쓴 사람만, 한 번에 60명까지 돌려줘요.
+ if p_action='avatars' then
+  select coalesce(jsonb_agg(jsonb_build_object('id',a.id,'avatar_url',a.avatar_url)),'[]') into result
+  from public.profiles a
+  where a.id in (select value::uuid from jsonb_array_elements_text(case when jsonb_typeof(p_data->'ids')='array' then p_data->'ids' else '[]'::jsonb end) limit 60)
+   and a.avatar_url is not null and a.avatar_url<>''
+   and exists(select 1 from public.ddok_posts x where x.author_id=a.id and public.ddok_post_visible(x.id,u))
+   and (u is null or not public.ddok_pair_blocked(u,a.id));
+  return result;
+ end if;
  if u is null or not exists(select 1 from auth.users where id=u) then raise exception 'login_required' using errcode='42501'; end if;
  if exists(select 1 from public.ddok_account_closures where user_id=u) then raise exception 'account_deleting' using errcode='42501'; end if;
  if p_action='confirm_age' then

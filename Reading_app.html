@@ -4631,6 +4631,7 @@ dialog.app-loading-screen::backdrop{background:var(--bg)}
 #app#app .cm-live-post{padding:20px;border-radius:15px}
 #app#app .cm-live-post .ph2{display:flex;align-items:center;gap:12px}
 #app#app .cm-live-post .pav2{flex:none;width:40px!important;height:40px!important;border-radius:50%;background:var(--soft)!important;color:var(--pri)!important;font-size:16px;font-weight:700}
+#app#app .cm-live-post .pav2.has-photo{background:var(--soft) center/cover no-repeat var(--cm-avatar)!important}
 #app#app .cm-live-post .pn b{display:block;font-size:16px;font-weight:700;line-height:1.4;color:var(--ink)}
 #app#app .cm-live-post .pn small{display:block;margin-top:2px;font-size:14px;line-height:1.4;color:var(--tx3)}
 #app#app .cm-live-post .pn time{white-space:nowrap}
@@ -11663,7 +11664,21 @@ function cmAudienceMarkup(visibility,showNote){
 function cmCommentCount(p){return Number.isInteger(p.serverComments)?p.serverComments:Array.isArray(p.c)?p.c.length:0}
 function cmLegacy(p,i){var obj={id:100000+i,t:p.kind,u:p.nickname,mine:p.mine,tm:cmDate(p.created_at),v:p.visibility,x:p.body,l:p.likes||0,c:[],serverComments:p.comment_count||0,sid:p.id};if(p.book_id!==null&&LB[p.book_id]){obj.b=p.book_id;obj.bt=LB[p.book_id].slice(0,3).concat([p.book_id])}else if(p.book_title)obj.bt=[p.book_title,p.book_author||'', '#DAEAE1'];if(p.image)obj.img=p.image;if(p.options){obj.o=p.options;obj.n=p.votes||[0,0]}return obj}
 function cmApplyFeed(posts){CM_LIVE.posts=posts;CM_LIVE.ids={};PO=posts.map(function(p,i){var q=cmLegacy(p,i);CM_LIVE.ids[q.id]=p.id;return q})}
-function cmPost(p,full){var content='<article class="po cm-live-post" data-post="'+esc(p.id)+'"><div class="ph2"><button class="pav2" data-cm-user="'+esc(p.author_id)+'" aria-label="'+esc(p.nickname)+' 프로필 보기">'+esc((p.nickname||'독자').charAt(0))+'</button><div class="pn"><b>'+esc(p.nickname||'독자')+'</b><small>'+esc(TN[p.kind]||p.kind)+' · <time datetime="'+esc(p.created_at)+'" title="'+esc(cmDate(p.created_at))+'">'+cmAgo(p.created_at)+'</time>'+(p.example?' · AI 예시 글':'')+(p.mine?' · '+cmAudienceMarkup(p.visibility,false):'')+'</small></div><button class="ib" data-cm-menu="'+esc(p.id)+'" aria-label="글 메뉴">'+ic('more')+'</button></div><p class="pt2'+(full?' open':'')+'">'+esc(p.body)+'</p>';
+// 커뮤니티 글의 프로필 사진: 내 글은 바로, 다른 사람은 작성자별로 한 번만 받아 와요.
+var CM_AVATARS=new Map();
+function cmAvatarUrl(p){return p.mine&&MEP?MEP:CM_AVATARS.get(p.author_id)||''}
+function cmAvatarButton(p){var url=cmAvatarUrl(p);return '<button class="pav2'+(url?' has-photo':'')+'" data-cm-user="'+esc(p.author_id)+'"'+(url?' style="--cm-avatar:url(&quot;'+esc(url)+'&quot;)"':'')+' aria-label="'+esc(p.nickname)+' 프로필 보기">'+(url?'':esc((p.nickname||'독자').charAt(0)))+'</button>'}
+function cmLoadAvatars(host){
+ var ids=[...new Set([...host.querySelectorAll('.pav2[data-cm-user]:not(.has-photo)')].map(function(b){return b.dataset.cmUser}))].filter(function(id){return id&&!CM_AVATARS.has(id)}).slice(0,60);
+ if(!ids.length||cmIsDemo())return;
+ ids.forEach(function(id){CM_AVATARS.set(id,'')});
+ cmCall('avatars',{ids:ids},true).then(function(rows){
+  (rows||[]).forEach(function(r){if(r&&r.id&&/^data:image\/(jpeg|png|webp);base64,|^https:\/\//.test(r.avatar_url||''))CM_AVATARS.set(r.id,r.avatar_url)});
+  if(!host.isConnected)return;
+  host.querySelectorAll('.pav2[data-cm-user]:not(.has-photo)').forEach(function(b){var url=CM_AVATARS.get(b.dataset.cmUser);if(url){b.classList.add('has-photo');b.style.setProperty('--cm-avatar','url("'+url+'")');b.textContent=''}});
+ }).catch(function(){ids.forEach(function(id){if(!CM_AVATARS.get(id))CM_AVATARS.delete(id)})});
+}
+function cmPost(p,full){var content='<article class="po cm-live-post" data-post="'+esc(p.id)+'"><div class="ph2">'+cmAvatarButton(p)+'<div class="pn"><b>'+esc(p.nickname||'독자')+'</b><small>'+esc(TN[p.kind]||p.kind)+' · <time datetime="'+esc(p.created_at)+'" title="'+esc(cmDate(p.created_at))+'">'+cmAgo(p.created_at)+'</time>'+(p.example?' · AI 예시 글':'')+(p.mine?' · '+cmAudienceMarkup(p.visibility,false):'')+'</small></div><button class="ib" data-cm-menu="'+esc(p.id)+'" aria-label="글 메뉴">'+ic('more')+'</button></div><p class="pt2'+(full?' open':'')+'">'+esc(p.body)+'</p>';
  if(p.book_title){
   var cover=p.book_id!=null&&LB[p.book_id]?coverSVG(p.book_id,0,true,35,50):ic('book');
   content+='<button class="bkl" data-cm-book="'+esc(p.id)+'"><span class="cm-book-cover" aria-hidden="true">'+cover+'</span><span class="bt"><b>'+esc(p.book_title)+'</b><small>'+esc(p.book_author||'')+'</small></span><span class="cm-book-go" aria-hidden="true">'+ic('next')+'</span></button>';
@@ -11679,7 +11694,7 @@ function cmPost(p,full){var content='<article class="po cm-live-post" data-post=
   }).join('')+'</div>';
  }
  content+='<div class="pa"><button data-cm-like="'+esc(p.id)+'" aria-pressed="'+!!p.liked+'" aria-label="좋아요 '+Number(p.likes||0)+'개">'+ic('heart')+Number(p.likes||0)+'</button><button data-cm-open="'+esc(p.id)+'" aria-label="댓글 '+Number(p.comment_count||0)+'개">'+ic('chat')+Number(p.comment_count||0)+'</button></div></article>';return content}
-function cmBind(host,refresh,posts,back){function open(id){cmDetail(id,back)}host.onclick=async function(e){var b=e.target.closest('button');if(!b){var art=e.target.closest('[data-post]');if(art)open(art.dataset.post);return}var id=b.dataset.cmLike||b.dataset.cmVote;
+function cmBind(host,refresh,posts,back){cmLoadAvatars(host);function open(id){cmDetail(id,back)}host.onclick=async function(e){var b=e.target.closest('button');if(!b){var art=e.target.closest('[data-post]');if(art)open(art.dataset.post);return}var id=b.dataset.cmLike||b.dataset.cmVote;
  if(id){b.disabled=true;if(!await cmReady()){if(b.isConnected)b.disabled=false;return}try{await cmCall(b.dataset.cmLike?'like':'vote',{post_id:id,choice:Number(b.dataset.choice)});await refresh()}catch(err){cmNote(err)}finally{if(b.isConnected)b.disabled=false}return}
  if(b.dataset.cmOpen){open(b.dataset.cmOpen);return}if(b.dataset.cmMenu){cmPostMenu((posts||CM_LIVE.posts).find(function(p){return p.id===b.dataset.cmMenu}),back);return}
  if(b.dataset.cmUser){var p=(posts||CM_LIVE.posts).find(function(x){return x.author_id===b.dataset.cmUser});if(p)cmUser(p,refresh);return}
