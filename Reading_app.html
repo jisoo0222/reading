@@ -4211,7 +4211,9 @@ body{font-size:var(--font-body)}
 #app.rd #cp .th{margin-left:0;transform:translateX(-50%);width:20px;height:20px;top:-7px;border:3px solid var(--reader-surface);box-shadow:0 0 0 1px var(--reader-accent)}
 #app.rd #cp .reader-progress-percent{min-width:4ch;text-align:end;color:var(--reader-accent);font-variant-numeric:tabular-nums}
 .reader-mate-tick{position:absolute;top:-4px;width:3px;height:14px;transform:translateX(-50%);border-radius:2px;background:var(--reader-accent);box-shadow:0 0 0 1px var(--reader-surface);pointer-events:none}
-.reader-mate-progress{display:flex;flex-wrap:wrap;gap:6px 8px;list-style:none;margin:13px 0 0;padding:0}
+.reader-mate-progress{display:flex;flex-wrap:wrap;gap:6px 8px;list-style:none;margin:24px 0 0;padding:0}
+/* 진도 막대는 48px 높이로 잡을 수 있게 하고, 아래 이름표와 겹치지 않게 띄워요. */
+#app.rd #pg .tk::before{top:-21px;bottom:-21px}
 .reader-mate-progress li{min-width:0;max-width:100%}
 .reader-mate-progress button{display:flex;align-items:center;gap:6px;min-width:0;max-width:100%;min-height:48px;padding:4px 10px 4px 6px;border:1px solid var(--reader-line);border-radius:20px;background:none;color:var(--reader-muted);font:inherit;font-size:14px;cursor:pointer}
 .reader-mate-progress b{min-width:0;overflow-wrap:anywhere;color:var(--reader-ink)}
