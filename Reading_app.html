@@ -3743,6 +3743,10 @@ html[data-input="pointer"] #app#app :focus-visible:not(input,textarea,select,[co
 #app.rd #selb{width:max-content;max-width:calc(100% - 16px);flex-wrap:wrap;justify-content:center;background:#174D37;border:1px solid #174D37;border-radius:12px;padding:4px;gap:0}
 #app.rd #selb button{min-height:48px;gap:6px;padding:10px 12px;color:#FFFFFF;font-size:14px;border-radius:8px}
 #app.rd #selb .ic{width:18px;height:18px}
+#app.rd #hltr{position:absolute;z-index:11;display:none;padding:0;border-radius:50%;background:#174D37;box-shadow:0 4px 14px #17241C33}
+#app.rd #hltr.on{display:block}
+#app.rd #hltr button{display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:none;color:#FFFFFF;cursor:pointer}
+#app.rd #hltr .ic{width:20px;height:20px}
 @media(max-width:400px){
  #app.rd #selb.on{display:grid;grid-template-columns:repeat(2,1fr)}
  #app.rd #selb button{justify-content:center}
@@ -8934,7 +8938,7 @@ function reader(k,sharedNote){
   setPagePart(body,Math.floor(((first.left-rect.left)/scale+body.scrollLeft+1)/body.clientWidth));
  }
  function rt(save=true){
-  closeReaderComment();nmx();app.classList.toggle("reader-scroll",S.m===1);
+  closeReaderComment();nmx();hlHide();app.classList.toggle("reader-scroll",S.m===1);
   var open=spread;
   spread=canShowSpread();
   app.classList.toggle("reader-spread",spread);
@@ -9136,12 +9140,23 @@ function reader(k,sharedNote){
   if(!outgoingNotes.has(id))outgoingNotes.set(id,new Map());
   outgoingNotes.get(id).set([anchor.page,anchor.paragraph,anchor.segment].join('-'),anchor);
  }
+ // 형광펜을 누르면 그 위에 휴지통 버튼만 띄워요. 누르면 바로 지워요.
  function highlightActions(mark){
-  var sentence=mark.closest('.s'),id=sentence.dataset.id,length=sentence.textContent.length,start=+mark.dataset.highlightStart,end=+mark.dataset.highlightEnd;
-  so('<section class="reader-note-panel"><h3>형광펜</h3><blockquote class="reader-note-quote">'+esc(mark.textContent)+'</blockquote><button class="btn ghost reader-note-delete" type="button">형광펜 지우기</button></section>');
-  sheet.querySelector('.reader-note-delete').onclick=function(){
-   sc();updateHighlights([id],true,function(){und[id]=hSub(hR(id,length),start,end)});
-  };
+  if(hlTarget===mark){hlHide();return}
+  selHide();closeReaderComment();nmx();
+  hlTarget=mark;hlTrash.classList.add('on');positionHighlightTrash();
+  if(document.activeElement===mark)hlTrash.querySelector('button').focus({preventScroll:true});
+ }
+ function hlHide(){if(!hlTarget)return;hlTarget=null;hlTrash.classList.remove('on')}
+ function positionHighlightTrash(){
+  var mark=hlTarget;if(!mark||!mark.isConnected){hlHide();return}
+  var rects=Array.from(mark.getClientRects()).filter(function(r){return r.width&&r.height});if(!rects.length){hlHide();return}
+  var appRect=app.getBoundingClientRect(),page=tx.getBoundingClientRect(),sx=appRect.width/app.offsetWidth||1,sy=appRect.height/app.offsetHeight||1,gap=6*sy;
+  var box=hlTrash.getBoundingClientRect(),first=rects[0],last=rects[rects.length-1];
+  var top=Math.max(appRect.top,page.top)+8*sy,y=first.top-gap-box.height;
+  if(y<top)y=last.bottom+gap;
+  var x=Math.max(appRect.left+8*sx,Math.min(appRect.right-8*sx-box.width,first.left+first.width/2-box.width/2));
+  hlTrash.style.left=(x-appRect.left)/sx-app.clientLeft+app.scrollLeft+"px";hlTrash.style.top=(y-appRect.top)/sy-app.clientTop+app.scrollTop+"px";
  }
   function commentList(){
    var rows=[];
@@ -9385,6 +9400,7 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
    if(!mm||e.target.closest(".mdn")){eid=null;rt()}return}
   if(mm)return;
   var c=e.target.closest(".ct"),s=e.target.closest(".s"),n=e.target.closest(".nm"),mark=e.target.closest("mark[data-highlight-start]");
+  if(hlTarget&&!mark){hlHide();return}
   if(mark&&!tool){highlightActions(mark);return}
   if(n&&!tool){nm(n);return}
   if(c&&c.dataset.m){
@@ -9544,7 +9560,16 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
  var grb=document.createElement("button");grb.id="grb";grb.setAttribute("aria-label","읽기 도구 열기");grb.innerHTML='<i></i>';
  var settings=document.createElement("button");settings.type="button";settings.id="reader-settings";settings.setAttribute("aria-label","읽기 설정");settings.setAttribute("aria-haspopup","dialog");settings.setAttribute("aria-controls","sheet");settings.innerHTML=ic("cog");
  var selb=document.createElement("div");selb.id="selb";selb.setAttribute("role","toolbar");selb.setAttribute("aria-label","선택한 문장");selb.innerHTML='<button data-s="hl">'+ic("ul")+'형광펜</button><button data-s="cm">'+ic("chat")+'코멘트</button><button data-s="wd">'+ic("dict")+'단어 사전</button><button data-s="sh">'+ic("share")+'공유하기</button>';
- [pov,cp,grb,settings,selb,commentPopover].forEach(function(el){app.appendChild(el)});
+ var hlTrash=document.createElement("div"),hlTarget=null;hlTrash.id="hltr";hlTrash.setAttribute("role","toolbar");hlTrash.setAttribute("aria-label","형광펜");hlTrash.innerHTML='<button type="button" aria-label="형광펜 지우기">'+ic("trash")+'</button>';
+ hlTrash.addEventListener("pointerdown",function(e){e.preventDefault()});
+ hlTrash.querySelector("button").onclick=function(){
+  var mark=hlTarget;if(!mark)return;hlHide();
+  var sentence=mark.closest('.s');if(!sentence)return;
+  var id=sentence.dataset.id,length=sentence.textContent.length,start=+mark.dataset.highlightStart,end=+mark.dataset.highlightEnd;
+  updateHighlights([id],true,function(){und[id]=hSub(hR(id,length),start,end)});
+ };
+ hlTrash.addEventListener("keydown",function(e){if(e.key==="Escape"){var mark=hlTarget;hlHide();mark?.focus({preventScroll:true})}});
+ [pov,cp,grb,settings,selb,commentPopover,hlTrash].forEach(function(el){app.appendChild(el)});
  function cpOpen(){closeReaderComment();if(tool)tset(tool);nmx();selHide();pr();app.classList.add("cpo");cp.classList.add("on");pov.classList.add("on");refreshMateProgress()}
  function cpClose(){app.classList.remove("cpo");cp.classList.remove("on");pov.classList.remove("on")}
  pov.onclick=cpClose;grb.onclick=cpOpen;
@@ -9738,6 +9763,7 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
   foldSegments.addEventListener("change",updateSpreadLayout);
   foldWidth.addEventListener("change",updateSpreadLayout);
  lf.addEventListener("scroll",function(){
+  hlHide();
   if(S.m!==1){positionReaderComment();updateDictionaryDim();selShow();return}
   if(scrollFrame)return;
   scrollFrame=requestAnimationFrame(function(){scrollFrame=0;if(!lf.isConnected||S.m!==1)return;nmx();syncScrollPage();positionReaderComment();updateDictionaryDim();selShow()});
