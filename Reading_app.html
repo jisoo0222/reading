@@ -8577,6 +8577,15 @@ async function lookupWordArchive(query){
  return {entries:entries};
 }
 async function lookupWord(query){
+ var data=await lookupSingleWord(query),words=query.trim().split(/\s+/).filter(Boolean);
+ if(!data||data.entries.length||words.length<2)return data;
+ // 여러 낱말로 된 이름(예: 몽고메리 크레프트)은 통째로 없으면 낱말마다 찾아요.
+ var parts=await Promise.all(words.slice(0,4).map(function(word){return lookupSingleWord(word).catch(function(){return null})}));
+ var seen=new Set(),entries=[];
+ parts.forEach(function(part){(part?.entries||[]).forEach(function(entry){var key=entry.word+'|'+entry.definitions[0];if(!seen.has(key)){seen.add(key);entries.push(entry)}})});
+ return {entries:entries.slice(0,12),split:entries.length>0};
+}
+async function lookupSingleWord(query){
  var archive=null;
  try{archive=await lookupWordArchive(query)}catch{}
  if((archive&&archive.entries.length)||!SB_SESSION)return archive;
@@ -9450,7 +9459,7 @@ function mcls(i){return typeof i==="number"&&i>=0?' class="psk ps'+i+'"':(typeof
    var data=await lookupWord(query);if(!isCurrent())return;
    if(!data){results.innerHTML=fallback;return}
    if(!data.entries.length){results.innerHTML='<p class="dmt">검색 결과가 없어요.</p>'+fallback;return}
-   results.innerHTML=data.entries.map(function(entry){
+   results.innerHTML=(data.split?'<p class="dmt">‘'+esc(query)+'’ 전체는 찾지 못해서 낱말마다 찾았어요.</p>':'')+data.entries.map(function(entry){
     return '<div class="den"><div class="dhw"><b>'+esc(entry.word)+'</b>'+(entry.origin?'<span>'+esc(entry.origin)+'</span>':'')+
      (entry.part?'<em>'+esc(entry.part)+'</em>':'')+'</div><ol>'+entry.definitions.map(function(text){return '<li>'+esc(text)+'</li>'}).join('')+'</ol>'+
      (entry.link?dictionaryLink(entry.link,'우리말샘에서 자세히 보기'):'')+'</div>'
