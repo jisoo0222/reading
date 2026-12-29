@@ -5982,6 +5982,8 @@ function realFriendProfile(peer){
 }
 function friendSearch(back,initial,initialSection){
  if(!requireLogin('친구를 찾으려면',function(){friendSearch(back,initial,initialSection)}))return;
+ // 알림 등으로 다시 열릴 때 이미 열린 친구 창 안에 겹쳐 그리지 않아요.
+ var opened=document.querySelector('#dlg.friend-search');if(opened){if(opened.previousElementSibling?.id==='ov2')opened.previousElementSibling.remove();opened.remove()}
  var trigger=document.activeElement,query=initial||'',timer=null,version=0,composing=false,previousScroll=app.querySelector('.sc')?app.querySelector('.sc').scrollTop:0;
  var section=initialSection||'find',tabs=[['friends','내 친구'],['find','친구 찾기'],['outgoing','보낸 신청'],['incoming','받은 신청']];
  var x=pop('<div class="friend-search-head"><h3 id="friend-search-title">친구</h3><button type="button" id="friend-search-close" aria-label="닫기">'+ic('close')+'</button></div>'
@@ -6370,6 +6372,17 @@ function shop(){
   }
   else if(b.id==="go")vault(2,profile);
   else if(b.id==="buy"&&!OWN[id]&&PT>=pc(c,i)){
+   if(b.disabled)return;
+   // 사기 전에 한 번 더 물어봐요.
+   var cost0=pc(c,i),closeConfirm=pop('<h3>이 문구를 살까요?</h3><p>‘'+esc(ITM[c][i][0])+'’ · '+(cost0?cost0+'P':'무료')+'<br>사고 나면 내 포인트는 '+(PT-cost0).toLocaleString('ko-KR')+'P예요.</p><div class="dbt"><button class="btn ghost" id="buy-cancel">취소</button><button class="btn" id="buy-ok">살게요</button></div>');
+   var dialog=document.getElementById('dlg');
+   dialog.querySelector('#buy-cancel').onclick=function(){closeConfirm();b.focus()};
+   dialog.querySelector('#buy-ok').onclick=function(){closeConfirm();if(b.isConnected)purchase(b,c,i,id)};
+   dialog.querySelector('#buy-ok').focus();
+  }};
+ async function purchase(b,c,i,id){
+  if(OWN[id]||PT<pc(c,i))return;
+  {
    if(SB_SESSION&&AUTH_SESSION.provider==='supabase'){
     if(b.disabled)return;
     b.disabled=true;b.setAttribute('aria-busy','true');
@@ -6383,7 +6396,7 @@ function shop(){
     return;
    }
    var cost=pc(c,i);PT-=cost;OWN[id]=1;recordPoints(-cost,ITM[c][i][0]+" 구매");if(c==="HL"||c==="PN"){applyItem(c,i);archiveSave()}draw();detail(c,i)
-  }};
+  }}
  document.getElementById("vlt").onclick=pointHistory;
  var tb=app.querySelectorAll(".tab button");tb[0].onclick=tabStamp;tb[2].onclick=home;tb[3].onclick=community;tb[4].onclick=profile;
 }
@@ -10029,7 +10042,7 @@ document.addEventListener("mouseup",function(){if(!D)return;var d=D;D=null;if(!d
 (function(){var X='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
  function close(t){if(t.id==="dlg"){var o=document.getElementById("ov2");if(o&&o.onclick){o.click();return}if(o)o.remove();t.remove();return}
   var ov=document.getElementById("ov");if(ov&&ov.onclick){ov.click();return}t.classList.remove("on");if(ov)ov.classList.remove("on")}
- function hasClose(t){return [].some.call(t.querySelectorAll("button:not(.pxb)"),function(x){return /^(닫기|취소)$/.test(x.textContent.trim())})}
+ function hasClose(t){return [].some.call(t.querySelectorAll("button:not(.pxb)"),function(x){return /^(닫기|취소)$/.test(x.textContent.trim()||x.getAttribute('aria-label')||'')})}
  function add(){["dlg","sheet"].forEach(function(id){var t=document.getElementById(id);if(!t)return;
   /* 아래에 '닫기' 또는 '취소' 버튼이 있는 팝업은 위쪽 X를 두지 않아요 */
   var old=t.querySelector(":scope>.pxb");if(hasClose(t)){if(old)old.remove();return}
