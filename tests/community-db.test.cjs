@@ -262,8 +262,14 @@ async function main(){
  await as(a);
  assert.deepEqual(await mateProgress(6,fourMates),fourMates.map(id=>({id,page:2})));checks++;
  await assert.rejects(()=>bookMates('request',6,fifthMate),/book_mate_limit/);checks++;
- await as(fifthMate);await bookMates('request',6,a);
+ // 이미 다른 메이트와 이 책을 읽는 사람은 초대할 수도, 초대를 수락할 수도 없어요.
+ await as(fifthMate);await assert.rejects(()=>bookMates('request',6,a),/peer_has_book_mates/);checks++;
+ await as(null);
+ await db.query('insert into public.ddok_friendships(requester,recipient,accepted) values($1,$2,true)',[fifthMate,fourMates[0]]);
+ await db.query('insert into public.ddok_book_mate_requests(book_id,requester,recipient) values(6,$1,$2),(6,$1,$3)',[fifthMate,a,fourMates[0]]);
  await as(a);await assert.rejects(()=>bookMates('accept',6,fifthMate),/book_mate_limit/);checks++;
+ await as(fourMates[0]);await assert.rejects(()=>bookMates('accept',6,fifthMate),/already_has_book_mates/);checks++;
+ await as(a);
  const fourMateNote={...automatic,book:6};
  assert.deepEqual(await exchange('send_mates',fourMateNote),{sent:4});checks++;
  await exchange('remove',fourMateNote);
